@@ -1,0 +1,81 @@
+import Phaser from 'phaser';
+import { TILE_SIZE } from '../config';
+
+/** A point in tile coordinates. */
+export type TilePoint = {
+    x: number;
+    y: number;
+};
+
+/** One rectangle of wall tiles, in tile coordinates. */
+export type StageWall = TilePoint & {
+    w: number;
+    h: number;
+};
+
+/** One dialogue line; speaker and text are I18n keys. */
+export type StageDialogueLine = {
+    speaker: string;
+    text: string;
+};
+
+/** An NPC placed by the stage data, in tile coordinates. */
+export type StageNpc = TilePoint & {
+    id: string;
+    dialogue: StageDialogueLine[];
+};
+
+/** The shape of every stage data file (test rooms now, real stages in Phase 2). */
+export type StageData = {
+    id: string;
+    mode: string;
+    size: { wide: number; high: number };
+    walls: StageWall[];
+    spawns: { king: TilePoint };
+    npcs: StageNpc[];
+};
+
+/** What the loader built for the scene. Positions are in world pixels. */
+export type LoadedStage = {
+    widthPx: number;
+    heightPx: number;
+    walls: Phaser.Physics.Arcade.StaticGroup;
+    kingSpawn: Phaser.Math.Vector2;
+    npcs: StageNpc[];
+};
+
+/**
+ * Builds the floor, the wall tiles, the spawn positions and the NPC list from
+ * one stage data object. It works for any stage file of the StageData shape.
+ */
+export function loadStage (scene: Phaser.Scene, data: StageData): LoadedStage {
+    const widthPx = data.size.wide * TILE_SIZE;
+    const heightPx = data.size.high * TILE_SIZE;
+
+    // One TileSprite repeats the 16x16 floor texture over the whole room.
+    scene.add.tileSprite(0, 0, widthPx, heightPx, 'floor').setOrigin(0, 0);
+
+    const walls = scene.physics.add.staticGroup();
+    for (const rect of data.walls) {
+        for (let y = rect.y; y < rect.y + rect.h; y++) {
+            for (let x = rect.x; x < rect.x + rect.w; x++) {
+                walls.create(
+                    x * TILE_SIZE + TILE_SIZE / 2,
+                    y * TILE_SIZE + TILE_SIZE / 2,
+                    'wall'
+                );
+            }
+        }
+    }
+
+    return {
+        widthPx,
+        heightPx,
+        walls,
+        kingSpawn: new Phaser.Math.Vector2(
+            data.spawns.king.x * TILE_SIZE + TILE_SIZE / 2,
+            data.spawns.king.y * TILE_SIZE + TILE_SIZE / 2
+        ),
+        npcs: data.npcs
+    };
+}

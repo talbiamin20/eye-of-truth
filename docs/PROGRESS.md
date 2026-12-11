@@ -10,7 +10,7 @@ Branch update after Task 1.1: `phase-1-core` was created from `main` and the pla
 
 ## Where we are
 
-Phase 1 (Core engine) — in progress on `phase-1-core`. Phaser 4.3.0 is bootstrapped, the placeholder textures, the input system and the debug system exist, and the screen is still the green placeholder plus title. The first gameplay (test room and king) starts in Tasks 1.4 and 1.5.
+Phase 1 (Core engine) — in progress on `phase-1-core`. Phaser 4.3.0 is bootstrapped, the placeholder textures, the input system, the debug system and the test room exist. The screen now shows the tiled test room (floor and walls) at zoom 4. The king starts in Task 1.5.
 
 Update after Task 0.3: Phaser is now bootstrapped (game config, BootScene, StageScene, UIScene). The world shows a code-drawn dark green placeholder at zoom 4 and the UI shows the white Cairo-bold "Eye of Truth" label. Still no gameplay code.
 
@@ -21,6 +21,8 @@ Update after Task 1.1: Phase 1 has started on `phase-1-core`. `BootScene` now ge
 Update after Task 1.2: `src/systems/InputSystem.ts` is ready: WASD/arrows movement with length-1 diagonals, Space held, E pressed, Esc pressed, and an `enabled` flag that disables movement and attack. It is not wired into `StageScene` yet; Task 1.5 creates it for the king.
 
 Update after Task 1.3: the debug system is ready. A page loaded with `?debug` gets a top-right overlay (FPS, active bolts, registered hotkeys), a hotkey registry, and Arcade Physics hitbox drawing on the Stage scene. A normal load has none of these.
+
+Update after Task 1.4: the test room is built from data. `src/data/stages/test_room.json` describes a 40x23 room; `StageLoader` builds the repeating floor, one static wall tile per wall cell, and returns the king spawn (world pixels) and the NPC list. `StageScene` sets physics and camera bounds to the room size and centres the camera until Task 1.5 makes it follow the king.
 
 ## Done
 
@@ -83,12 +85,20 @@ Update after Task 1.3: the debug system is ready. A page loaded with `?debug` ge
   - Checked in headless Edge with a temporary test hook: normal URL showed only the title, `drawDebug` false, no graphics object, and pressing K did nothing. `?debug` showed `FPS / Bolts / Hotkeys`, `drawDebug` true, a graphics object, and K fired exactly once. No page errors apart from the expected `/favicon.ico` 404 (the favicon is intentionally removed).
   - `npm run build` passes.
   - Next action: Task 1.4 (test room from data and stage loader).
+- Task 1.4 done:
+  - Added `src/data/stages/test_room.json` with exactly the plan's shape: `id`, `mode`, `size` 40x23, the seven wall rectangles, the king spawn at tile (4, 11), and Mira with her two dialogue lines.
+  - Added `src/systems/StageLoader.ts`: `loadStage(scene, data)` builds one `TileSprite` floor over the whole room, one static wall tile per cell of every wall rectangle, and returns `{ widthPx, heightPx, walls, kingSpawn, npcs }`. Spawn and NPC positions stay in tile coordinates in the data; the king spawn is returned in world pixels (tile centre).
+  - `StageScene` loads the test room through the loader, sets physics world bounds and camera bounds to the room size in world pixels (640x368), sets zoom 4 from config, centres the camera, and launches `UIScene`. The JSON is imported as raw text (`?raw`) and parsed once in `create()`; `StageLoader` owns the `StageData` shape.
+  - Checked in headless Edge: the room is visible at zoom 4 — repeating floor tiles and the three inner wall blocks (3x3, 4x2, 2x6); the border walls are outside the first view because the room is larger than the screen. With `?debug` the wall hitboxes draw around every wall tile. No JavaScript errors (only the expected `/favicon.ico` 404).
+  - Data-driven check: temporarily added a 6x2 wall rectangle to the JSON, reloaded, and the new block appeared with no code change. The temporary rectangle was removed afterwards.
+  - `npm run build` passes.
+  - Next action: Task 1.5 (the king).
 
 ## Next
 
-- **Task 1.4**: test room from data and the stage loader.
-- Then Tasks 1.5-1.11 in order from `docs/plans/phase-0-1.md` (king, bolt, hearts, I18n, dialogue + Arabic test, NPC interaction, wrap-up).
-- Update after Task 1.3: debug is ready and verified; next is **Task 1.4**.
+- **Task 1.5**: the king (movement, wall collision, facing, camera follow).
+- Then Tasks 1.6-1.11 in order from `docs/plans/phase-0-1.md` (bolt, hearts, I18n, dialogue + Arabic test, NPC interaction, wrap-up).
+- Update after Task 1.4: test room is ready and verified; next is **Task 1.5**.
 
 ## Known problems / notes
 
@@ -116,6 +126,10 @@ Update after Task 1.3: the debug system is ready. A page loaded with `?debug` ge
 - Update after Task 1.3: there are no physics bodies yet, so the hitbox graphic is created but draws nothing until Task 1.4 adds walls and Task 1.5 adds the king.
 - Update after Task 1.3: the browser logs a 404 for `/favicon.ico`. This is expected: Task 0.1 removed the favicon on purpose and no new one has been added.
 - No known bugs at the end of Task 1.3.
+- Update after Task 1.4: the king spawn and the NPC list are returned by the loader but not drawn yet. Task 1.5 places the king; Task 1.10 places Mira.
+- Update after Task 1.4: the room is 640x368 world pixels and the screen shows 320x180, so only the middle of the room is visible at first. The border walls are present (their hitboxes show in `?debug` when the camera reaches them); Task 1.5's camera follow makes the whole room reachable on screen.
+- Update after Task 1.4: corner tiles are created twice because the border rectangles overlap at the corners (for example the top row and the left column share the corner tile). This is harmless for a test room; a future loader pass could deduplicate if it ever matters.
+- No known bugs at the end of Task 1.4.
 
 ## Session log (newest last)
 
@@ -163,3 +177,10 @@ Update after Task 1.3: the debug system is ready. A page loaded with `?debug` ge
   - The only network error is `/favicon.ico` 404, expected because no favicon exists yet. No JavaScript errors.
   - `npm run build` passes.
   - Next action for the coder AI: Task 1.4 (test room from data and stage loader).
+- Friday 11 December 2026 — Task 1.4 finished (commit follows this log entry):
+  - Added `src/data/stages/test_room.json` with the exact shape from the plan (40x23 room, seven wall rectangles, king spawn at (4, 11), Mira with two dialogue lines).
+  - Added `src/systems/StageLoader.ts` with `loadStage(scene, data)`: one repeating floor TileSprite, one static wall tile per wall cell, and a return value with room size in pixels, the walls group, the king spawn in world pixels, and the NPC list. It works for any stage file of this shape.
+  - `StageScene` imports the JSON as raw text, parses it, loads it through the loader, sets physics and camera bounds to 640x368, zoom 4, centres the camera, and launches `UIScene`.
+  - Verified in headless Edge: floor tiles and the three inner wall blocks are visible at zoom 4; `?debug` draws blue hitboxes around the wall tiles; no JavaScript errors. A temporary extra 6x2 wall rectangle in the JSON appeared on screen with no code change, then was removed.
+  - `npm run build` passes.
+  - Next action for the coder AI: Task 1.5 (the king).

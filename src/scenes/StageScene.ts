@@ -1,9 +1,11 @@
 import Phaser from 'phaser';
-import { GAME_HEIGHT, GAME_WIDTH, WORLD_ZOOM } from '../config';
+import { WORLD_ZOOM } from '../config';
+import testRoomJson from '../data/stages/test_room.json?raw';
+import { loadStage } from '../systems/StageLoader';
+import type { StageData } from '../systems/StageLoader';
 
 /**
- * The playable world. For now it only shows a dark green placeholder and
- * launches the UI scene; the real room comes from data in Task 1.4.
+ * The playable world. Builds the current stage from its data file.
  */
 export class StageScene extends Phaser.Scene {
     constructor () {
@@ -11,10 +13,15 @@ export class StageScene extends Phaser.Scene {
     }
 
     create (): void {
-        // Placeholder world, larger than one screen. Code-drawn only, no art.
-        this.add.rectangle(0, 0, GAME_WIDTH * 2, GAME_HEIGHT * 2, 0x1e3b26).setOrigin(0, 0);
+        // JSON.parse returns any; StageLoader owns the shape of stage data.
+        const data = JSON.parse(testRoomJson) as StageData;
+        const stage = loadStage(this, data);
 
+        this.physics.world.setBounds(0, 0, stage.widthPx, stage.heightPx);
+        this.cameras.main.setBounds(0, 0, stage.widthPx, stage.heightPx);
         this.cameras.main.setZoom(WORLD_ZOOM);
+        // Show the middle of the room until the camera follows the king (Task 1.5).
+        this.cameras.main.centerOn(stage.widthPx / 2, stage.heightPx / 2);
 
         this.scene.launch('UI');
     }
