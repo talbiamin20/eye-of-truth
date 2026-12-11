@@ -18,6 +18,7 @@ Phase 0 (Setup) — in progress. No gameplay code yet. Phaser 4.3.0 is installed
   - `c050e5c` chore: initial import of Eye of Truth project (pushed to `origin/main`)
   - `856bb0e` chore: add project docs (local `main`)
   - `71e060f` chore: clean Vite template (`phase-0-setup`)
+  - `3e6d569` feat: add central config and Cairo font dependency (`phase-0-setup`)
 - Task 0.1 done:
   - Vite starter code and template assets removed.
   - `index.html` = title "Eye of Truth" + empty `#game` div, no favicon.
@@ -48,3 +49,13 @@ Phase 0 (Setup) — in progress. No gameplay code yet. Phaser 4.3.0 is installed
 - GDD section 13 still calls the Arabic title "عين الحقيقة" a proposal, while `TEXTS.md` and the JSONs already use it. Needs human confirmation.
 - Title is locked as "Eye of Truth" / "عين الحقيقة".
 - Fixed tech decisions are in `AGENTS.md` and the plan: 1280x720 FIT, `smoothPixelArt`, world zoom 4, UIScene zoom 1, Cairo font.
+
+## Session log (newest last)
+
+- Friday 11 December 2026 — Task 0.2 finished and committed as `3e6d569`:
+  - Ran `npm install --save-exact @fontsource/cairo`; `dependencies` now shows `"@fontsource/cairo": "5.3.1"` (no caret or tilde, as the task requires).
+  - Created `src/config.ts` with all 13 starting values (screen size, world zoom, tile size, king, bolt, typewriter, interact range) as exported named constants with short comments and section headers.
+  - Added the Cairo row to `CREDITS.md` in the same commit, because `AGENTS.md` section 3 requires a font to be credited in the same commit as the dependency (this supersedes the earlier note that `CREDITS.md` "is still a template"; it is now a template plus one credit row).
+  - Updated this file (Done / Next / Known problems) and re-ran `npm run build`: passes.
+  - `src/config.ts` is not imported by any code yet; that starts in Task 0.3. Nothing visual has changed, the page is still the black shell from Task 0.1.
+  - Next action for the coder AI: Task 0.3.
