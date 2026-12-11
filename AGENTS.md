@@ -11,8 +11,11 @@ Read this file at the start of EVERY session. Then read `docs/GAME_DESIGN.md`, `
 ## 2. Stack
 
 - Phaser 4 (latest 4.x), TypeScript, Vite. Versions are pinned in `package.json`.
-- Phaser 4 is new and much training data is about Phaser 3. **Never invent API methods.** If you are not sure a method exists, check the Phaser 4 documentation or write a tiny test scene first.
+- Phaser 4 is new and much training data is about Phaser 3. **Never invent API methods.**
+- **Phaser ships its own instruction files for AI.** Before you use ANY Phaser feature, read the matching file in `node_modules/phaser/skills/<topic>/SKILL.md`. They are written for Phaser 4.3.0 and correct common Phaser 3 habits. Useful topics: `phaser4-core`, `game-setup-and-config`, `scenes`, `cameras`, `physics-arcade`, `groups-and-containers`, `input-keyboard-mouse-touch`, `events-system`, `text-and-bitmaptext`, `loading-assets`, `scale-and-responsive`, `tilemaps`, `lighting`, `particles`, `tweens`, `audio-and-sound`, `v3-to-v4-migration`. Also read `node_modules/phaser/docs/Phaser 4 Pixel Art Guide/`.
+- If a skill file and your memory disagree, **the skill file wins**. If you are still unsure that a method exists, write a tiny test scene first.
 - **No new dependency** without the human's approval.
+- **Fixed technical decisions (do not change):** canvas 1280x720 with `Phaser.Scale.FIT`; render option `smoothPixelArt: true` (NOT `pixelArt: true`, because we zoom); the game world is drawn by the main camera at zoom 4; HUD, dialogue and menus live in a separate `UIScene` at zoom 1 so text stays sharp; font Cairo from `@fontsource/cairo` (the only approved font dependency).
 
 ## 3. Competition rules you must NEVER break
 
@@ -50,7 +53,7 @@ CREDITS.md
 
 ## 6. Text and languages (English + Arabic)
 
-- **No hard-coded visible text.** Use `I18n.t('key')`. Keys come from `docs/TEXTS.md`.
+- **No hard-coded visible text.** Use `I18n.t('key')`. Strings live in `src/data/text/en.json` and `ar.json`, generated from `docs/TEXTS.md`. Never retype or hand-edit them; if a line must change, ask the human.
 - Arabic is right-to-left and needs an Arabic-capable web font. Test Arabic text with the typewriter effect and word wrap. If the canvas cannot render it correctly, use an HTML overlay for dialogue and menus. Tell the human before switching.
 - Language switch in Settings changes all text immediately.
 
@@ -86,3 +89,12 @@ CREDITS.md
 - Rename or move files without being asked.
 - Leave `console.log` debugging in committed code.
 - Put secrets or API keys in the repo.
+
+## 12. Clarifications (locked by the human)
+
+1. **TypeScript strict mode.** Add `"strict": true` to `tsconfig.json` as part of Task 0.1. This is the only allowed change there; keep all other flags. `erasableSyntaxOnly` is on: no enums, no namespaces, no constructor parameter properties. `verbatimModuleSyntax` is on: use `import type` for types.
+2. **Temporary hard-coded text.** Only the "Eye of Truth" label (Task 0.3, replaced by `I18n.t('ui.title')` in Task 1.8) and "DEAD" (Task 1.7, replaced by the real death screen later). Debug overlay text is exempt.
+3. **Vite leftovers.** Remove `public/icons.svg`, `public/favicon.svg`, and the favicon link in `index.html`. No favicon until the team has its own.
+4. **Title.** The game is **Eye of Truth** (Arabic: **عين الحقيقة**). The docs have been updated.
+5. **Git workflow.** Commit the docs on `main` first (`chore: add project docs`), then create `phase-0-setup` and start Task 0.1. After a phase is tested, merge its branch into `main`.
+6. **Map/data locations.** `src/data/stages/` holds test rooms and, from Phase 2, the stage data files (who is in each stage). Real Tiled maps live in `public/assets/levels/`.

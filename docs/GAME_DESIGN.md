@@ -1,4 +1,4 @@
-# GAME DESIGN — "Hollow Crown" (working title)
+# GAME DESIGN — "Eye of Truth"
 
 > This file is the single source of truth for WHAT the game is.
 > Coder AI: read this file fully before every task. Do not invent features that are not here.
@@ -264,7 +264,7 @@ Deadline is 14 December and the team has only about 3 days with AI help. **Never
 
 ## 12. Technical direction (details go in ARCHITECTURE.md)
 
-- Phaser 4 (latest 4.x), TypeScript, Vite. The coder must check the Phaser 4 documentation and never invent API methods.
+- Phaser 4 (latest 4.x, at the time of writing 4.3.0), TypeScript, Vite. The coder must check the Phaser 4 documentation and never invent API methods.
 - Everything content-related is **data**: stages, dialogue, heroes, NPCs are config objects or JSON files; logic never contains "if stage == 3".
 - One `config` file for all balance numbers.
 - **Text and languages (English + Arabic):** no visible text is hard-coded; everything goes through a text system with keys (`en.json`, `ar.json`). Arabic is right-to-left and needs an Arabic-capable web font (credit it). **Day-1 test:** render an Arabic sentence with the typewriter effect and word wrap. If it breaks inside the canvas, fall back to an HTML text overlay above the canvas for dialogue and menus, because the browser handles Arabic perfectly.
@@ -286,4 +286,4 @@ Deadline is 14 December and the team has only about 3 days with AI help. **Never
 **Open (human to answer, then move up to "Decided"):**
 1. Are code-drawn effects (glow, particles, lights) allowed as "visuals made without AI"? Assumed yes, since they are code effects, not AI-generated images. Worth one question to the organizers.
 2. Is the king sprite hand-made or taken from a pack?
-3. Final title. Working title: "Hollow Crown" (Arabic: "التاج الفارغ").
+3. The Arabic title "عين الحقيقة" is a proposal. Confirm it or replace it.

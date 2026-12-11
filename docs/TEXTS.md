@@ -25,7 +25,7 @@
 
 | Key | English | Arabic |
 |---|---|---|
-| ui.title | Hollow Crown | التاج الفارغ |
+| ui.title | Eye of Truth | عين الحقيقة |
 | ui.start | Start | ابدأ |
 | ui.settings | Settings | الإعدادات |
 | ui.credits | Credits | الشكر والمصادر |
