@@ -33,6 +33,7 @@ Update after Task 1.2: `src/systems/InputSystem.ts` is ready: WASD/arrows moveme
   - `465f8e9` chore: log task 0.2 status in progress (`phase-0-setup`)
   - `d9677ad` feat: boot Phaser with three scene shells (`phase-0-setup`, then merged into `main`)
   - `7ff6b4f` feat: add placeholder textures (`phase-1-core`)
+  - `ddfed29` feat: add input system (`phase-1-core`)
 - Task 0.1 done:
   - Vite starter code and template assets removed.
   - `index.html` = title "Eye of Truth" + empty `#game` div, no favicon.
@@ -133,7 +134,7 @@ Update after Task 1.2: `src/systems/InputSystem.ts` is ready: WASD/arrows moveme
   - Added a temporary row of all textures in `StageScene`, checked it in headless Edge, then removed the row and the temporary debug handle. Verified sizes (12x14, 12x14, 14x16, 6x6, 16x16, 16x16, 8x8, 8x8), colors and transparency; no missing-texture warnings.
   - `npm run build` passes.
   - Next action for the coder AI: Task 1.2 (input system).
-- Friday 11 December 2026 — Task 1.2 finished (commit follows this log entry):
+- Friday 11 December 2026 — Task 1.2 finished and committed as `ddfed29`:
   - Pushed `phase-1-core` to `origin` and set its upstream.
   - Added `src/systems/InputSystem.ts` with `getMove()`, `attackHeld()`, `interactPressed()`, `pausePressed()` and `enabled`.
   - Used `createCursorKeys()` for the arrow keys and Space, `addKeys('W,A,S,D')` for WASD, and `addKey` for E and Esc. `JustDown` gives once-per-press E and Esc.
