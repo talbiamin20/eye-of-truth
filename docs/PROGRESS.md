@@ -10,7 +10,7 @@ Branch update after Task 1.1: `phase-1-core` was created from `main` and the pla
 
 ## Where we are
 
-Phase 0 (Setup) — in progress. No gameplay code yet. Phaser 4.3.0 is installed but not bootstrapped; the project is a clean Vite + TypeScript shell with a central config file and the Cairo font dependency.
+Phase 1 (Core engine) — in progress on `phase-1-core`. Phaser 4.3.0 is bootstrapped, the placeholder textures are generated at boot, and the screen is still the green placeholder plus title. No gameplay code yet: input starts in Task 1.2 and the test room in Task 1.4.
 
 Update after Task 0.3: Phaser is now bootstrapped (game config, BootScene, StageScene, UIScene). The world shows a code-drawn dark green placeholder at zoom 4 and the UI shows the white Cairo-bold "Eye of Truth" label. Still no gameplay code.
 
@@ -30,6 +30,7 @@ Update after Task 1.1: Phase 1 has started on `phase-1-core`. `BootScene` now ge
   - `3e6d569` feat: add central config and Cairo font dependency (`phase-0-setup`)
   - `465f8e9` chore: log task 0.2 status in progress (`phase-0-setup`)
   - `d9677ad` feat: boot Phaser with three scene shells (`phase-0-setup`, then merged into `main`)
+  - `7ff6b4f` feat: add placeholder textures (`phase-1-core`)
 - Task 0.1 done:
   - Vite starter code and template assets removed.
   - `index.html` = title "Eye of Truth" + empty `#game` div, no favicon.
@@ -87,6 +88,7 @@ Update after Task 1.1: Phase 1 has started on `phase-1-core`. `BootScene` now ge
 - Update after Task 0.4: Task 0.1/0.3 visual checks passed on the human's screen (green page, sharp title, 16:9 centered) and on the public link.
 - No known bugs at the end of Phase 0. The only open item is the Arabic title confirmation in GDD section 13 (see above).
 - Update after Task 1.1: the placeholder textures are deliberately crude code-drawn shapes; they are stand-ins, not final art. `floor` is the same green as the current `StageScene` background, so only its lighter dot is visible as a tile marker.
+- Update after Task 1.1: branch `phase-1-core` exists locally only; it has not been pushed to `origin` yet.
 - No known bugs at the end of Task 1.1.
 
 ## Session log (newest last)
@@ -113,7 +115,7 @@ Update after Task 1.1: Phase 1 has started on `phase-1-core`. `BootScene` now ge
   - Human deployed the repo on Vercel from `main` and confirmed the public link: https://eye-of-truth-indol.vercel.app/ shows the green world and "Eye of Truth", 16:9 with black bars.
   - Updated this file and created/pushed the annotated tag `phase-0-done`.
   - Next action for the coder AI: create `phase-1-core` from `main` and do Task 1.1 (placeholder textures).
-- Friday 11 December 2026 — Task 1.1 finished (commit follows this log entry):
+- Friday 11 December 2026 — Task 1.1 finished and committed as `7ff6b4f`:
   - Created `phase-1-core` from `main`.
   - Added `src/systems/PlaceholderTextures.ts` with `createPlaceholderTextures(scene)`. It bakes the eight textures with code-drawn Graphics and skips keys that already exist.
   - `BootScene.create()` now calls the texture generator before the font loading and the stage start.
