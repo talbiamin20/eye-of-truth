@@ -5,11 +5,15 @@ Deadline: Monday 14 December 2026, 23:00 Algeria time (internal target 18:00)
 Current branch: `phase-0-setup`
 Current plan: `docs/plans/phase-0-1.md`
 
+Branch update after Task 0.4: `phase-0-setup` was merged into `main` (fast-forward) and both were pushed. Work continues on `main`; the next phase branch will be `phase-1-core`.
+
 ## Where we are
 
 Phase 0 (Setup) — in progress. No gameplay code yet. Phaser 4.3.0 is installed but not bootstrapped; the project is a clean Vite + TypeScript shell with a central config file and the Cairo font dependency.
 
 Update after Task 0.3: Phaser is now bootstrapped (game config, BootScene, StageScene, UIScene). The world shows a code-drawn dark green placeholder at zoom 4 and the UI shows the white Cairo-bold "Eye of Truth" label. Still no gameplay code.
+
+Update after Task 0.4: **Phase 0 is done.** `main` and `phase-0-setup` are pushed, the project is deployed on Vercel, and the public link shows the same green screen with "Eye of Truth": https://eye-of-truth-indol.vercel.app/ . Tag `phase-0-done` marks this state. Next: Phase 1.
 
 ## Done
 
@@ -21,6 +25,8 @@ Update after Task 0.3: Phaser is now bootstrapped (game config, BootScene, Stage
   - `856bb0e` chore: add project docs (local `main`)
   - `71e060f` chore: clean Vite template (`phase-0-setup`)
   - `3e6d569` feat: add central config and Cairo font dependency (`phase-0-setup`)
+  - `465f8e9` chore: log task 0.2 status in progress (`phase-0-setup`)
+  - `d9677ad` feat: boot Phaser with three scene shells (`phase-0-setup`, then merged into `main`)
 - Task 0.1 done:
   - Vite starter code and template assets removed.
   - `index.html` = title "Eye of Truth" + empty `#game` div, no favicon.
@@ -41,6 +47,12 @@ Update after Task 0.3: Phaser is now bootstrapped (game config, BootScene, Stage
   - `StageScene` draws a large code-drawn dark green rectangle (`0x1e3b26`), sets the main camera zoom to `WORLD_ZOOM` (4) and launches `UIScene`.
   - `UIScene` shows "Eye of Truth" at integer position (16, 16), Cairo bold, white, origin (0, 0).
   - Smoke-tested with headless Edge on the dev server: canvas is 1280x720, CSS-scaled to a 16:9 750x421.875 box and vertically centered; screenshot center pixel is exactly `0x1e3b26`; white title pixels present; no page console errors.
+- Task 0.4 done (human steps + one merge by the coder AI):
+  - `.gitignore` contains `node_modules` and `dist`.
+  - `phase-0-setup` merged fast-forward into `main`; both branches pushed to `origin`.
+  - Deployed on Vercel from `main` (Vite project; the human set up the project).
+  - Public link checked by the human and works: https://eye-of-truth-indol.vercel.app/ — green world with "Eye of Truth", 16:9 with black bars.
+  - Tag `phase-0-done` created and pushed on the commit that records this state.
 
 ## Next
 
@@ -48,6 +60,7 @@ Update after Task 0.3: Phaser is now bootstrapped (game config, BootScene, Stage
 - **Task 0.4** (human): push, deploy on Vercel, check the public link, update this file, tag `phase-0-done`.
 - Then Phase 1: placeholder textures, input, debug, test room, king, bolts, hearts, I18n, dialogue + Arabic test, NPC interaction.
 - Update after Task 0.3: the three scene shells are in place; the next task is **Task 0.4** (human: push, deploy, check the public link, tag `phase-0-done`).
+- Update after Task 0.4: Phase 0 is finished and deployed. Next is **Phase 1 — Core engine**, starting with **Task 1.1** (placeholder textures) on a new branch `phase-1-core`.
 
 ## Known problems / notes
 
@@ -63,6 +76,9 @@ Update after Task 0.3: Phaser is now bootstrapped (game config, BootScene, Stage
 - Update after Task 0.3: the manual resize check (16:9, centered, black bars, sharp text) still needs the human's eyes; the headless smoke test confirmed the canvas size, centering, placeholder color and title pixels only.
 - `npm run build` prints a Vite warning that the Phaser chunk is larger than 500 kB. This is expected (Phaser is ~1.5 MB) and not an error; code splitting is not needed for this project.
 - Task 0.3 has no automated test for the Cairo font actually being used (versus a fallback); the visual check and the later Arabic test will confirm it.
+- Update after Task 0.4: the earlier "not pushed yet" note is historical — `main` and `phase-0-setup` are pushed and `main` is deployed on Vercel.
+- Update after Task 0.4: Task 0.1/0.3 visual checks passed on the human's screen (green page, sharp title, 16:9 centered) and on the public link.
+- No known bugs at the end of Phase 0. The only open item is the Arabic title confirmation in GDD section 13 (see above).
 
 ## Session log (newest last)
 
@@ -81,3 +97,10 @@ Update after Task 0.3: Phaser is now bootstrapped (game config, BootScene, Stage
   - Verified with `npm run build`: passes. Verified in headless Edge against `npm run dev`: canvas 1280x720 scaled to 750x421.875 (16:9) and centered, center pixel `0x1e3b26`, white title pixels found, no page console errors.
   - Font loading for bold Arabic (needed for speaker names in Task 1.9) has not been explicitly warmed up yet; only regular Arabic was tested at boot.
   - Next action: human does Task 0.4 (push, Vercel, public link, tag `phase-0-done`).
+- Friday 11 December 2026 — Task 0.4 finished:
+  - Checked `.gitignore`: `node_modules` and `dist` are ignored.
+  - Pushed `phase-0-setup` (new remote branch) and `main` (docs commit) to GitHub.
+  - Merged `phase-0-setup` fast-forward into `main`; pushed `main` at `d9677ad`.
+  - Human deployed the repo on Vercel from `main` and confirmed the public link: https://eye-of-truth-indol.vercel.app/ shows the green world and "Eye of Truth", 16:9 with black bars.
+  - Updated this file and created/pushed the annotated tag `phase-0-done`.
+  - Next action for the coder AI: create `phase-1-core` from `main` and do Task 1.1 (placeholder textures).
