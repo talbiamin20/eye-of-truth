@@ -10,13 +10,15 @@ Branch update after Task 1.1: `phase-1-core` was created from `main` and the pla
 
 ## Where we are
 
-Phase 1 (Core engine) — in progress on `phase-1-core`. Phaser 4.3.0 is bootstrapped, the placeholder textures are generated at boot, and the screen is still the green placeholder plus title. No gameplay code yet: input starts in Task 1.2 and the test room in Task 1.4.
+Phase 1 (Core engine) — in progress on `phase-1-core`. Phaser 4.3.0 is bootstrapped, the placeholder textures and the input system exist, and the screen is still the green placeholder plus title. The first gameplay (test room and king) starts in Tasks 1.4 and 1.5.
 
 Update after Task 0.3: Phaser is now bootstrapped (game config, BootScene, StageScene, UIScene). The world shows a code-drawn dark green placeholder at zoom 4 and the UI shows the white Cairo-bold "Eye of Truth" label. Still no gameplay code.
 
 Update after Task 0.4: **Phase 0 is done.** `main` and `phase-0-setup` are pushed, the project is deployed on Vercel, and the public link shows the same green screen with "Eye of Truth": https://eye-of-truth-indol.vercel.app/ . Tag `phase-0-done` marks this state. Next: Phase 1.
 
 Update after Task 1.1: Phase 1 has started on `phase-1-core`. `BootScene` now generates the placeholder textures (king, npc, hero, bolt, floor, wall, hearts) from code before starting the stage. The screen itself is still the green placeholder until Task 1.4 adds the test room.
+
+Update after Task 1.2: `src/systems/InputSystem.ts` is ready: WASD/arrows movement with length-1 diagonals, Space held, E pressed, Esc pressed, and an `enabled` flag that disables movement and attack. It is not wired into `StageScene` yet; Task 1.5 creates it for the king.
 
 ## Done
 
@@ -63,12 +65,19 @@ Update after Task 1.1: Phase 1 has started on `phase-1-core`. `BootScene` now ge
   - `BootScene.create()` calls `createPlaceholderTextures(this)` before loading fonts and starting the stage.
   - Checked in headless Edge with a temporary row in `StageScene`: every texture had the exact planned size, no missing-texture warnings, colors correct. The temporary row and debug handle were removed afterwards.
   - `npm run build` passes.
+- Task 1.2 done:
+  - Added `src/systems/InputSystem.ts`. The constructor takes a Scene and creates the arrow cursors, W/A/S/D keys, E and Esc keys through Phaser's keyboard plugin.
+  - `getMove()` returns a reused `Vector2` with length 0 or 1; diagonal input is normalized. Opposite keys cancel. `enabled = false` returns `(0, 0)`.
+  - `attackHeld()` uses the held Space key and is also gated by `enabled`. `interactPressed()` and `pausePressed()` use `JustDown`, so they are true once per press.
+  - Checked in headless Edge with temporary UI text: W+D and Up+Right both gave `(0.71, -0.71)` with length `1.00`; Space gave attack true; `enabled = false` zeroed movement and attack; E and Esc each registered one press. The temporary UI text and debug globals were removed afterwards.
+  - `npm run build` passes.
+  - Next action: Task 1.3 (debug system).
 
 ## Next
 
-- **Task 1.2**: input system (`WASD`/arrows movement vector with length 1 on diagonals, `Space` held, `E` pressed, `Esc` pressed, `enabled` flag).
-- Then Tasks 1.3-1.11 in order from `docs/plans/phase-0-1.md` (debug, test room, king, bolt, hearts, I18n, dialogue + Arabic test, NPC interaction, wrap-up).
-- Update after Task 1.1: placeholder textures are in place and verified; next is **Task 1.2**.
+- **Task 1.3**: debug system (`?debug`, FPS + active-bolt overlay, hotkey registry, Arcade Physics hitboxes).
+- Then Tasks 1.4-1.11 in order from `docs/plans/phase-0-1.md` (test room, king, bolt, hearts, I18n, dialogue + Arabic test, NPC interaction, wrap-up).
+- Update after Task 1.2: input is ready and verified; next is **Task 1.3**.
 
 ## Known problems / notes
 
@@ -89,7 +98,9 @@ Update after Task 1.1: Phase 1 has started on `phase-1-core`. `BootScene` now ge
 - No known bugs at the end of Phase 0. The only open item is the Arabic title confirmation in GDD section 13 (see above).
 - Update after Task 1.1: the placeholder textures are deliberately crude code-drawn shapes; they are stand-ins, not final art. `floor` is the same green as the current `StageScene` background, so only its lighter dot is visible as a tile marker.
 - Update after Task 1.1: branch `phase-1-core` exists locally only; it has not been pushed to `origin` yet.
-- No known bugs at the end of Task 1.1.
+- Update after Task 1.2: `phase-1-core` was pushed to `origin` before Task 1.2 started, so the earlier "local only" note is historical.
+- Update after Task 1.2: `InputSystem` is not created by any scene in the committed code yet; Task 1.5 wires it into `StageScene`. Until then the game still boots and behaves exactly as after Task 1.1.
+- No known bugs at the end of Task 1.2.
 
 ## Session log (newest last)
 
@@ -122,3 +133,10 @@ Update after Task 1.1: Phase 1 has started on `phase-1-core`. `BootScene` now ge
   - Added a temporary row of all textures in `StageScene`, checked it in headless Edge, then removed the row and the temporary debug handle. Verified sizes (12x14, 12x14, 14x16, 6x6, 16x16, 16x16, 8x8, 8x8), colors and transparency; no missing-texture warnings.
   - `npm run build` passes.
   - Next action for the coder AI: Task 1.2 (input system).
+- Friday 11 December 2026 — Task 1.2 finished (commit follows this log entry):
+  - Pushed `phase-1-core` to `origin` and set its upstream.
+  - Added `src/systems/InputSystem.ts` with `getMove()`, `attackHeld()`, `interactPressed()`, `pausePressed()` and `enabled`.
+  - Used `createCursorKeys()` for the arrow keys and Space, `addKeys('W,A,S,D')` for WASD, and `addKey` for E and Esc. `JustDown` gives once-per-press E and Esc.
+  - Tested in headless Edge with temporary UIScene text: W+D and Up+Right produced `(0.71, -0.71)` and length `1.00`; Space produced attack true; disabling the system zeroed movement and attack; E and Esc each incremented once. Screenshot confirmed the text. Temporary text and globals were removed.
+  - `npm run build` passes.
+  - Next action for the coder AI: Task 1.3 (debug system).
