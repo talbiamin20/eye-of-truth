@@ -1,9 +1,11 @@
 import Phaser from 'phaser';
+import { createPlaceholderTextures } from '../systems/PlaceholderTextures';
 
 /**
- * Waits until the Cairo font is really available, then starts the game.
- * A font from CSS loads lazily, and a Text object drawn before it arrives keeps
- * the fallback font, so the font must be loaded before the first text appears.
+ * Generates the placeholder textures and waits until the Cairo font is really
+ * available, then starts the game. A font from CSS loads lazily, and a Text
+ * object drawn before it arrives keeps the fallback font, so the font must be
+ * loaded before the first text appears.
  */
 export class BootScene extends Phaser.Scene {
     constructor () {
@@ -11,6 +13,7 @@ export class BootScene extends Phaser.Scene {
     }
 
     create (): void {
+        createPlaceholderTextures(this);
         void this.loadFontsThenStart();
     }
 

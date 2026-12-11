@@ -2,10 +2,11 @@
 
 Last updated: Friday 11 December 2026
 Deadline: Monday 14 December 2026, 23:00 Algeria time (internal target 18:00)
-Current branch: `phase-0-setup`
+Current branch: `phase-1-core`
 Current plan: `docs/plans/phase-0-1.md`
 
 Branch update after Task 0.4: `phase-0-setup` was merged into `main` (fast-forward) and both were pushed. Work continues on `main`; the next phase branch will be `phase-1-core`.
+Branch update after Task 1.1: `phase-1-core` was created from `main` and the placeholder textures are the first commit on it.
 
 ## Where we are
 
@@ -14,6 +15,8 @@ Phase 0 (Setup) — in progress. No gameplay code yet. Phaser 4.3.0 is installed
 Update after Task 0.3: Phaser is now bootstrapped (game config, BootScene, StageScene, UIScene). The world shows a code-drawn dark green placeholder at zoom 4 and the UI shows the white Cairo-bold "Eye of Truth" label. Still no gameplay code.
 
 Update after Task 0.4: **Phase 0 is done.** `main` and `phase-0-setup` are pushed, the project is deployed on Vercel, and the public link shows the same green screen with "Eye of Truth": https://eye-of-truth-indol.vercel.app/ . Tag `phase-0-done` marks this state. Next: Phase 1.
+
+Update after Task 1.1: Phase 1 has started on `phase-1-core`. `BootScene` now generates the placeholder textures (king, npc, hero, bolt, floor, wall, hearts) from code before starting the stage. The screen itself is still the green placeholder until Task 1.4 adds the test room.
 
 ## Done
 
@@ -53,14 +56,18 @@ Update after Task 0.4: **Phase 0 is done.** `main` and `phase-0-setup` are pushe
   - Deployed on Vercel from `main` (Vite project; the human set up the project).
   - Public link checked by the human and works: https://eye-of-truth-indol.vercel.app/ — green world with "Eye of Truth", 16:9 with black bars.
   - Tag `phase-0-done` created and pushed on the commit that records this state.
+- Task 1.1 done:
+  - `src/systems/PlaceholderTextures.ts` generates all eight textures by code with `scene.make.graphics()` + `generateTexture`, then destroys the Graphics objects. A texture that already exists is skipped so a scene restart is safe.
+  - Textures: `king` 12x14 (purple body, 3 px yellow top stripe), `npc` 12x14 orange, `hero` 14x16 red, `bolt` 6x6 cyan pixel circle, `floor` 16x16 dark green with a 2x2 lighter dot, `wall` 16x16 gray with a 1 px darker border, `heart_full` 8x8 filled red heart, `heart_empty` 8x8 1 px red heart outline.
+  - `BootScene.create()` calls `createPlaceholderTextures(this)` before loading fonts and starting the stage.
+  - Checked in headless Edge with a temporary row in `StageScene`: every texture had the exact planned size, no missing-texture warnings, colors correct. The temporary row and debug handle were removed afterwards.
+  - `npm run build` passes.
 
 ## Next
 
-- **Task 0.3**: Phaser boot + `BootScene`, `StageScene`, `UIScene` shells; font loading; 1280x720 FIT, `smoothPixelArt`, world zoom 4, UIScene zoom 1.
-- **Task 0.4** (human): push, deploy on Vercel, check the public link, update this file, tag `phase-0-done`.
-- Then Phase 1: placeholder textures, input, debug, test room, king, bolts, hearts, I18n, dialogue + Arabic test, NPC interaction.
-- Update after Task 0.3: the three scene shells are in place; the next task is **Task 0.4** (human: push, deploy, check the public link, tag `phase-0-done`).
-- Update after Task 0.4: Phase 0 is finished and deployed. Next is **Phase 1 — Core engine**, starting with **Task 1.1** (placeholder textures) on a new branch `phase-1-core`.
+- **Task 1.2**: input system (`WASD`/arrows movement vector with length 1 on diagonals, `Space` held, `E` pressed, `Esc` pressed, `enabled` flag).
+- Then Tasks 1.3-1.11 in order from `docs/plans/phase-0-1.md` (debug, test room, king, bolt, hearts, I18n, dialogue + Arabic test, NPC interaction, wrap-up).
+- Update after Task 1.1: placeholder textures are in place and verified; next is **Task 1.2**.
 
 ## Known problems / notes
 
@@ -79,6 +86,8 @@ Update after Task 0.4: **Phase 0 is done.** `main` and `phase-0-setup` are pushe
 - Update after Task 0.4: the earlier "not pushed yet" note is historical — `main` and `phase-0-setup` are pushed and `main` is deployed on Vercel.
 - Update after Task 0.4: Task 0.1/0.3 visual checks passed on the human's screen (green page, sharp title, 16:9 centered) and on the public link.
 - No known bugs at the end of Phase 0. The only open item is the Arabic title confirmation in GDD section 13 (see above).
+- Update after Task 1.1: the placeholder textures are deliberately crude code-drawn shapes; they are stand-ins, not final art. `floor` is the same green as the current `StageScene` background, so only its lighter dot is visible as a tile marker.
+- No known bugs at the end of Task 1.1.
 
 ## Session log (newest last)
 
@@ -104,3 +113,10 @@ Update after Task 0.4: **Phase 0 is done.** `main` and `phase-0-setup` are pushe
   - Human deployed the repo on Vercel from `main` and confirmed the public link: https://eye-of-truth-indol.vercel.app/ shows the green world and "Eye of Truth", 16:9 with black bars.
   - Updated this file and created/pushed the annotated tag `phase-0-done`.
   - Next action for the coder AI: create `phase-1-core` from `main` and do Task 1.1 (placeholder textures).
+- Friday 11 December 2026 — Task 1.1 finished (commit follows this log entry):
+  - Created `phase-1-core` from `main`.
+  - Added `src/systems/PlaceholderTextures.ts` with `createPlaceholderTextures(scene)`. It bakes the eight textures with code-drawn Graphics and skips keys that already exist.
+  - `BootScene.create()` now calls the texture generator before the font loading and the stage start.
+  - Added a temporary row of all textures in `StageScene`, checked it in headless Edge, then removed the row and the temporary debug handle. Verified sizes (12x14, 12x14, 14x16, 6x6, 16x16, 16x16, 8x8, 8x8), colors and transparency; no missing-texture warnings.
+  - `npm run build` passes.
+  - Next action for the coder AI: Task 1.2 (input system).
