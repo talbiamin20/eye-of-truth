@@ -10,7 +10,7 @@ Branch update after Task 1.1: `phase-1-core` was created from `main` and the pla
 
 ## Where we are
 
-Phase 1 (Core engine) — in progress on `phase-1-core`. Phaser 4.3.0 is bootstrapped, the placeholder textures and the input system exist, and the screen is still the green placeholder plus title. The first gameplay (test room and king) starts in Tasks 1.4 and 1.5.
+Phase 1 (Core engine) — in progress on `phase-1-core`. Phaser 4.3.0 is bootstrapped, the placeholder textures, the input system and the debug system exist, and the screen is still the green placeholder plus title. The first gameplay (test room and king) starts in Tasks 1.4 and 1.5.
 
 Update after Task 0.3: Phaser is now bootstrapped (game config, BootScene, StageScene, UIScene). The world shows a code-drawn dark green placeholder at zoom 4 and the UI shows the white Cairo-bold "Eye of Truth" label. Still no gameplay code.
 
@@ -19,6 +19,8 @@ Update after Task 0.4: **Phase 0 is done.** `main` and `phase-0-setup` are pushe
 Update after Task 1.1: Phase 1 has started on `phase-1-core`. `BootScene` now generates the placeholder textures (king, npc, hero, bolt, floor, wall, hearts) from code before starting the stage. The screen itself is still the green placeholder until Task 1.4 adds the test room.
 
 Update after Task 1.2: `src/systems/InputSystem.ts` is ready: WASD/arrows movement with length-1 diagonals, Space held, E pressed, Esc pressed, and an `enabled` flag that disables movement and attack. It is not wired into `StageScene` yet; Task 1.5 creates it for the king.
+
+Update after Task 1.3: the debug system is ready. A page loaded with `?debug` gets a top-right overlay (FPS, active bolts, registered hotkeys), a hotkey registry, and Arcade Physics hitbox drawing on the Stage scene. A normal load has none of these.
 
 ## Done
 
@@ -73,12 +75,20 @@ Update after Task 1.2: `src/systems/InputSystem.ts` is ready: WASD/arrows moveme
   - Checked in headless Edge with temporary UI text: W+D and Up+Right both gave `(0.71, -0.71)` with length `1.00`; Space gave attack true; `enabled = false` zeroed movement and attack; E and Esc each registered one press. The temporary UI text and debug globals were removed afterwards.
   - `npm run build` passes.
   - Next action: Task 1.3 (debug system).
+- Task 1.3 done:
+  - Added `src/systems/Debug.ts` with the exported `Debug` object. `Debug.active` is true only when the URL contains `?debug`; in a normal load `addHotkey()` and `update()` do nothing.
+  - `Debug.addHotkey(keyName, label, callback)` registers a debug-only hotkey through the UIScene keyboard and builds the overlay list (`FPS`, `Bolts`, `Hotkeys`). `Debug.setActiveBolts(count)` is the hook Task 1.6 will use; it shows 0 until then.
+  - `Debug.init(scene)` also creates the Arcade Physics debug graphic on the Stage scene (`createDebugGraphic()`), so hitboxes draw only in debug mode.
+  - `UIScene` creates the top-right overlay only in debug mode: Cairo 16px white text on a semi-transparent black panel, refreshed every 250 ms. Its `update()` polls the hotkeys; UIScene removes its own input listeners on shutdown through Phaser's scene systems.
+  - Checked in headless Edge with a temporary test hook: normal URL showed only the title, `drawDebug` false, no graphics object, and pressing K did nothing. `?debug` showed `FPS / Bolts / Hotkeys`, `drawDebug` true, a graphics object, and K fired exactly once. No page errors apart from the expected `/favicon.ico` 404 (the favicon is intentionally removed).
+  - `npm run build` passes.
+  - Next action: Task 1.4 (test room from data and stage loader).
 
 ## Next
 
-- **Task 1.3**: debug system (`?debug`, FPS + active-bolt overlay, hotkey registry, Arcade Physics hitboxes).
-- Then Tasks 1.4-1.11 in order from `docs/plans/phase-0-1.md` (test room, king, bolt, hearts, I18n, dialogue + Arabic test, NPC interaction, wrap-up).
-- Update after Task 1.2: input is ready and verified; next is **Task 1.3**.
+- **Task 1.4**: test room from data and the stage loader.
+- Then Tasks 1.5-1.11 in order from `docs/plans/phase-0-1.md` (king, bolt, hearts, I18n, dialogue + Arabic test, NPC interaction, wrap-up).
+- Update after Task 1.3: debug is ready and verified; next is **Task 1.4**.
 
 ## Known problems / notes
 
@@ -102,6 +112,10 @@ Update after Task 1.2: `src/systems/InputSystem.ts` is ready: WASD/arrows moveme
 - Update after Task 1.2: `phase-1-core` was pushed to `origin` before Task 1.2 started, so the earlier "local only" note is historical.
 - Update after Task 1.2: `InputSystem` is not created by any scene in the committed code yet; Task 1.5 wires it into `StageScene`. Until then the game still boots and behaves exactly as after Task 1.1.
 - No known bugs at the end of Task 1.2.
+- Update after Task 1.3: the hotkey list is empty until later tasks register keys (Task 1.6 sets the bolt count; Tasks 1.7, 1.8 and 1.9 add K/H, L and T). The overlay is still complete because it always shows FPS and bolts and says "Hotkeys: none" when the registry is empty.
+- Update after Task 1.3: there are no physics bodies yet, so the hitbox graphic is created but draws nothing until Task 1.4 adds walls and Task 1.5 adds the king.
+- Update after Task 1.3: the browser logs a 404 for `/favicon.ico`. This is expected: Task 0.1 removed the favicon on purpose and no new one has been added.
+- No known bugs at the end of Task 1.3.
 
 ## Session log (newest last)
 
@@ -141,3 +155,11 @@ Update after Task 1.2: `src/systems/InputSystem.ts` is ready: WASD/arrows moveme
   - Tested in headless Edge with temporary UIScene text: W+D and Up+Right produced `(0.71, -0.71)` and length `1.00`; Space produced attack true; disabling the system zeroed movement and attack; E and Esc each incremented once. Screenshot confirmed the text. Temporary text and globals were removed.
   - `npm run build` passes.
   - Next action for the coder AI: Task 1.3 (debug system).
+- Friday 11 December 2026 — Task 1.3 finished (commit follows this log entry):
+  - Added `src/systems/Debug.ts` with the `Debug` object: `active` from `?debug`, `init(scene)`, `addHotkey(key, label, callback)`, `update()`, `setActiveBolts(count)`, `getOverlayText()`. In a normal load all of it is a no-op.
+  - `Debug.init` creates the Arcade Physics debug graphic on the Stage scene, because that is the scene whose world holds the bodies.
+  - `UIScene` now calls `Debug.init(this)` and `Debug.update()`, and creates the top-right overlay (FPS, bolts, hotkeys) only when `Debug.active`. The overlay refreshes every 250 ms with a Scene timer.
+  - Verified in headless Edge with a temporary hook, then removed it: normal URL had only the title text, `drawDebug` false, no debug graphic, and K did nothing. `?debug` showed `FPS: 50`, `Bolts: 0`, `Hotkeys: K test`, `drawDebug` true, a debug graphic, and K incremented once. Screenshot looked correct.
+  - The only network error is `/favicon.ico` 404, expected because no favicon exists yet. No JavaScript errors.
+  - `npm run build` passes.
+  - Next action for the coder AI: Task 1.4 (test room from data and stage loader).

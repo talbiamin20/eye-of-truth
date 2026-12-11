@@ -1,0 +1,100 @@
+import Phaser from 'phaser';
+
+/** How often the overlay refreshes, in ms. Debug presentation, not a balance number. */
+export const DEBUG_OVERLAY_REFRESH_MS = 250;
+
+type DebugHotkey = {
+    keyName: string;
+    label: string;
+    callback: () => void;
+    key: Phaser.Input.Keyboard.Key | null;
+};
+
+/**
+ * Debug helpers. They exist only when the page is loaded with ?debug in the
+ * URL; in a normal load every method is a no-op.
+ *
+ * Other systems use the exported object:
+ *   Debug.addHotkey('K', 'damage', () => king.takeDamage(1));
+ *   Debug.setActiveBolts(pool.countActive(true));
+ */
+class DebugSystem {
+    /** True only when the page URL contains ?debug. */
+    readonly active = new URLSearchParams(window.location.search).has('debug');
+
+    /** The UI scene, which owns the keyboard keys for the hotkeys. */
+    private scene: Phaser.Scene | null = null;
+    private readonly hotkeys: DebugHotkey[] = [];
+    private activeBolts = 0;
+
+    /** Called once by UIScene.create. Safe to call again after a restart. */
+    init (scene: Phaser.Scene): void {
+        if (!this.active || this.scene === scene) {
+            return;
+        }
+
+        this.scene = scene;
+
+        // Arcade bodies live in the Stage scene, so its world draws the hitboxes.
+        const stage = scene.scene.get<Phaser.Scene>('Stage');
+        if (stage && !stage.physics.world.debugGraphic) {
+            stage.physics.world.createDebugGraphic();
+        }
+
+        for (const hotkey of this.hotkeys) {
+            hotkey.key = this.bindKey(scene, hotkey.keyName);
+        }
+    }
+
+    /**
+     * Registers a debug-only hotkey. The overlay lists it. In a normal load
+     * nothing is registered, so the key does nothing.
+     */
+    addHotkey (keyName: string, label: string, callback: () => void): void {
+        if (!this.active) {
+            return;
+        }
+
+        this.hotkeys.push({
+            keyName,
+            label,
+            callback,
+            key: this.scene ? this.bindKey(this.scene, keyName) : null
+        });
+    }
+
+    /** Polls the registered hotkeys. Called by UIScene every frame. */
+    update (): void {
+        if (!this.active) {
+            return;
+        }
+
+        for (const hotkey of this.hotkeys) {
+            if (hotkey.key && Phaser.Input.Keyboard.JustDown(hotkey.key)) {
+                hotkey.callback();
+            }
+        }
+    }
+
+    /** Tasks call this to show a live number in the overlay (Task 1.6: bolts). */
+    setActiveBolts (count: number): void {
+        this.activeBolts = count;
+    }
+
+    /** The overlay text: FPS, active bolts and every registered hotkey. */
+    getOverlayText (): string {
+        const fps = this.scene ? Math.round(this.scene.game.loop.actualFps) : 0;
+        const hotkeys = this.hotkeys.length > 0
+            ? this.hotkeys.map((hotkey) => `${hotkey.keyName} ${hotkey.label}`).join(' | ')
+            : 'none';
+
+        return [`FPS: ${fps}`, `Bolts: ${this.activeBolts}`, `Hotkeys: ${hotkeys}`].join('\n');
+    }
+
+    private bindKey (scene: Phaser.Scene, keyName: string): Phaser.Input.Keyboard.Key | null {
+        const keyboard = scene.input.keyboard;
+        return keyboard ? keyboard.addKey(keyName) : null;
+    }
+}
+
+export const Debug = new DebugSystem();
