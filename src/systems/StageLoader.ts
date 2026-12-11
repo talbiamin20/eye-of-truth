@@ -59,13 +59,25 @@ export function loadStage (scene: Phaser.Scene, data: StageData): LoadedStage {
     for (const rect of data.walls) {
         for (let y = rect.y; y < rect.y + rect.h; y++) {
             for (let x = rect.x; x < rect.x + rect.w; x++) {
-                walls.create(
+                scene.add.image(
                     x * TILE_SIZE + TILE_SIZE / 2,
                     y * TILE_SIZE + TILE_SIZE / 2,
                     'wall'
                 );
             }
         }
+
+        // One merged static body per wall rectangle (invisible, scaled to the
+        // rectangle) instead of one body per tile: per-tile bodies have seams
+        // that wedge diagonal wall-sliding in Arcade separation.
+        walls.create(
+            rect.x * TILE_SIZE + (rect.w * TILE_SIZE) / 2,
+            rect.y * TILE_SIZE + (rect.h * TILE_SIZE) / 2,
+            'wall'
+        )
+            .setDisplaySize(rect.w * TILE_SIZE, rect.h * TILE_SIZE)
+            .refreshBody()
+            .setVisible(false);
     }
 
     return {

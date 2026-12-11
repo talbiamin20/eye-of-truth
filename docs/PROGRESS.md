@@ -24,6 +24,8 @@ Update after Task 1.3: the debug system is ready. A page loaded with `?debug` ge
 
 Update after Task 1.4: the test room is built from data. `src/data/stages/test_room.json` describes a 40x23 room; `StageLoader` builds the repeating floor, one static wall tile per wall cell, and returns the king spawn (world pixels) and the NPC list. `StageScene` sets physics and camera bounds to the room size and centres the camera until Task 1.5 makes it follow the king.
 
+Update after Task 1.5: **the king walks.** `King` (Arcade sprite, `king` texture) spawns at the data spawn, moves by velocity from `InputSystem` at `KING_SPEED` (diagonals single-speed), collides with walls and world bounds, remembers `facing`, and the main camera follows with a gentle lerp at `roundPixels`, clamped to the room. One deviation, approved by the human mid-task: wall collision bodies are now merged per wall rectangle inside `StageLoader` (see Task 1.5 below) so diagonal wall-sliding does not wedge on tile seams.
+
 ## Done
 
 - All project docs are in the repo: `GAME_DESIGN.md`, `TEXTS.md`, `ROADMAP.md`, `ART_BRIEF.md`, `TILED_GUIDE.md`, `plans/phase-0-1.md`.
@@ -93,12 +95,19 @@ Update after Task 1.4: the test room is built from data. `src/data/stages/test_r
   - Data-driven check: temporarily added a 6x2 wall rectangle to the JSON, reloaded, and the new block appeared with no code change. The temporary rectangle was removed afterwards.
   - `npm run build` passes.
   - Next action: Task 1.5 (the king).
+- Task 1.5 done:
+  - Added `src/entities/King.ts`: `King extends Phaser.Physics.Arcade.Sprite` with the `king` texture, registered with `scene.add.existing` + `scene.physics.add.existing` in its constructor and `setCollideWorldBounds(true)`. `updateMovement()` sets velocity from `InputSystem.getMove()` times `KING_SPEED` every frame (called by `StageScene.update()`); movement by velocity, so Arcade handles the delta time and wall separation. `facing` is a public readonly unit `Vector2`, default down (0, 1), copied (not aliased) from the last non-zero move vector.
+  - `StageScene` creates the `InputSystem` (Task 1.2's system is now wired in), creates the king at `stage.kingSpawn`, adds the king/walls collider, and follows the king with `cameras.main.startFollow(king, true, 0.1, 0.1)`: `roundPixels=true` per the cameras skill (startFollow otherwise resets it to false), lerp 0.1 as a local `CAMERA_FOLLOW_LERP` constant in `StageScene.ts` (presentation tuning, same precedent as the debug overlay refresh in `Debug.ts`). Camera and physics bounds stay at the room size; the old centre-once call is gone.
+  - Deviation approved by the human during the task: `StageLoader` now draws the wall tile images as before (visuals and returned `walls` StaticGroup unchanged) but gives each wall *rectangle* one merged invisible static body (`walls.create(...).setDisplaySize(...).refreshBody().setVisible(false)`, the physics-arcade skill pattern) instead of one body per tile. Per-tile bodies wedge diagonal wall-sliding at tile seams: measured in headless Edge, the king froze at (22, 55) against a flat wall with keys held and a spurious `blocked.up`, because Arcade's Y-first separation (zero gravity) cancels tangential movement at every seam. Merged bodies remove the seams; `?debug` hitboxes now show one rectangle per wall rectangle.
+  - Checked in headless Edge via CDP key events with a temporary handle (removed afterwards): 23/23 checks pass. Spawn (72, 184), facing down, zoom 4, `roundPixels` on, worldView 320x180 inside the room. Straight and diagonal velocities are magnitude 72 (diagonal components ±50.9); diagonal displacement ratio 0.85 over equal 1.2 s holds (endpoint timing noise in the harness). Walls stop the king at x=22 / x=618 / y=23 / y=345 at the four borders; holding diagonal into the left wall slides up into the top-left corner (22, 23) instead of wedging. Camera `worldView` stays inside 640x368 at every corner. No page errors except the expected `/favicon.ico` 404.
+  - `npm run build` passes. A final headless screenshot without the temporary handle shows the king at spawn, camera clamped to the room, merged hitboxes in `?debug`.
+  - Next action: Task 1.6 (the soul bolt).
 
 ## Next
 
-- **Task 1.5**: the king (movement, wall collision, facing, camera follow).
-- Then Tasks 1.6-1.11 in order from `docs/plans/phase-0-1.md` (bolt, hearts, I18n, dialogue + Arabic test, NPC interaction, wrap-up).
-- Update after Task 1.4: test room is ready and verified; next is **Task 1.5**.
+- **Task 1.6**: the soul bolt (pool, facing-direction fire, wall/lifetime recycle, debug bolt count).
+- Then Tasks 1.7-1.11 in order from `docs/plans/phase-0-1.md` (hearts, I18n, dialogue + Arabic test, NPC interaction, wrap-up).
+- Update after Task 1.5: movement, collision, facing and camera follow are ready and verified; next is **Task 1.6**.
 
 ## Known problems / notes
 
@@ -130,6 +139,12 @@ Update after Task 1.4: the test room is built from data. `src/data/stages/test_r
 - Update after Task 1.4: the room is 640x368 world pixels and the screen shows 320x180, so only the middle of the room is visible at first. The border walls are present (their hitboxes show in `?debug` when the camera reaches them); Task 1.5's camera follow makes the whole room reachable on screen.
 - Update after Task 1.4: corner tiles are created twice because the border rectangles overlap at the corners (for example the top row and the left column share the corner tile). This is harmless for a test room; a future loader pass could deduplicate if it ever matters.
 - No known bugs at the end of Task 1.4.
+- Update after Task 1.5: the Task 1.4 "one static wall tile per wall cell" note is historical. Since Task 1.5 the loader draws one image per tile but creates one merged static body per wall rectangle (human-approved deviation; public behavior of `loadStage` is unchanged). Overlapping border rectangles now also overlap as bodies at the corners, which is harmless. If the Phase 2 Tiled loader replaces this, it should keep one body per solid region (or a tilemap layer), not one body per tile, or diagonal sliding will wedge on seams again.
+- Update after Task 1.5: `StageScene` does not keep a field for the `InputSystem`; it creates it, hands it to the `King`, and the king keeps the reference. Task 1.9 (dialogue disabling input) will need the scene to reach `enabled`, so that task should store the reference in `StageScene` then.
+- Update after Task 1.5: `King.facing` copies the last non-zero input vector. Releasing two movement keys one after the other briefly updates facing to the remaining single direction; this is the release order, not a bug, and the bolt only fires while moving/holding Space.
+- Update after Task 1.5: the camera lerp (0.1) is a named constant in `StageScene.ts`, not in `config.ts`, because it is presentation smoothing rather than a balance number (same treatment as the debug overlay refresh). Move it to `config.ts` only if the team wants it tunable beside the balance numbers.
+- Update after Task 1.5: headless Edge rendering ran at roughly 42-60 FPS (software rendering); speeds were verified from velocities and positions, not frame counts. The smooth/no-jitter feel at zoom 4 with `roundPixels` still wants the human's eyes on a real GPU.
+- No known bugs at the end of Task 1.5. The king has no hearts yet (Task 1.7) and Mira is not placed yet (Task 1.10); the spawn and NPC list from the loader are unchanged.
 
 ## Session log (newest last)
 
@@ -184,3 +199,9 @@ Update after Task 1.4: the test room is built from data. `src/data/stages/test_r
   - Verified in headless Edge: floor tiles and the three inner wall blocks are visible at zoom 4; `?debug` draws blue hitboxes around the wall tiles; no JavaScript errors. A temporary extra 6x2 wall rectangle in the JSON appeared on screen with no code change, then was removed.
   - `npm run build` passes.
   - Next action for the coder AI: Task 1.5 (the king).
+- Friday 11 December 2026 — Task 1.5 finished (commit follows this log entry):
+  - Added `src/entities/King.ts`; `StageScene` wires `InputSystem` + king + collider and follows the king (`startFollow(king, true, 0.1, 0.1)`, bounds = room, zoom 4).
+  - Found while testing: with the loader's original one-body-per-tile walls, diagonal wall-sliding wedges at tile seams (king frozen at (22, 55), keys held, spurious `blocked.up`). Read Phaser 4.3.0's `World.separate`/`SeparateY` in the bundle to confirm the mechanism, stopped and asked the human (AGENTS.md §1), who chose merged bodies per wall rectangle. `StageLoader` internals changed accordingly; its public behavior is unchanged.
+  - Verified in headless Edge with CDP key events and a temporary handle (removed): 23/23 checks — spawn/facing/zoom/roundPixels, straight and diagonal speed magnitude 72, walls stop the king on all four borders, diagonal-into-wall slides into the corner, camera never leaves the room. Final screenshot without the handle confirms the boot state.
+  - `npm run build` passes.
+  - Next action for the coder AI: Task 1.6 (the soul bolt).
