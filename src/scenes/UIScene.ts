@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH, KING_HEARTS } from '../config';
 import { Debug, DEBUG_OVERLAY_REFRESH_MS } from '../systems/Debug';
+import { I18n } from '../systems/I18n';
 
 // HUD presentation tuning (not balance numbers, so they stay in this scene).
 const HEART_SCALE = 3;
@@ -13,16 +14,20 @@ const DEAD_FONT_SIZE = 64;
  * Screen-space UI. It runs at zoom 1, above the zoomed world, so text stays sharp.
  */
 export class UIScene extends Phaser.Scene {
+    private title!: Phaser.GameObjects.Text;
     private hearts: Phaser.GameObjects.Image[] = [];
     private deadText: Phaser.GameObjects.Text | null = null;
+
+    private readonly onLanguageChanged = (): void => {
+        this.title.setText(I18n.t('ui.title'));
+    };
 
     constructor () {
         super('UI');
     }
 
     create (): void {
-        // Temporary hard-coded label; replaced by I18n.t('ui.title') in Task 1.8.
-        this.add.text(16, 16, 'Eye of Truth', {
+        this.title = this.add.text(16, 16, I18n.t('ui.title'), {
             fontFamily: 'Cairo',
             fontStyle: 'bold',
             fontSize: '32px',
@@ -31,6 +36,8 @@ export class UIScene extends Phaser.Scene {
 
         this.createHearts();
         this.listenToStage();
+        I18n.events.on('language-changed', this.onLanguageChanged);
+        Debug.addHotkey('L', 'language', () => I18n.toggle());
         Debug.init(this);
 
         if (Debug.active) {
@@ -69,6 +76,7 @@ export class UIScene extends Phaser.Scene {
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
             stage.events.off('hearts-changed', onHeartsChanged);
             stage.events.off('player-died', onPlayerDied);
+            I18n.events.off('language-changed', this.onLanguageChanged);
             this.hearts = [];
             this.deadText = null;
         });

@@ -30,6 +30,8 @@ Update after Task 1.6: **the soul bolt fires.** A fixed pool of 20 bolts is made
 
 Update after Task 1.7: **hearts work and are shown.** The king starts with 5 hearts, takes one hit per 800 ms window, blinks while invulnerable and emits `hearts-changed` / `player-died` on the Stage scene. `UIScene` draws scaled heart icons at the top left and a temporary centred "DEAD" at zero hearts. Debug `K` damages and `H` restores. Next: I18n (Task 1.8).
 
+Update after Task 1.8: **all UI text now comes from keys.** `I18n.t()` reads the provided JSON files, `L` toggles English/Arabic, and the title switches without a reload (`language-changed`). Arabic glyphs render correctly in the canvas. Next: the dialogue box and the Day-1 Arabic wrap test (Task 1.9).
+
 ## Done
 
 - All project docs are in the repo: `GAME_DESIGN.md`, `TEXTS.md`, `ROADMAP.md`, `ART_BRIEF.md`, `TILED_GUIDE.md`, `plans/phase-0-1.md`.
@@ -121,12 +123,19 @@ Update after Task 1.7: **hearts work and are shown.** The king starts with 5 hea
   - Checked in headless Edge with CDP key events and a temporary handle (removed afterwards): 24/24 checks pass — 5 full hearts at boot, one listener per event, K removes exactly one heart and shows 4 full + 1 empty, 5 rapid K presses inside 800 ms still remove only one, the king blinks and is opaque again after 800 ms, H restores all and clears invulnerability, five spaced hits produce 0 hearts and the visible "DEAD" text which H hides, UI and Stage restarts keep one listener each and still respond to exactly one heart per K press, no JS errors. Screenshots confirm the heart row and the centred "DEAD".
   - `npm run build` passes. A final headless check of the committed code (no temporary handle) in normal and `?debug` modes shows no JS errors.
   - Next action: Task 1.8 (text system, English and Arabic).
+- Task 1.8 done:
+  - Added `src/systems/I18n.ts` as a singleton with `t(key)`, `setLanguage('en' | 'ar')`, `getLanguage()`, `isRtl()` and `toggle()`. It imports the provided `en.json` and `ar.json` directly (bundler JSON import; no tsconfig change) and never edits them. A missing key returns `[key]`; a `console.warn` is emitted only when `Debug.active`.
+  - Changing language emits `language-changed` on `I18n.events`, its own `Phaser.Events.EventEmitter` (the shared-bus pattern from the events skill). `UIScene` refreshes its title on that event and removes the listener on SHUTDOWN, so a UI restart keeps exactly one listener.
+  - `UIScene` now creates its title with `I18n.t('ui.title')` (the temporary hard-coded label is gone) and registers the debug-only `L` hotkey through the existing `Debug.addHotkey` (shown as `L language` in the overlay). "DEAD" stays as the allowed temporary marker until the real death screen.
+  - Checked in headless Edge with CDP key events and a temporary handle (removed afterwards): 16/16 checks pass — boot title "Eye of Truth" with language `en`/not RTL, exactly one `language-changed` listener, `L` listed once; `L` switches the title to "عين الحقيقة" with language `ar`/RTL and back; a missing key returns `[missing.test.key]` with a warning in debug mode and no warning in normal mode; a UI restart keeps one listener and the title still refreshes; normal mode has no debug overlay; no JS errors. Screenshots confirm both titles, with correctly connected Arabic glyphs.
+  - `npm run build` passes. A final headless check of the committed code (no temporary handle) in normal and `?debug` modes shows no JS errors.
+  - Next action: Task 1.9 (dialogue box and Arabic test).
 
 ## Next
 
-- **Task 1.8**: text system with `I18n.t`, English/Arabic JSONs, `setLanguage`, `getLanguage`, `isRtl`, `language-changed` and the `L` debug hotkey.
-- Then Tasks 1.9-1.11 in order from `docs/plans/phase-0-1.md` (dialogue + Arabic test, NPC interaction, wrap-up).
-- Update after Task 1.7: hearts, invulnerability, the HUD display and the K/H hotkeys are ready and verified; next is **Task 1.8**.
+- **Task 1.9**: dialogue box in `UIScene`, typewriter at `TYPEWRITER_CPS`, RTL/word-wrap Arabic test, `InputSystem.enabled` via dialogue events and the `T` hotkey.
+- Then Tasks 1.10-1.11 in order from `docs/plans/phase-0-1.md` (NPC interaction, wrap-up).
+- Update after Task 1.8: I18n, the title key and the `L` hotkey are ready and verified; next is **Task 1.9**.
 
 ## Known problems / notes
 
@@ -176,6 +185,12 @@ Update after Task 1.7: **hearts work and are shown.** The king starts with 5 hea
 - Update after Task 1.7: "DEAD" is the allowed temporary hard-coded marker. The king is not frozen at zero hearts and there is no Retry/Title screen yet; the real Death screen is a later task. Bolts fired before death keep flying until wall/lifetime recycle.
 - Update after Task 1.7: `hearts-changed` and `player-died` are emitted on the Stage scene's own emitter, so a UIScene must remove its listeners on SHUTDOWN. `Debug`'s hotkeys are global to the game, so their callbacks are replaced (not duplicated) on scene restart.
 - No known bugs at the end of Task 1.7.
+- Update after Task 1.8: the Task 1.7 note that "L and T arrive in Tasks 1.8 and 1.9" is now half historical — L exists; T is still Task 1.9. The overlay lists `K damage | H heal | L language`.
+- Update after Task 1.8: the earlier "Arabic rendering has not been tested" note is historical. The Arabic title rendered with connected glyphs in the canvas during Task 1.8; the full dialogue typewriter + advanced word-wrap test is still Task 1.9 (and is the Day-1 test under AGENTS.md).
+- Update after Task 1.8: language is in-memory only and defaults to `en` on every boot. A Settings language switch (Phase 2) can call `I18n.setLanguage`; persistence is not in this task.
+- Update after Task 1.8: `I18n.events` is a module-level emitter used as a shared bus. Any UI that shows translated text must listen for `language-changed` and remove its listener on SHUTDOWN, like `UIScene` does.
+- Update after Task 1.8: the temporary allowed text is now only "DEAD" (the title uses `I18n.t('ui.title')`). Debug overlay text remains exempt.
+- No known bugs at the end of Task 1.8.
 
 ## Session log (newest last)
 
@@ -252,3 +267,10 @@ Update after Task 1.7: **hearts work and are shown.** The king starts with 5 hea
   - Verified in headless Edge with CDP key events and a temporary handle (removed afterwards): 24/24 checks — one listener each at boot, K removes one heart with HUD swap, 5 rapid presses inside 800 ms remove only one, blink observed then alpha restored, H heals, five spaced hits show "DEAD" and H hides it, UI/Stage restarts keep single listeners and single-step damage, no JS errors. Screenshots confirm the heart row and the centred "DEAD".
   - Rebuilt after removing the handle and re-ran the normal/debug headless check: no JS errors. `npm run build` passes.
   - Next action for the coder AI: Task 1.8 (text system, English and Arabic).
+- Saturday 12 December 2026 — Task 1.8 finished (commit follows this log entry):
+  - Added `src/systems/I18n.ts` with the exported `I18n` singleton. Bundler-mode JSON imports worked without touching `tsconfig.json`; the provided `en.json` and `ar.json` were only read, never edited. Missing keys return `[key]` and warn only when `Debug.active`.
+  - `I18n.events` (a `Phaser.Events.EventEmitter`) emits `language-changed`; `UIScene` listens, removes the listener on SHUTDOWN and refreshes the title. The L hotkey is registered through `Debug.addHotkey` and toggles via `I18n.toggle()`.
+  - Replaced the temporary hard-coded title with `I18n.t('ui.title')`; "DEAD" remains the only allowed temporary visible string.
+  - Verified in headless Edge with CDP key events and a temporary handle (removed afterwards): 16/16 checks — English boot title, one listener, L listed once, L toggles to the Arabic title and back, `isRtl()` tracks the language, missing keys bracketed with a debug-only warning, UI restart keeps a single listener, normal mode has no overlay and no warning, no JS errors. Screenshots confirm both titles and connected Arabic glyphs.
+  - Rebuilt after removing the handle and re-ran the normal/debug headless check: no JS errors. `npm run build` passes.
+  - Next action for the coder AI: Task 1.9 (dialogue box and the Arabic Day-1 test).
