@@ -36,6 +36,8 @@ export class StageScene extends Phaser.Scene {
     private readonly onDialogueFinished = (): void => {
         this.dialogueOpen = false;
         if (this.inputSystem) {
+            // The press that closed the box is still held this frame.
+            this.inputSystem.blockAttackUntilRelease();
             this.inputSystem.enabled = true;
         }
     };

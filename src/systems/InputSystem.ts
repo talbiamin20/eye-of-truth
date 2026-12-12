@@ -20,6 +20,8 @@ export class InputSystem {
     private readonly interactKey: Phaser.Input.Keyboard.Key;
     private readonly pauseKey: Phaser.Input.Keyboard.Key;
     private readonly move = new Phaser.Math.Vector2();
+    /** Set while the Space that closed a dialogue is still held (see below). */
+    private attackBlocked = false;
 
     constructor (scene: Phaser.Scene) {
         const keyboard = scene.input.keyboard;
@@ -60,7 +62,29 @@ export class InputSystem {
     }
 
     attackHeld (): boolean {
-        return this.enabled && this.cursors.space.isDown;
+        if (!this.enabled) {
+            return false;
+        }
+
+        if (this.attackBlocked) {
+            // Still the same press: wait for the release before attacking.
+            if (this.cursors.space.isDown) {
+                return false;
+            }
+            this.attackBlocked = false;
+        }
+
+        return this.cursors.space.isDown;
+    }
+
+    /**
+     * Called when a dialogue closes. Input comes back on the very frame the
+     * closing press is still down, so that press would also fire a bolt. The
+     * block lifts by itself on the next Space release; a held key is the whole
+     * state, so no timer is needed and no release can be missed.
+     */
+    blockAttackUntilRelease (): void {
+        this.attackBlocked = this.cursors.space.isDown;
     }
 
     /** Space went down this frame. Used to advance dialogue, not to attack. */
