@@ -17,6 +17,11 @@ Read this file at the start of EVERY session. Then read `docs/GAME_DESIGN.md`, `
 - **No new dependency** without the human's approval.
 - **Fixed technical decisions (do not change):** canvas 1280x720 with `Phaser.Scale.FIT`; render option `smoothPixelArt: true` (NOT `pixelArt: true`, because we zoom); the game world is drawn by the main camera at zoom 4; HUD, dialogue and menus live in a separate `UIScene` at zoom 1 so text stays sharp; font Cairo from `@fontsource/cairo` (the only approved font dependency).
 
+### Phaser 4 traps (found the hard way, both cost hours)
+
+1. **`collider`/`overlap` callbacks do not keep the argument order you passed.** For a group against a single sprite Phaser calls `collideSpriteVsGroup(sprite, group)` internally, so a `collider(group, [group, sprite])` hands the callback `(sprite, groupMember)`. The throw inside the callback kills the whole game loop and every later check fails silently. Fix: one collider per target, and when both sides can be either, ask the group which one it holds (`group.contains(a)`), never trust the position.
+2. **`setTintFill(color)` does not exist in Phaser 4.** It only logs an error and returns `undefined`, so the next chained call throws. A solid hit flash is `setTint(color).setTintMode(Phaser.TintModes.FILL)`, undone with `clearTint()`.
+
 ## 3. Competition rules you must NEVER break
 
 1. **No AI-generated visuals.** Never generate, trace or "create" sprites, tiles, backgrounds, UI art or logos. Until real art is added by the team, use **placeholders made in code**: colored rectangles, circles, simple shapes.

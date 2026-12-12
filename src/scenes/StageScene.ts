@@ -5,6 +5,7 @@ import { Hero } from '../entities/Hero';
 import { King } from '../entities/King';
 import { SoulBoltPool } from '../entities/SoulBolt';
 import { Debug } from '../systems/Debug';
+import { FightController } from '../systems/FightController';
 import { InputSystem } from '../systems/InputSystem';
 import { StageInteractions } from '../systems/StageInteractions';
 import { loadStage } from '../systems/StageLoader';
@@ -26,6 +27,7 @@ export class StageScene extends Phaser.Scene {
     private bolts: SoulBoltPool | null = null;
     private interactions: StageInteractions | null = null;
     private hero: Hero | null = null;
+    private fight: FightController | null = null;
     private dialogueOpen = false;
 
     /** The UI announces dialogue state on this scene's emitter (see UIScene). */
@@ -85,7 +87,9 @@ export class StageScene extends Phaser.Scene {
 
         const bolts = new SoulBoltPool(this, stage.walls, interactions.blockers);
         this.bolts = bolts;
-        this.createHero(data, king, stage.walls, bolts);
+
+        const hero = this.createHero(data, king, stage.walls, bolts);
+        this.fight = new FightController(this, hero, data.hero?.id ?? null, heroZoneRect(data));
 
         // roundPixels=true: startFollow defaults it to false, and rounding the
         // camera origin avoids jitter for a pixel-art world at integer zoom.
@@ -95,12 +99,15 @@ export class StageScene extends Phaser.Scene {
     }
 
     update (_time: number, delta: number): void {
-        const { king, inputSystem, bolts, interactions, hero } = this;
+        const { king, inputSystem, bolts, interactions, hero, fight } = this;
         if (!king || !inputSystem || !bolts || !interactions) {
             return;
         }
 
         king.updateMovement();
+        // Before the interactions, so the frame the king steps into the zone
+        // already locks input for the hero's conversation.
+        fight?.update(king.x, king.y);
         interactions.update(this.dialogueOpen);
         hero?.update(delta);
         bolts.fire(
@@ -115,19 +122,18 @@ export class StageScene extends Phaser.Scene {
     }
 
     /**
-     * Places the stage's hero where its data says. It waits there disabled
-     * until the fight starts; until Task 2.5 wires the hero zone, the debug
-     * key `F` starts the fight.
+     * Places the stage's hero where its data says. It waits there disabled until
+     * the FightController starts the fight.
      */
     private createHero (
         data: StageData,
         king: King,
         walls: Phaser.Physics.Arcade.StaticGroup,
         bolts: SoulBoltPool
-    ): void {
+    ): Hero | null {
         const spawn = data.hero;
         if (!spawn) {
-            return;
+            return null;
         }
 
         const hero = new Hero(
@@ -146,7 +152,7 @@ export class StageScene extends Phaser.Scene {
             hero.takeDamage(BOLT_DAMAGE);
         });
 
-        Debug.addHotkey('F', 'fight', () => hero.start());
+        return hero;
     }
 
     /** This scene's emitter keeps its listeners across a restart, so remove them. */
@@ -159,6 +165,22 @@ export class StageScene extends Phaser.Scene {
             this.events.off('dialogue-finished', this.onDialogueFinished);
             this.interactions = null;
             this.hero = null;
+            this.fight = null;
         });
     }
+}
+
+/** The hero zone in world pixels; null when the stage has none. */
+function heroZoneRect (data: StageData): Phaser.Geom.Rectangle | null {
+    const zone = data.heroZone;
+    if (!zone) {
+        return null;
+    }
+
+    return new Phaser.Geom.Rectangle(
+        zone.x * TILE_SIZE,
+        zone.y * TILE_SIZE,
+        zone.w * TILE_SIZE,
+        zone.h * TILE_SIZE
+    );
 }

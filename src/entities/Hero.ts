@@ -86,6 +86,26 @@ export class Hero extends Phaser.Physics.Arcade.Sprite {
         this.announceHealth();
     }
 
+    /**
+     * Back to full health and out of play, so the same fight can be fought
+     * again. Used when the king dies: Task 2.7 restarts the stage, and the hero
+     * must be whole and waiting when the player walks back in.
+     */
+    reset (): void {
+        this.flashTimer?.remove();
+        this.flashTimer = null;
+        this.clearTint();
+        this.setAlpha(1);
+        this.setVelocity(0, 0);
+
+        this.hp = this.maxHp;
+        this.started = false;
+        this.defeated = false;
+        this.pattern.reset();
+
+        this.disableBody(true, true);
+    }
+
     /** Called every frame by StageScene while the fight is on. */
     update (delta: number): void {
         if (!this.isFighting) {

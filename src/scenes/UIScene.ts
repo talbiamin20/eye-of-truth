@@ -113,6 +113,8 @@ export class UIScene extends Phaser.Scene {
             this.drawHearts(current, max);
         };
         const onPlayerDied = (): void => {
+            // A death mid-fight resets the hero (Task 2.5), so its bar goes too.
+            this.heroBar.hide();
             this.showDead();
         };
 

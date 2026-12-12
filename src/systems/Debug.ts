@@ -28,6 +28,7 @@ class DebugSystem {
     private readonly params = new URLSearchParams(window.location.search);
     private overlay: Phaser.GameObjects.Text | null = null;
     private activeBolts = 0;
+    private fightState = 'idle';
 
     /**
      * The `stage` URL parameter (?debug&stage=stage1). Debug only: a normal
@@ -128,14 +129,24 @@ class DebugSystem {
         this.activeBolts = count;
     }
 
-    /** The overlay text: FPS, active bolts and every registered hotkey. */
+    /** The FightController reports every state change here (Task 2.5). */
+    setFightState (state: string): void {
+        this.fightState = state;
+    }
+
+    /** The overlay text: FPS, active bolts, the fight state and every hotkey. */
     getOverlayText (): string {
         const fps = this.scene ? Math.round(this.scene.game.loop.actualFps) : 0;
         const hotkeys = this.hotkeys.length > 0
             ? this.hotkeys.map((hotkey) => `${hotkey.keyName} ${hotkey.label}`).join(' | ')
             : 'none';
 
-        return [`FPS: ${fps}`, `Bolts: ${this.activeBolts}`, `Hotkeys: ${hotkeys}`].join('\n');
+        return [
+            `FPS: ${fps}`,
+            `Bolts: ${this.activeBolts}`,
+            `Fight: ${this.fightState}`,
+            `Hotkeys: ${hotkeys}`
+        ].join('\n');
     }
 
     private bindKey (scene: Phaser.Scene, keyName: string): Phaser.Input.Keyboard.Key | null {
