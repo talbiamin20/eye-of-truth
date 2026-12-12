@@ -1,0 +1,150 @@
+import Phaser from 'phaser';
+import { HERO_CONTACT_DAMAGE, HERO_HIT_FLASH_MS } from '../config';
+import { characters, walkSheet } from '../data/characters';
+import { getHero } from '../data/heroes';
+import { createPattern } from './patterns';
+import type { HeroPattern } from './patterns/HeroPattern';
+import type { King } from './King';
+
+/** Code-drawn stand-in, used until the brannic sheet is wired (Task 2.8). */
+const PLACEHOLDER_TEXTURE = 'hero';
+
+/**
+ * Collision box on the feet of the 14x16 placeholder: the same 10x8 as the
+ * king, so both characters block and touch each other the same way.
+ */
+const HITBOX = { w: 10, h: 8, offsetX: 2, offsetY: 8 };
+
+/** White for a moment, so a bolt that connects is visible on a flat sprite. */
+const HIT_FLASH_TINT = 0xffffff;
+
+/**
+ * One hero of a stage. Its stats, art and attack pattern come from heroes data.
+ * It waits disabled until `start()`, then hands every frame to its pattern.
+ *
+ * It talks to the rest of the game only through events on the Stage scene:
+ * `hero-health-changed` and `hero-defeated`.
+ */
+export class Hero extends Phaser.Physics.Arcade.Sprite {
+    private readonly maxHp: number;
+    private readonly pattern: HeroPattern;
+    private readonly king: King;
+    private hp: number;
+    private started = false;
+    private defeated = false;
+    private flashTimer: Phaser.Time.TimerEvent | null = null;
+
+    constructor (
+        scene: Phaser.Scene,
+        x: number,
+        y: number,
+        heroId: string,
+        king: King,
+        walls: Phaser.Physics.Arcade.StaticGroup
+    ) {
+        const data = getHero(heroId);
+
+        // The real sheet may not be imported yet; the placeholder keeps it playable.
+        super(scene, x, y, characters[data.texture] ? walkSheet(data.texture) : PLACEHOLDER_TEXTURE);
+
+        this.maxHp = data.hp;
+        this.hp = data.hp;
+        this.pattern = createPattern(data.pattern);
+        this.king = king;
+
+        // Feet at the position, so `depth = y` sorts against the king and NPCs.
+        this.setOrigin(0.5, 1);
+        scene.add.existing(this);
+        scene.physics.add.existing(this);
+
+        this.setBodySize(HITBOX.w, HITBOX.h, false)
+            .setOffset(HITBOX.offsetX, HITBOX.offsetY);
+        this.setCollideWorldBounds(true);
+        this.setDepth(this.y);
+
+        scene.physics.add.collider(this, walls);
+        scene.physics.add.overlap(this, king, () => this.onTouchKing());
+
+        // Nothing happens before the fight starts (Task 2.5).
+        this.disableBody(true, true);
+    }
+
+    get isFighting (): boolean {
+        return this.started && !this.defeated;
+    }
+
+    /** Puts the hero in play. Called by the fight flow, or by `F` in debug. */
+    start (): void {
+        if (this.started || this.defeated) {
+            return;
+        }
+
+        this.started = true;
+        this.pattern.reset();
+        this.enableBody(true, this.x, this.y, true, true);
+        this.setVelocity(0, 0);
+        this.announceHealth();
+    }
+
+    /** Called every frame by StageScene while the fight is on. */
+    update (delta: number): void {
+        if (!this.isFighting) {
+            return;
+        }
+
+        this.pattern.update(delta, this, this.king);
+
+        // 2.5D sorting by the feet, the same rule as the king.
+        this.setDepth(this.y);
+    }
+
+    /** A bolt connected: lose hp, flash, and die at zero. */
+    takeDamage (amount: number): void {
+        if (!this.isFighting) {
+            return;
+        }
+
+        this.hp = Math.max(0, this.hp - amount);
+        this.flash();
+        this.announceHealth();
+
+        if (this.hp === 0) {
+            this.defeat();
+        }
+    }
+
+    /** Contact with the king costs a heart (the king's own i-frames throttle it). */
+    private onTouchKing (): void {
+        if (!this.isFighting) {
+            return;
+        }
+
+        this.king.takeDamage(HERO_CONTACT_DAMAGE);
+    }
+
+    private defeat (): void {
+        this.defeated = true;
+        this.setVelocity(0, 0);
+        this.setAlpha(1);
+        this.clearTint();
+        this.flashTimer?.remove();
+        this.flashTimer = null;
+        this.disableBody(true, true);
+        this.scene.events.emit('hero-defeated');
+    }
+
+    /** White for HERO_HIT_FLASH_MS. A tint, so the pattern still owns alpha. */
+    private flash (): void {
+        this.flashTimer?.remove();
+        // Phaser 4: a solid flash is the FILL tint mode, not setTintFill().
+        this.setTint(HIT_FLASH_TINT).setTintMode(Phaser.TintModes.FILL);
+        this.flashTimer = this.scene.time.delayedCall(HERO_HIT_FLASH_MS, () => {
+            this.flashTimer = null;
+            this.clearTint();
+        });
+    }
+
+    private announceHealth (): void {
+        this.scene.events.emit('hero-health-changed', this.hp, this.maxHp);
+    }
+}

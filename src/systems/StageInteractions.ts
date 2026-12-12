@@ -1,0 +1,144 @@
+import Phaser from 'phaser';
+import { INTERACT_RANGE, TILE_SIZE } from '../config';
+import { Gate } from '../entities/Gate';
+import { Key } from '../entities/Key';
+import type { King } from '../entities/King';
+import type { Npc } from '../entities/Npc';
+import type { InputSystem } from './InputSystem';
+import type { StageData } from './StageLoader';
+
+/**
+ * What the king can do to a stage besides walking and shooting: talk to an NPC,
+ * take the key, open the gate. It owns the key, the gate and the one flag that
+ * joins them (`hasKey`), so the scene stays a thin coordinator.
+ *
+ * `hasKey` is a field of this object, never a global. A Stage restart builds a
+ * new instance, which is exactly what resets the key, the gate and the flag
+ * together.
+ *
+ * Picking the key up only sets `hasKey` (and announces `key-collected`); the
+ * gate opens on the king's touch, which announces `gate-opened` once.
+ */
+export class StageInteractions {
+    /** The closed gate stops bolts too; the pool needs it as a collider target. */
+    readonly blockers: Phaser.GameObjects.GameObject[] = [];
+
+    private readonly scene: Phaser.Scene;
+    private readonly king: King;
+    private readonly input: InputSystem;
+    private readonly npcs: Npc[];
+    private readonly key: Key | null;
+    private readonly gate: Gate | null;
+
+    private hasKey = false;
+    private hintTarget: Npc | null = null;
+
+    /** Fired by the Key; the gate must not hear it directly any more. */
+    private readonly onKeyCollected = (): void => {
+        this.hasKey = true;
+    };
+
+    constructor (
+        scene: Phaser.Scene,
+        data: StageData,
+        king: King,
+        input: InputSystem,
+        npcs: Npc[]
+    ) {
+        this.scene = scene;
+        this.king = king;
+        this.input = input;
+        this.npcs = npcs;
+
+        this.key = data.key
+            ? new Key(
+                scene,
+                data.key.x * TILE_SIZE + TILE_SIZE / 2,
+                data.key.y * TILE_SIZE + TILE_SIZE / 2
+            )
+            : null;
+
+        this.gate = data.gate ? new Gate(scene, data.gate) : null;
+        if (this.gate) {
+            this.blockers.push(this.gate);
+            scene.physics.add.collider(king, this.gate, () => this.onGateTouched());
+        }
+
+        scene.events.on('key-collected', this.onKeyCollected);
+        scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.release());
+    }
+
+    /** Called every frame by StageScene, after the king has moved. */
+    update (dialogueOpen: boolean): void {
+        this.key?.update(this.king.x, this.king.y);
+        this.updateInteraction(dialogueOpen);
+    }
+
+    /**
+     * The gate is open or it stays shut: with the key a touch opens it, without
+     * the key the same touch only repeats the locked message.
+     */
+    private onGateTouched (): void {
+        const gate = this.gate;
+        if (!gate || gate.isOpen) {
+            return;
+        }
+
+        if (this.hasKey) {
+            gate.open();
+            return;
+        }
+
+        gate.onBlocked();
+    }
+
+    /**
+     * Announces the nearest NPC in range (the UI draws the hint) and turns a
+     * press into either "advance the open dialogue" or "start this one". This is
+     * the only place that reads E and Space, and each press does exactly one
+     * thing: a press made out of range cannot fire later.
+     */
+    private updateInteraction (dialogueOpen: boolean): void {
+        const target = this.findNpcInRange(this.king.x, this.king.y);
+        if (target !== this.hintTarget) {
+            this.hintTarget = target;
+            this.scene.events.emit('npc-hint-changed', target ? { x: target.x, y: target.y } : null);
+        }
+
+        const interact = this.input.interactPressed();
+        const advance = this.input.attackPressed();
+
+        if (dialogueOpen) {
+            if (interact || advance) {
+                this.scene.events.emit('dialogue-advance');
+            }
+            return;
+        }
+
+        if (target && interact) {
+            this.scene.events.emit('dialogue-requested', target.dialogue);
+        }
+    }
+
+    private findNpcInRange (x: number, y: number): Npc | null {
+        let nearest: Npc | null = null;
+        let nearestDistance = INTERACT_RANGE;
+
+        for (const npc of this.npcs) {
+            const distance = Phaser.Math.Distance.Between(x, y, npc.x, npc.y);
+            if (distance <= nearestDistance) {
+                nearest = npc;
+                nearestDistance = distance;
+            }
+        }
+
+        return nearest;
+    }
+
+    /** The scene's emitter outlives this object, so drop the listener. */
+    private release (): void {
+        this.scene.events.off('key-collected', this.onKeyCollected);
+        this.hintTarget = null;
+        this.hasKey = false;
+    }
+}

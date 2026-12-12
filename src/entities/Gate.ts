@@ -8,9 +8,11 @@ const GATE_STROKE = 0x8a6a3a;
 const GATE_OPEN_ALPHA = 0.18;
 
 /**
- * The gate that splits the stage. A static body blocks the king until the key
- * is found; `open()` is the only way through, and it announces `gate-opened`.
- * Pushing on a closed gate announces `gate-locked`, at most once per message.
+ * The gate that splits the stage. A static body blocks the king (and the soul
+ * bolts) until the king touches it while carrying the key; StageInteractions
+ * decides that and calls `open()`, which announces `gate-opened` once.
+ * Touching a closed gate without the key announces `gate-locked`, at most once
+ * per message.
  */
 export class Gate extends Phaser.GameObjects.Rectangle {
     private opened = false;

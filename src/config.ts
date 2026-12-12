@@ -31,3 +31,15 @@ export const INTERACT_RANGE = 20; // world pixels; how close the king must be to
 // --- Key and gate ---
 export const KEY_PICKUP_RANGE = 14; // world pixels; how close the king must walk to take the key
 export const GATE_MESSAGE_MS = 1500; // how long "the gate is locked" stays on screen
+
+// --- Heroes ---
+export const HERO_CONTACT_DAMAGE = 1; // hearts lost when a hero touches the king
+export const HERO_HIT_FLASH_MS = 100; // how long a hero flashes white after a bolt hits
+export const HERO_BRANNIC_HP = 12; // Brannic, hero 1: twelve bolts to defeat
+
+// --- Charge pattern (Brannic) ---
+export const CHARGE_REST_MS = 900; // standing still before the next charge
+export const CHARGE_TELEGRAPH_MS = 700; // winding up: readable warning before the dash
+export const CHARGE_TELEGRAPH_BLINK_MS = 120; // on/off length of the telegraph flash
+export const CHARGE_SPEED = 150; // world pixels per second during the dash
+export const CHARGE_DURATION_MS = 600; // how long the dash lasts

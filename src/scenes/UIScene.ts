@@ -4,6 +4,7 @@ import { Debug } from '../systems/Debug';
 import { DialogueBox } from '../systems/DialogueBox';
 import type { DialogueLine } from '../systems/DialogueBox';
 import { HudMessage } from '../systems/HudMessage';
+import { HeroHealthBar } from '../systems/HeroHealthBar';
 import { I18n } from '../systems/I18n';
 import { InteractHint } from '../systems/InteractHint';
 import type { HintTarget } from '../systems/InteractHint';
@@ -33,6 +34,7 @@ export class UIScene extends Phaser.Scene {
     private title!: Phaser.GameObjects.Text;
     private hearts: Phaser.GameObjects.Image[] = [];
     private keyIcon!: Phaser.GameObjects.Image;
+    private heroBar!: HeroHealthBar;
     private hudMessage!: HudMessage;
     private deadText: Phaser.GameObjects.Text | null = null;
     private dialogue!: DialogueBox;
@@ -62,6 +64,7 @@ export class UIScene extends Phaser.Scene {
             .setOrigin(0, 0)
             .setScale(HEART_SCALE)
             .setVisible(false);
+        this.heroBar = new HeroHealthBar(this);
         this.hudMessage = new HudMessage(this);
         this.createDialogue();
         this.hint = new InteractHint(this, this.scene.get<Phaser.Scene>('Stage'));
@@ -129,6 +132,13 @@ export class UIScene extends Phaser.Scene {
         const onGateLocked = (): void => {
             this.hudMessage.show('ui.gate_locked', GATE_MESSAGE_MS);
         };
+        // The bar appears with the fight and goes away with the hero.
+        const onHeroHealth = (current: number, max: number): void => {
+            this.heroBar.set(current, max);
+        };
+        const onHeroDefeated = (): void => {
+            this.heroBar.hide();
+        };
 
         stage.events.on('hearts-changed', onHeartsChanged);
         stage.events.on('player-died', onPlayerDied);
@@ -137,6 +147,8 @@ export class UIScene extends Phaser.Scene {
         stage.events.on('npc-hint-changed', onHintChanged);
         stage.events.on('key-collected', onKeyCollected);
         stage.events.on('gate-locked', onGateLocked);
+        stage.events.on('hero-health-changed', onHeroHealth);
+        stage.events.on('hero-defeated', onHeroDefeated);
 
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
             stage.events.off('hearts-changed', onHeartsChanged);
@@ -146,6 +158,8 @@ export class UIScene extends Phaser.Scene {
             stage.events.off('npc-hint-changed', onHintChanged);
             stage.events.off('key-collected', onKeyCollected);
             stage.events.off('gate-locked', onGateLocked);
+            stage.events.off('hero-health-changed', onHeroHealth);
+            stage.events.off('hero-defeated', onHeroDefeated);
             I18n.events.off('language-changed', this.onLanguageChanged);
             // A dialogue cannot survive this scene, and the Stage must get its
             // input back even if the scene stops mid-conversation.

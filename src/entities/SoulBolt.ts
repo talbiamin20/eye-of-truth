@@ -4,6 +4,13 @@ import { BOLT_INTERVAL_MS, BOLT_LIFETIME_MS, BOLT_POOL_SIZE, BOLT_SPEED } from '
 /** A bolt is an Arcade image. Every member is made once, before play starts. */
 export type Bolt = Phaser.Physics.Arcade.Image;
 
+/** Exactly what Phaser hands to a physics callback (see ArcadePhysicsCallback). */
+export type CollisionObject =
+    | Phaser.Physics.Arcade.Body
+    | Phaser.Physics.Arcade.StaticBody
+    | Phaser.Tilemaps.Tile
+    | Phaser.Types.Physics.Arcade.GameObjectWithBody;
+
 /**
  * Fixed-size soul-bolt pool. Firing and recycling only enable or disable
  * existing members, so no Game Objects are created while playing.
@@ -14,7 +21,11 @@ export class SoulBoltPool {
     private readonly expiry = new WeakMap<Bolt, number>();
     private lastFiredAt = Number.NEGATIVE_INFINITY;
 
-    constructor (scene: Phaser.Scene, walls: Phaser.Physics.Arcade.StaticGroup) {
+    constructor (
+        scene: Phaser.Scene,
+        walls: Phaser.Physics.Arcade.StaticGroup,
+        blockers: Phaser.GameObjects.GameObject[] = []
+    ) {
         this.group = scene.physics.add.group({
             defaultKey: 'bolt',
             maxSize: BOLT_POOL_SIZE,
@@ -27,10 +38,25 @@ export class SoulBoltPool {
             bolt.disableBody(true, true);
         }
 
-        // This group is the first collider object, so object1 is always a bolt.
-        scene.physics.add.collider(this.group, walls, (object1) => {
-            this.recycle(object1 as Bolt);
-        });
+        // A closed gate stops bolts as well. One collider per target, because
+        // Phaser swaps the callback arguments for a group against a single
+        // object; the callback below finds the bolt by looking in the pool
+        // instead of trusting the argument order.
+        for (const target of [walls, ...blockers]) {
+            scene.physics.add.collider(this.group, target, (objectA, objectB) => {
+                this.recycle(this.boltFrom(objectA, objectB));
+            });
+        }
+    }
+
+    /**
+     * Which of two colliding objects is one of this pool's bolts. Public
+     * because every collider and overlap on the pool needs it: Phaser swaps the
+     * argument order when the other side is a single sprite.
+     */
+    boltFrom (objectA: CollisionObject, objectB: CollisionObject): Bolt {
+        const isA = this.group.contains(objectA as Phaser.GameObjects.GameObject);
+        return (isA ? objectA : objectB) as Bolt;
     }
 
     /**
