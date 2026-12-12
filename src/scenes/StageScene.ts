@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import { WORLD_ZOOM } from '../config';
 import testRoomJson from '../data/stages/test_room.json?raw';
 import { King } from '../entities/King';
+import { SoulBoltPool } from '../entities/SoulBolt';
+import { Debug } from '../systems/Debug';
 import { InputSystem } from '../systems/InputSystem';
 import { loadStage } from '../systems/StageLoader';
 import type { StageData } from '../systems/StageLoader';
@@ -15,6 +17,8 @@ const CAMERA_FOLLOW_LERP = 0.1;
  */
 export class StageScene extends Phaser.Scene {
     private king: King | null = null;
+    private inputSystem: InputSystem | null = null;
+    private bolts: SoulBoltPool | null = null;
 
     constructor () {
         super('Stage');
@@ -29,10 +33,11 @@ export class StageScene extends Phaser.Scene {
         this.cameras.main.setBounds(0, 0, stage.widthPx, stage.heightPx);
         this.cameras.main.setZoom(WORLD_ZOOM);
 
-        const inputSystem = new InputSystem(this);
-        const king = new King(this, stage.kingSpawn.x, stage.kingSpawn.y, inputSystem);
+        this.inputSystem = new InputSystem(this);
+        const king = new King(this, stage.kingSpawn.x, stage.kingSpawn.y, this.inputSystem);
         this.king = king;
         this.physics.add.collider(king, stage.walls);
+        this.bolts = new SoulBoltPool(this, stage.walls);
 
         // roundPixels=true: startFollow defaults it to false, and rounding the
         // camera origin avoids jitter for a pixel-art world at integer zoom.
@@ -42,6 +47,20 @@ export class StageScene extends Phaser.Scene {
     }
 
     update (): void {
-        this.king?.updateMovement();
+        const { king, inputSystem, bolts } = this;
+        if (!king || !inputSystem || !bolts) {
+            return;
+        }
+
+        king.updateMovement();
+        bolts.fire(
+            inputSystem.attackHeld(),
+            king.x,
+            king.y,
+            king.facing,
+            this.time.now
+        );
+        bolts.update(this.time.now);
+        Debug.setActiveBolts(bolts.countActive());
     }
 }

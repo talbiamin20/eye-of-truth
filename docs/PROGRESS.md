@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: Friday 11 December 2026
+Last updated: Saturday 12 December 2026
 Deadline: Monday 14 December 2026, 23:00 Algeria time (internal target 18:00)
 Current branch: `phase-1-core`
 Current plan: `docs/plans/phase-0-1.md`
@@ -25,6 +25,8 @@ Update after Task 1.3: the debug system is ready. A page loaded with `?debug` ge
 Update after Task 1.4: the test room is built from data. `src/data/stages/test_room.json` describes a 40x23 room; `StageLoader` builds the repeating floor, one static wall tile per wall cell, and returns the king spawn (world pixels) and the NPC list. `StageScene` sets physics and camera bounds to the room size and centres the camera until Task 1.5 makes it follow the king.
 
 Update after Task 1.5: **the king walks.** `King` (Arcade sprite, `king` texture) spawns at the data spawn, moves by velocity from `InputSystem` at `KING_SPEED` (diagonals single-speed), collides with walls and world bounds, remembers `facing`, and the main camera follows with a gentle lerp at `roundPixels`, clamped to the room. One deviation, approved by the human mid-task: wall collision bodies are now merged per wall rectangle inside `StageLoader` (see Task 1.5 below) so diagonal wall-sliding does not wedge on tile seams.
+
+Update after Task 1.6: **the soul bolt fires.** A fixed pool of 20 bolts is made at boot; holding Space fires along the king's `facing` at a 300 ms interval, and bolts return to the pool on wall impact or after 1200 ms. The debug overlay shows the live active-bolt count. Next: hearts (Task 1.7).
 
 ## Done
 
@@ -102,12 +104,19 @@ Update after Task 1.5: **the king walks.** `King` (Arcade sprite, `king` texture
   - Checked in headless Edge via CDP key events with a temporary handle (removed afterwards): 23/23 checks pass. Spawn (72, 184), facing down, zoom 4, `roundPixels` on, worldView 320x180 inside the room. Straight and diagonal velocities are magnitude 72 (diagonal components ±50.9); diagonal displacement ratio 0.85 over equal 1.2 s holds (endpoint timing noise in the harness). Walls stop the king at x=22 / x=618 / y=23 / y=345 at the four borders; holding diagonal into the left wall slides up into the top-left corner (22, 23) instead of wedging. Camera `worldView` stays inside 640x368 at every corner. No page errors except the expected `/favicon.ico` 404.
   - `npm run build` passes. A final headless screenshot without the temporary handle shows the king at spawn, camera clamped to the room, merged hitboxes in `?debug`.
   - Next action: Task 1.6 (the soul bolt).
+- Task 1.6 done:
+  - Added `src/entities/SoulBolt.ts` with `SoulBoltPool`: a `Phaser.Physics.Arcade.Group` with `defaultKey: 'bolt'`, `maxSize: BOLT_POOL_SIZE` (20) and `allowGravity: false`. All 20 members are created once in the constructor and parked with `disableBody(true, true)`; firing uses `getFirstDead(false)` + `enableBody(...)`, so no Game Object is made during play.
+  - `fire(held, x, y, facing, now)` fires at most once per `BOLT_INTERVAL_MS` (300 ms), setting velocity `facing * BOLT_SPEED` (180 world px/s). `update(now)` recycles members older than `BOLT_LIFETIME_MS` (1200 ms); the pool's collider with the stage walls recycles on impact.
+  - `StageScene` now keeps the `InputSystem` reference (needed for `attackHeld()`; it also prepares Task 1.9), creates the pool with `stage.walls`, calls the pool every frame and calls `Debug.setActiveBolts(pool.countActive())`. The existing debug hook from Task 1.3 needed no change.
+  - Checked in headless Edge with CDP key events and a temporary handle (removed afterwards): 16/16 checks pass — 20 members at boot, 0 active; held Space fires at 300/317 ms gaps, max 3-4 active, velocity along facing (down `(0, 180)`; diagonal `(127.3, -127.3)` from real W+D input), overlay shows a live `Bolts: 2`; a bolt fired up into the inner wall recycles after about 95 ms at y=149 (wall face 144 plus half a bolt) and never crosses it; fired right across open floor it recycles at x≈267, far from the right wall at 624, at its 1200 ms lifetime; pool total stays 20. No JS errors. A screenshot confirms cyan bolts on screen with the debug hitboxes.
+  - `npm run build` passes. A final headless check of the committed code (no temporary handle) shows no JS errors.
+  - Next action: Task 1.7 (hearts, damage and the heart display).
 
 ## Next
 
-- **Task 1.6**: the soul bolt (pool, facing-direction fire, wall/lifetime recycle, debug bolt count).
-- Then Tasks 1.7-1.11 in order from `docs/plans/phase-0-1.md` (hearts, I18n, dialogue + Arabic test, NPC interaction, wrap-up).
-- Update after Task 1.5: movement, collision, facing and camera follow are ready and verified; next is **Task 1.6**.
+- **Task 1.7**: hearts, damage, invulnerability and the heart display (with K/H debug hotkeys and the temporary "DEAD" text).
+- Then Tasks 1.8-1.11 in order from `docs/plans/phase-0-1.md` (I18n, dialogue + Arabic test, NPC interaction, wrap-up).
+- Update after Task 1.6: the bolt pool, fire rate, wall/lifetime recycling and the debug count are ready and verified; next is **Task 1.7**.
 
 ## Known problems / notes
 
@@ -145,6 +154,12 @@ Update after Task 1.5: **the king walks.** `King` (Arcade sprite, `king` texture
 - Update after Task 1.5: the camera lerp (0.1) is a named constant in `StageScene.ts`, not in `config.ts`, because it is presentation smoothing rather than a balance number (same treatment as the debug overlay refresh). Move it to `config.ts` only if the team wants it tunable beside the balance numbers.
 - Update after Task 1.5: headless Edge rendering ran at roughly 42-60 FPS (software rendering); speeds were verified from velocities and positions, not frame counts. The smooth/no-jitter feel at zoom 4 with `roundPixels` still wants the human's eyes on a real GPU.
 - No known bugs at the end of Task 1.5. The king has no hearts yet (Task 1.7) and Mira is not placed yet (Task 1.10); the spawn and NPC list from the loader are unchanged.
+- Update after Task 1.6: the Task 1.5 note that `StageScene` does not keep an `InputSystem` field is historical. Task 1.6 stores it so the scene can read `attackHeld()`; Task 1.9 can now reach `enabled` for dialogue through that same field.
+- Update after Task 1.6: `SoulBoltPool` owns its wall collider, so `StageScene` only passes `stage.walls` to its constructor. Phase 2 stages should pass the correct walls group for that stage; the pool itself knows nothing about stage data.
+- Update after Task 1.6: bolts fire from the king's centre with no spawn offset. At 180 px/s they leave the king's 12x14 body in about two frames, so no muzzle offset was needed. If the team wants one, add a number to `config.ts` instead of a literal in the pool.
+- Update after Task 1.6: bolts do not damage anything yet — there are no heroes in the test room. `BOLT_DAMAGE` is defined in `config.ts` and unused until heroes arrive in Phase 2.
+- Update after Task 1.6: the debug overlay can lag the live bolt count by up to 250 ms because it refreshes on a timer (Task 1.3 design). The count itself is updated every frame.
+- No known bugs at the end of Task 1.6.
 
 ## Session log (newest last)
 
@@ -205,3 +220,11 @@ Update after Task 1.5: **the king walks.** `King` (Arcade sprite, `king` texture
   - Verified in headless Edge with CDP key events and a temporary handle (removed): 23/23 checks — spawn/facing/zoom/roundPixels, straight and diagonal speed magnitude 72, walls stop the king on all four borders, diagonal-into-wall slides into the corner, camera never leaves the room. Final screenshot without the handle confirms the boot state.
   - `npm run build` passes.
   - Next action for the coder AI: Task 1.6 (the soul bolt).
+- Saturday 12 December 2026 — Task 1.6 finished (commit follows this log entry):
+  - Added `src/entities/SoulBolt.ts` with `SoulBoltPool`. Read the Phaser 4.3.0 `physics-arcade` and `groups-and-containers` skills first; used `physics.add.group({ defaultKey: 'bolt', maxSize: 20, allowGravity: false })`, created all 20 members in the constructor with `group.create()` + `disableBody(true, true)`, and checked the Phaser source to confirm group config defaults are applied to created members.
+  - `fire()` uses `getFirstDead(false)` (never `get()`), so a full pool returns `false` instead of making a Game Object. `enableBody(true, x, y, true, true)` + `setVelocity(facing * BOLT_SPEED)` fires; `update(now)` recycles by expiry and the group/walls collider recycles on impact. The debug hook from Task 1.3 (`Debug.setActiveBolts`) was already present and needed no change.
+  - `StageScene` now stores the `InputSystem` field (for `attackHeld()`; also unblocks Task 1.9's `enabled` access), constructs the pool with `stage.walls`, and drives fire/update/debug count from `update()`.
+  - Verified in headless Edge with CDP key events and a temporary handle (removed afterwards): 16/16 checks — boot pool 20/0 active and overlay `Bolts: 0`; Space held gives 300/317 ms fire gaps, max 3-4 active, live overlay count, down velocity `(0, 180)` and W+D diagonal `(127.3, -127.3)`; wall hit recycles in ~95 ms at y=149 without crossing the wall face at 144; open-space bolt recycles at x≈267 at its 1200 ms lifetime; pool total 20 throughout; no JS errors. Screenshot shows cyan bolts and the live debug count.
+  - Rebuilt after removing the handle and ran a final headless check of the committed code in both normal and `?debug` modes: no JS errors.
+  - `npm run build` passes.
+  - Next action for the coder AI: Task 1.7 (hearts, damage and the heart display).
