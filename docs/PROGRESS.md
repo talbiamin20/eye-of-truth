@@ -10,7 +10,7 @@ Branch update after Task 1.1: `phase-1-core` was created from `main` and the pla
 
 ## Where we are
 
-Phase 1 (Core engine) — in progress on `phase-1-core`. Phaser 4.3.0 is bootstrapped, the placeholder textures, the input system, the debug system and the test room exist. The screen now shows the tiled test room (floor and walls) at zoom 4. The king starts in Task 1.5.
+**Phase 1 (Core engine) is code-complete** on `phase-1-core`: the king walks and collides, the soul bolt fires from a fixed pool, hearts/damage/invulnerability work with the HUD, all text comes from keys in English and Arabic (`L` switches), the dialogue box works in both languages (the Day-1 Arabic test passes), and you can talk to Mira. `?debug` adds the overlay and the hotkeys; a normal load has none of it. What is left is the human's step: merge `phase-1-core` into `main`, push, and check the Vercel link.
 
 Update after Task 0.3: Phaser is now bootstrapped (game config, BootScene, StageScene, UIScene). The world shows a code-drawn dark green placeholder at zoom 4 and the UI shows the white Cairo-bold "Eye of Truth" label. Still no gameplay code.
 
@@ -35,6 +35,8 @@ Update after Task 1.8: **all UI text now comes from keys.** `I18n.t()` reads the
 Update after Task 1.9: **the dialogue box works in both languages, so the Day-1 Arabic test passes.** `T` starts Sir Cassian's five lines; the text types at `TYPEWRITER_CPS`, E or Space reveals the rest and then advances, and the king cannot move or shoot while the box is open. English is left aligned; Arabic is `rtl` with `align: 'right'`, origin `(1, 0)` at the panel's right edge and advanced word wrap — the letters connect, the order is right to left, and `hero5.2` wraps into two lines. No HTML overlay is needed. Next: talking to an NPC (Task 1.10).
 
 Update after Task 1.10: **you can talk to Mira.** `StageLoader` now creates one `Npc` per entry in the stage data, and walking within `INTERACT_RANGE` of her shows a small "Talk: E" hint above her head. Pressing E starts her two lines from the stage data; the hint hides while a box is open and no second conversation can start. `InputSystem` is now the only reader of the keyboard, so one press can no longer both open a box and skip its first line. Next: Task 1.11 (wrap-up).
+
+Update after Task 1.11: **Phase 1 is finished.** `CREDITS.md` now credits Phaser (MIT) next to Cairo and says no art or audio has been added yet, `README.md` explains what the game is, how to run it, the `?debug` URL and the controls, and this file has had its final pass. `src/` has no `console.log` and no leftover test code (the only `console.warn` is the deliberate debug-only missing-key warning in `I18n`). `npm run build` passes. What remains is the human's merge/push/deploy step.
 
 ## Done
 
@@ -156,12 +158,19 @@ Update after Task 1.10: **you can talk to Mira.** `StageLoader` now creates one 
   - Checked in headless Edge via CDP with a temporary handle (removed afterwards): 30/30 checks pass — one `npc` sprite at the data position, no hint out of range, the hint appears exactly over the NPC (hint x equals the NPC's screen x, 34 px above its centre) inside the range and disappears when walking away, E out of range does nothing and is not buffered, E in range opens Mira's dialogue at line 0 with input locked, the hint hides while open, the press that opens does not skip line 1, E and Space both advance, the box closes after line 2, input returns, the hint reappears, and E can reopen; no page errors. Screenshots confirm the hint and the dialogue with Mira.
   - `npm run build` passes. A final headless check of the committed code (no temporary handle) in normal and `?debug` modes shows no page errors.
   - Next action: Task 1.11 (wrap-up: `CREDITS.md`, `README.md`, final `PROGRESS.md` pass).
+- Task 1.11 done:
+  - `CREDITS.md`: the Cairo row was already there from Task 0.2; added the line "Built with **Phaser (MIT)**", an "Engine and libraries" row for Phaser 4.3.0 (author, MIT, https://phaser.io), and a short "Art and audio" section stating that nothing external exists yet because every sprite is a code-drawn placeholder. The in-game Credits screen required by the competition rules is still a later task.
+  - `README.md`: two lines on what the game is, `npm install` / `npm run dev`, `npm run build` / `npm run preview`, the `?debug` URL with the four hotkeys (K damage, H heal, L language, T test dialogue), the controls table (WASD/arrows, Space, E, Esc), and a pointer to the docs and `CREDITS.md`.
+  - `src/` audit: no `console.log`, no temporary handles or test rows left. The only console call is the intentional `console.warn` for a missing I18n key, which fires only in debug mode (Task 1.8). The only remaining hard-coded visible string is the allowed temporary "DEAD" marker in `UIScene` (its comment says it is replaced by the real Death screen). Every source file is under 200 lines (largest: `UIScene.ts` 184).
+  - `npm run build` passes (same expected "chunk larger than 500 kB" warning from Phaser).
+  - Re-checked the running dev server in headless Edge in both modes: canvas 1280x720, room + king + Mira + hearts visible, `?debug` shows `FPS 58 / Bolts 0 / Hotkeys: K damage | H heal | T dialogue | L language` with wall hitboxes, a normal load shows neither overlay nor hitboxes. No page errors in either mode except the expected `/favicon.ico` 404.
+  - Next action: human merges `phase-1-core` into `main`, pushes, checks the Vercel link, tags `phase-1-done`; then Phase 2 gets its own plan file.
 
 ## Next
 
-- **Task 1.11** (wrap-up): `CREDITS.md` needs the Phaser (MIT) row next to Cairo, `README.md` needs the run/build instructions, and this file needs its final pass. Confirm no temporary code and no `console.log` are left in `src/`.
-- After Task 1.11, Phase 1 is complete: merge `phase-1-core` into `main`, push, and check the Vercel link. Phase 2 (stages) starts from `docs/plans/` in a new plan file.
-- Update after Task 1.10: the NPC, the interaction hint and the single-owner input fix are ready and verified; next is **Task 1.11**.
+- **Human step:** merge `phase-1-core` into `main` (fast-forward, as in Phase 0), push both, confirm https://eye-of-truth-indol.vercel.app/ shows the current build, and tag `phase-1-done`.
+- Then Phase 2 (stages): a new plan file in `docs/plans/` written against `docs/GAME_DESIGN.md` and `docs/ROADMAP.md`. It must start with the Tiled loader (`public/assets/levels/stage1.json` … `stage5.json`), which has to keep one physics body per solid region rather than one per tile (see the Task 1.5 note), and keep `LoadedStage.npcs` as `Npc[]`.
+- Still missing before submission (all later phases): title screen, settings menu, death screen, world map, the five stages, heroes, key/lantern items, audio, ending, credits screen, real art, and the video preview.
 
 ## Known problems / notes
 
@@ -232,6 +241,13 @@ Update after Task 1.10: **you can talk to Mira.** `StageLoader` now creates one 
 - Update after Task 1.10: the hint text is `tut.talk` ("Talk: E"). It is the only hint key in `TEXTS.md`; if more interaction prompts appear later they need new keys from the human, not strings in code.
 - Update after Task 1.10: the dialogue panel is fully opaque on purpose. A translucent panel let the world (and an NPC standing behind it) show through as a brown square inside the box. If the art pass wants transparency, the fix is a solid backing shape behind the text, not a lower alpha.
 - No known bugs at the end of Task 1.10.
+- Update after Task 1.11: **Phase 1 is code-complete.** The only open Phase 1 item is the human's merge → push → Vercel check → tag `phase-1-done`.
+- Update after Task 1.11: the allowed temporary visible string is still "DEAD" (`UIScene`, 64 px Cairo bold, centred). The real death screen replaces it in a later phase; do not remove it before that screen exists, or death shows nothing.
+- Update after Task 1.11: `Esc` is read by `InputSystem.pausePressed()` but nothing consumes it yet — there is no pause menu. That is a later task, not a bug.
+- Update after Task 1.11: the competition rules require a **Credits screen inside the game** in addition to `CREDITS.md`. `CREDITS.md` is complete; the screen itself does not exist yet and must be added before submission.
+- Update after Task 1.11: `README.md` was written for a fresh clone. It has not been tested from a real clean checkout (no `node_modules`); `npm install` + `npm run dev` is the same path the current working copy uses.
+- Update after Task 1.11: in `npm run dev` a small round "?" button appears at the bottom left. It is the Vite devtools launcher (`vite.config.ts` has `devtools.apply: 'serve'`), so it exists only on the dev server and never in the production build or on Vercel.
+- Update after Task 1.11: every remaining visible string must come from `I18n`; if Phase 2 needs new text (pause menu, death screen, credits), the keys have to be added to `docs/TEXTS.md` and the JSON files by the human, not typed into code.
 
 ## Session log (newest last)
 
@@ -332,3 +348,10 @@ Update after Task 1.10: **you can talk to Mira.** `StageLoader` now creates one 
   - Verified in headless Edge via CDP with a temporary handle (removed afterwards): 30/30 checks — hint out of range absent, present and exactly over the NPC inside the range, gone after walking away; E out of range does nothing and is not buffered; E in range opens Mira's two lines at index 0 with input locked and the hint hidden; the opening press does not skip line 1; E and Space both advance; the box closes and input returns; E reopens. Screenshots confirm the hint and the dialogue. No page errors.
   - Rebuilt after removing the handle and re-ran the normal/debug headless check: no page errors. `npm run build` passes.
   - Next action for the coder AI: Task 1.11 (wrap-up).
+- Saturday 12 December 2026 — Task 1.11 finished (commit follows this log entry):
+  - Rewrote `CREDITS.md`: kept the Cairo row, added "Built with **Phaser (MIT)**", an "Engine and libraries" table row for Phaser 4.3.0, and an "Art and audio" section stating that no external asset exists yet (all sprites are code-drawn placeholders). The in-game Credits screen is still to come.
+  - Rewrote `README.md`: two lines of pitch, `npm install` / `npm run dev`, build and preview commands, the `?debug` URL with the K/H/L/T hotkeys, the controls table, and where the docs live.
+  - Audited `src/`: no `console.log`, no temporary test rows or debug handles; the only console call is the deliberate debug-gated missing-key warning in `I18n`. Largest file is `UIScene.ts` at 184 lines, so every file is inside the 200-line rule.
+  - `npm run build` passes. Headless Edge check against the running dev server: canvas 1280x720, room/king/Mira/hearts drawn, `?debug` overlay reads `FPS 58 / Bolts 0 / Hotkeys: K damage | H heal | T dialogue | L language` with wall hitboxes drawn, normal load has no overlay and no hitboxes. No page errors other than the expected `/favicon.ico` 404.
+  - Phase 1 is code-complete. Left for the human: merge `phase-1-core` into `main`, push, check the Vercel link, tag `phase-1-done`.
+  - Next action for the coder AI: nothing in Phase 1 — wait for the Phase 2 plan file.
