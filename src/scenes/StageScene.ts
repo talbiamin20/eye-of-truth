@@ -1,13 +1,12 @@
 import Phaser from 'phaser';
 import { INTERACT_RANGE, WORLD_ZOOM } from '../config';
-import testRoomJson from '../data/stages/test_room.json?raw';
+import { DEFAULT_STAGE_ID, getStage } from '../data/stages';
 import { King } from '../entities/King';
 import type { Npc } from '../entities/Npc';
 import { SoulBoltPool } from '../entities/SoulBolt';
 import { Debug } from '../systems/Debug';
 import { InputSystem } from '../systems/InputSystem';
 import { loadStage } from '../systems/StageLoader';
-import type { StageData } from '../systems/StageLoader';
 
 // Camera follow smoothing (the portion of the distance closed each frame at
 // 60 fps in Phaser 4). Presentation tuning, not a balance number.
@@ -18,6 +17,7 @@ const CAMERA_FOLLOW_LERP = 0.1;
  * king, fires bolts, and decides which NPC the king can talk to.
  */
 export class StageScene extends Phaser.Scene {
+    private stageId = DEFAULT_STAGE_ID;
     private king: King | null = null;
     private inputSystem: InputSystem | null = null;
     private bolts: SoulBoltPool | null = null;
@@ -46,10 +46,21 @@ export class StageScene extends Phaser.Scene {
         super('Stage');
     }
 
+    /**
+     * Picks the stage to build. A caller (the title screen later, or a restart)
+     * passes an id; `?debug&stage=<id>` overrides it while testing. With
+     * neither, the stage stays what it was, which is the default at boot.
+     */
+    init (data?: { stageId?: string }): void {
+        const requested = data?.stageId ?? Debug.stageFromUrl();
+
+        if (requested) {
+            this.stageId = requested;
+        }
+    }
+
     create (): void {
-        // JSON.parse returns any; StageLoader owns the shape of stage data.
-        const data = JSON.parse(testRoomJson) as StageData;
-        const stage = loadStage(this, data);
+        const stage = loadStage(this, getStage(this.stageId));
 
         this.physics.world.setBounds(0, 0, stage.widthPx, stage.heightPx);
         this.cameras.main.setBounds(0, 0, stage.widthPx, stage.heightPx);

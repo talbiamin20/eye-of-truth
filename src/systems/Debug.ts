@@ -25,7 +25,16 @@ class DebugSystem {
     /** The UI scene, which owns the keyboard keys for the hotkeys. */
     private scene: Phaser.Scene | null = null;
     private readonly hotkeys: DebugHotkey[] = [];
+    private readonly params = new URLSearchParams(window.location.search);
     private activeBolts = 0;
+
+    /**
+     * The `stage` URL parameter (?debug&stage=stage1). Debug only: a normal
+     * load always starts on the default stage.
+     */
+    stageFromUrl (): string | null {
+        return this.active ? this.params.get('stage') : null;
+    }
 
     /** Called once by UIScene.create. Safe to call again after a restart. */
     init (scene: Phaser.Scene): void {

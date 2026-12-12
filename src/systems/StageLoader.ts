@@ -34,6 +34,21 @@ export type StageData = {
     walls: StageWall[];
     spawns: { king: TilePoint };
     npcs: StageNpc[];
+
+    // Everything below is optional, so the Phase 1 files stay valid. All of it
+    // is in tile coordinates.
+    /** The key the king must pick up before the gate opens. */
+    key?: TilePoint;
+    /** The gate, as the rectangle of the wall it fills. */
+    gate?: StageWall;
+    /** Walking into this rectangle starts the hero dialogue. */
+    heroZone?: StageWall;
+    /** The hero of this stage and where it waits. Its dialogue is in heroes data. */
+    hero?: TilePoint & { id: string };
+    /** The point of the star this stage activates. */
+    point?: TilePoint;
+    /** The stage to continue to after the world map (a stage id, see stages/index). */
+    nextScene?: string;
 };
 
 /** What the loader built for the scene. Positions are in world pixels. */
