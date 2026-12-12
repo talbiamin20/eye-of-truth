@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH, KING_HEARTS } from '../config';
 import { Debug, DEBUG_OVERLAY_REFRESH_MS } from '../systems/Debug';
+import { DialogueBox } from '../systems/DialogueBox';
+import type { DialogueLine } from '../systems/DialogueBox';
 import { I18n } from '../systems/I18n';
 
 // HUD presentation tuning (not balance numbers, so they stay in this scene).
@@ -10,6 +12,15 @@ const HEART_X = 16;
 const HEART_Y = 56;
 const DEAD_FONT_SIZE = 64;
 
+/** Debug-only sample conversation: Sir Cassian's five lines (docs/TEXTS.md). */
+const TEST_DIALOGUE: DialogueLine[] = [
+    { speaker: 'name.cassian', text: 'hero5.1' },
+    { speaker: 'name.cassian', text: 'hero5.2' },
+    { speaker: 'name.king', text: 'hero5.3' },
+    { speaker: 'name.cassian', text: 'hero5.4' },
+    { speaker: 'name.king', text: 'hero5.5' }
+];
+
 /**
  * Screen-space UI. It runs at zoom 1, above the zoomed world, so text stays sharp.
  */
@@ -17,9 +28,11 @@ export class UIScene extends Phaser.Scene {
     private title!: Phaser.GameObjects.Text;
     private hearts: Phaser.GameObjects.Image[] = [];
     private deadText: Phaser.GameObjects.Text | null = null;
+    private dialogue!: DialogueBox;
 
     private readonly onLanguageChanged = (): void => {
         this.title.setText(I18n.t('ui.title'));
+        this.dialogue.refreshLanguage();
     };
 
     constructor () {
@@ -35,6 +48,7 @@ export class UIScene extends Phaser.Scene {
         }).setOrigin(0, 0);
 
         this.createHearts();
+        this.createDialogue();
         this.listenToStage();
         I18n.events.on('language-changed', this.onLanguageChanged);
         Debug.addHotkey('L', 'language', () => I18n.toggle());
@@ -45,8 +59,9 @@ export class UIScene extends Phaser.Scene {
         }
     }
 
-    update (): void {
+    update (time: number, delta: number): void {
         Debug.update();
+        this.dialogue.update(time, delta);
     }
 
     /** Full hearts at boot. The Stage announces later changes on its events. */
@@ -58,6 +73,21 @@ export class UIScene extends Phaser.Scene {
                     .setScale(HEART_SCALE)
             );
         }
+    }
+
+    /**
+     * The box's own emitter dies with the box, so it needs no cleanup. Dialogue
+     * is gameplay state though, so both edges are forwarded to the Stage.
+     */
+    private createDialogue (): void {
+        this.dialogue = new DialogueBox(this);
+        this.dialogue.events.on('opened', () => this.announceToStage('dialogue-started'));
+        this.dialogue.events.on('closed', () => this.announceToStage('dialogue-finished'));
+        Debug.addHotkey('T', 'dialogue', () => this.dialogue.start(TEST_DIALOGUE));
+    }
+
+    private announceToStage (event: 'dialogue-started' | 'dialogue-finished'): void {
+        this.scene.get<Phaser.Scene>('Stage').events.emit(event);
     }
 
     /** The Stage emitter outlives this scene, so remove both listeners on shutdown. */
@@ -77,6 +107,9 @@ export class UIScene extends Phaser.Scene {
             stage.events.off('hearts-changed', onHeartsChanged);
             stage.events.off('player-died', onPlayerDied);
             I18n.events.off('language-changed', this.onLanguageChanged);
+            // A dialogue cannot survive this scene, and the Stage must get its
+            // input back even if the scene stops mid-conversation.
+            this.dialogue.close();
             this.hearts = [];
             this.deadText = null;
         });

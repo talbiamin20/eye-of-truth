@@ -20,6 +20,19 @@ export class StageScene extends Phaser.Scene {
     private inputSystem: InputSystem | null = null;
     private bolts: SoulBoltPool | null = null;
 
+    /** The UI announces dialogue state on this scene's emitter (see UIScene). */
+    private readonly onDialogueStarted = (): void => {
+        if (this.inputSystem) {
+            this.inputSystem.enabled = false;
+        }
+    };
+
+    private readonly onDialogueFinished = (): void => {
+        if (this.inputSystem) {
+            this.inputSystem.enabled = true;
+        }
+    };
+
     constructor () {
         super('Stage');
     }
@@ -34,6 +47,7 @@ export class StageScene extends Phaser.Scene {
         this.cameras.main.setZoom(WORLD_ZOOM);
 
         this.inputSystem = new InputSystem(this);
+        this.listenForDialogue();
         const king = new King(this, stage.kingSpawn.x, stage.kingSpawn.y, this.inputSystem);
         this.king = king;
         this.physics.add.collider(king, stage.walls);
@@ -62,5 +76,16 @@ export class StageScene extends Phaser.Scene {
         );
         bolts.update(this.time.now);
         Debug.setActiveBolts(bolts.countActive());
+    }
+
+    /** This scene's emitter keeps its listeners across a restart, so remove them. */
+    private listenForDialogue (): void {
+        this.events.on('dialogue-started', this.onDialogueStarted);
+        this.events.on('dialogue-finished', this.onDialogueFinished);
+
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+            this.events.off('dialogue-started', this.onDialogueStarted);
+            this.events.off('dialogue-finished', this.onDialogueFinished);
+        });
     }
 }

@@ -32,6 +32,8 @@ Update after Task 1.7: **hearts work and are shown.** The king starts with 5 hea
 
 Update after Task 1.8: **all UI text now comes from keys.** `I18n.t()` reads the provided JSON files, `L` toggles English/Arabic, and the title switches without a reload (`language-changed`). Arabic glyphs render correctly in the canvas. Next: the dialogue box and the Day-1 Arabic wrap test (Task 1.9).
 
+Update after Task 1.9: **the dialogue box works in both languages, so the Day-1 Arabic test passes.** `T` starts Sir Cassian's five lines; the text types at `TYPEWRITER_CPS`, E or Space reveals the rest and then advances, and the king cannot move or shoot while the box is open. English is left aligned; Arabic is `rtl` with `align: 'right'`, origin `(1, 0)` at the panel's right edge and advanced word wrap — the letters connect, the order is right to left, and `hero5.2` wraps into two lines. No HTML overlay is needed. Next: talking to an NPC (Task 1.10).
+
 ## Done
 
 - All project docs are in the repo: `GAME_DESIGN.md`, `TEXTS.md`, `ROADMAP.md`, `ART_BRIEF.md`, `TILED_GUIDE.md`, `plans/phase-0-1.md`.
@@ -129,13 +131,23 @@ Update after Task 1.8: **all UI text now comes from keys.** `I18n.t()` reads the
   - `UIScene` now creates its title with `I18n.t('ui.title')` (the temporary hard-coded label is gone) and registers the debug-only `L` hotkey through the existing `Debug.addHotkey` (shown as `L language` in the overlay). "DEAD" stays as the allowed temporary marker until the real death screen.
   - Checked in headless Edge with CDP key events and a temporary handle (removed afterwards): 16/16 checks pass — boot title "Eye of Truth" with language `en`/not RTL, exactly one `language-changed` listener, `L` listed once; `L` switches the title to "عين الحقيقة" with language `ar`/RTL and back; a missing key returns `[missing.test.key]` with a warning in debug mode and no warning in normal mode; a UI restart keeps one listener and the title still refreshes; normal mode has no debug overlay; no JS errors. Screenshots confirm both titles, with correctly connected Arabic glyphs.
   - `npm run build` passes. A final headless check of the committed code (no temporary handle) in normal and `?debug` modes shows no JS errors.
-  - Next action: Task 1.9 (dialogue box and Arabic test).
+- Task 1.9 done:
+  - Added `src/systems/DialogueBox.ts` (the conversation: typewriter, advance keys, open/closed state) and `src/systems/DialoguePanel.ts` (the visible panel and the two Text objects). Two files because one file was 246 lines, over the 200-line rule in `AGENTS.md` §5.
+  - `DialoguePanel` draws a 760x190 dark panel centred at the bottom (padding 30), a bold 22px `#ffd479` speaker name and a 30px white line wrapped at 700px with `useAdvancedWrap`. English sits at the panel's left edge with origin `(0, 0)`; Arabic uses `rtl: true`, `align: 'right'` and origin `(1, 0)` at the right edge, as the plan prescribes.
+  - `DialogueBox.start(lines)` takes `{ speaker, text }` keys, shows one line at a time through `I18n.t`, reveals it at `TYPEWRITER_CPS` by elapsed delta (not per frame), reveals the rest of the line on the first E or Space, advances on the next, and closes after the last line. It emits `opened` and `closed` on its own emitter.
+  - `UIScene` creates the box, forwards `opened`/`closed` to the Stage scene's emitter as `dialogue-started`/`dialogue-finished`, refreshes the box on `language-changed`, closes it on SHUTDOWN, and registers the debug `T` hotkey with the five Cassian lines (`hero5.1`-`hero5.5`, speakers `name.cassian`/`name.king`).
+  - `StageScene` listens for the two dialogue events on its own emitter and sets `InputSystem.enabled`; it removes both listeners on SHUTDOWN.
+  - Arabic direction: Phaser runs its RTL setup (hidden DOM canvas, `originX = 1`, canvas direction) only in the `Text` constructor, so `setStyle({ rtl })` or `setRTL()` after creation is not enough. A language change therefore rebuilds the two Text objects and re-shows the current line with the same reveal progress.
+  - Checked in headless Edge via CDP with a temporary handle (removed afterwards): 38/38 checks pass — closed at boot with input on; `T` opens with the Cassian speaker and locks input; typewriter measured at 37 cps of game time (target 40); one press reveals the whole line; E and Space both advance; speakers alternate correctly; the king does not move while open and moves again after the last line; the box closes and input returns; Arabic reports `rtl`, `align: right`, origin 1, canvas direction `rtl`, the speaker name in Arabic, and `hero5.2` wrapping into exactly 2 lines with the text inside the panel; switching language mid-dialogue rebuilds left-aligned text and keeps the speaker and progress; a UI restart keeps one listener per event; no page errors. Screenshots confirm both languages and the wrap.
+  - Found and fixed a real bug: Phaser's scene plugins subscribe to `SHUTDOWN` at boot, before `create`, so the display list (and the panel) is already destroyed when a scene's own SHUTDOWN handler runs. Reading "is it open" from the panel made `close()` do nothing, which left `InputSystem.enabled` false forever after a UI restart mid-dialogue. The box now owns an `open` flag instead of asking the panel.
+  - `npm run build` passes. A final headless check of the committed code (no temporary handle) in normal and `?debug` modes shows no page errors.
+  - Next action: Task 1.10 (talking to an NPC).
 
 ## Next
 
-- **Task 1.9**: dialogue box in `UIScene`, typewriter at `TYPEWRITER_CPS`, RTL/word-wrap Arabic test, `InputSystem.enabled` via dialogue events and the `T` hotkey.
-- Then Tasks 1.10-1.11 in order from `docs/plans/phase-0-1.md` (NPC interaction, wrap-up).
-- Update after Task 1.8: I18n, the title key and the `L` hotkey are ready and verified; next is **Task 1.9**.
+- **Task 1.10**: `Npc` entity from the stage data, an "E" hint inside `INTERACT_RANGE`, and pressing E starts that NPC's dialogue (do not start one while `dialogue.isOpen()`).
+- Then Task 1.11 (wrap-up) from `docs/plans/phase-0-1.md`.
+- Update after Task 1.9: the dialogue box, the Arabic test and the input lock are ready and verified; next is **Task 1.10**.
 
 ## Known problems / notes
 
@@ -191,6 +203,14 @@ Update after Task 1.8: **all UI text now comes from keys.** `I18n.t()` reads the
 - Update after Task 1.8: `I18n.events` is a module-level emitter used as a shared bus. Any UI that shows translated text must listen for `language-changed` and remove its listener on SHUTDOWN, like `UIScene` does.
 - Update after Task 1.8: the temporary allowed text is now only "DEAD" (the title uses `I18n.t('ui.title')`). Debug overlay text remains exempt.
 - No known bugs at the end of Task 1.8.
+- Update after Task 1.9: **the Day-1 Arabic test passes in the canvas**, so the HTML text overlay fallback in `docs/GAME_DESIGN.md` is not needed for dialogue. Do not switch techniques without the human's decision.
+- Update after Task 1.9: `DialogueBox` reads E and Space through the UI scene's own keyboard plugin, separate from the Stage's `InputSystem` keys. Both scenes see the same physical press; `InputSystem.enabled` is what stops the king from acting on it.
+- Update after Task 1.9: the box ignores advance input on the frame it opened, so a press that starts a conversation cannot skip the first line. Task 1.10 must still refuse to start an NPC dialogue while `dialogue.isOpen()`.
+- Update after Task 1.9: the panel is 760 px wide with a 700 px text column at 30 px Cairo, chosen so `hero5.2` wraps into exactly two lines in English and Arabic (Arabic is about 76% of the English width). Changing the font size or the panel width changes that wrap; re-check both languages if either changes.
+- Update after Task 1.9: the typewriter is delta-based and measured at 37-40 cps in game time; wall-clock measurement in a headless browser reads lower because slow frames are clamped.
+- Update after Task 1.9: Phaser destroys a scene's display list before the scene's own SHUTDOWN listeners run (plugins subscribe first). Anything that must run at shutdown has to read its own state, not the display objects.
+- Update after Task 1.9: dialogue lines for NPCs already exist in the stage data (`npcs[].dialogue` in `test_room.json`), but nothing reads them yet; Task 1.10 does.
+- No known bugs at the end of Task 1.9.
 
 ## Session log (newest last)
 
@@ -274,3 +294,12 @@ Update after Task 1.8: **all UI text now comes from keys.** `I18n.t()` reads the
   - Verified in headless Edge with CDP key events and a temporary handle (removed afterwards): 16/16 checks — English boot title, one listener, L listed once, L toggles to the Arabic title and back, `isRtl()` tracks the language, missing keys bracketed with a debug-only warning, UI restart keeps a single listener, normal mode has no overlay and no warning, no JS errors. Screenshots confirm both titles and connected Arabic glyphs.
   - Rebuilt after removing the handle and re-ran the normal/debug headless check: no JS errors. `npm run build` passes.
   - Next action for the coder AI: Task 1.9 (dialogue box and the Arabic Day-1 test).
+- Saturday 12 December 2026 — Task 1.9 finished (commit follows this log entry):
+  - Read the Phaser 4.3.0 `text-and-bitmaptext` and `events-system` skills first. The skill's note that `setRTL()` needs `updateText()`, plus the Phaser source, showed that the RTL setup (hidden DOM canvas, `originX = 1`, canvas direction) runs only in the `Text` constructor — so the panel rebuilds its two Text objects when the language changes direction instead of restyling them.
+  - Added `DialogueBox` (conversation state, delta-based typewriter, E/Space advance) and `DialoguePanel` (panel, speaker, line, both layouts). Split into two files because the combined class was 246 lines and `AGENTS.md` §5 asks for under about 200.
+  - Wired the state through events: the box emits `opened`/`closed`, `UIScene` forwards them to the Stage scene's emitter as `dialogue-started`/`dialogue-finished`, and `StageScene` toggles `InputSystem.enabled`. The debug `T` hotkey plays Cassian's five lines.
+  - Measured the panel text widths in a throwaway page with the real Cairo files, then chose a 700 px column at 30 px so `hero5.2` wraps into two lines in both languages instead of guessing.
+  - Verified in headless Edge via CDP with a temporary handle (removed afterwards): 38/38 checks — open/close, speaker order, typewriter at 37 cps of game time, reveal-all then advance, input locked during the dialogue and restored after, Arabic `rtl`/right alignment/origin/canvas direction, `hero5.2` wrapping into two lines, mid-dialogue language switch, UI restart keeping one listener per event, no page errors. Screenshots confirm both languages.
+  - Found and fixed a real bug: Phaser's plugins subscribe to `SHUTDOWN` before `create`, so the panel is already destroyed when `UIScene`'s shutdown handler ran; `close()` saw a closed panel, emitted nothing, and input stayed disabled after a UI restart mid-dialogue. The box now keeps its own `open` flag.
+  - Rebuilt after removing the handle and re-ran the normal/debug headless check: no page errors. `npm run build` passes.
+  - Next action for the coder AI: Task 1.10 (talking to an NPC).
