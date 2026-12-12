@@ -29,18 +29,21 @@ class DebugSystem {
 
     /** Called once by UIScene.create. Safe to call again after a restart. */
     init (scene: Phaser.Scene): void {
-        if (!this.active || this.scene === scene) {
+        if (!this.active) {
             return;
         }
 
+        const firstInit = this.scene !== scene;
         this.scene = scene;
 
         // Arcade bodies live in the Stage scene, so its world draws the hitboxes.
         const stage = scene.scene.get<Phaser.Scene>('Stage');
-        if (stage && !stage.physics.world.debugGraphic) {
+        if (firstInit && stage && !stage.physics.world.debugGraphic) {
             stage.physics.world.createDebugGraphic();
         }
 
+        // A Scene restart rebuilds its keyboard plugin, so the old Key objects
+        // no longer receive events. Rebind every hotkey on every start.
         for (const hotkey of this.hotkeys) {
             hotkey.key = this.bindKey(scene, hotkey.keyName);
         }
@@ -52,6 +55,15 @@ class DebugSystem {
      */
     addHotkey (keyName: string, label: string, callback: () => void): void {
         if (!this.active) {
+            return;
+        }
+
+        // A scene restart re-registers its keys. Replace the old callback so a
+        // key press never runs against a stale scene instance.
+        const existing = this.hotkeys.find((hotkey) => hotkey.keyName === keyName);
+        if (existing) {
+            existing.label = label;
+            existing.callback = callback;
             return;
         }
 

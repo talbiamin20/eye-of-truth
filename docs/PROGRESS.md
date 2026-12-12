@@ -28,6 +28,8 @@ Update after Task 1.5: **the king walks.** `King` (Arcade sprite, `king` texture
 
 Update after Task 1.6: **the soul bolt fires.** A fixed pool of 20 bolts is made at boot; holding Space fires along the king's `facing` at a 300 ms interval, and bolts return to the pool on wall impact or after 1200 ms. The debug overlay shows the live active-bolt count. Next: hearts (Task 1.7).
 
+Update after Task 1.7: **hearts work and are shown.** The king starts with 5 hearts, takes one hit per 800 ms window, blinks while invulnerable and emits `hearts-changed` / `player-died` on the Stage scene. `UIScene` draws scaled heart icons at the top left and a temporary centred "DEAD" at zero hearts. Debug `K` damages and `H` restores. Next: I18n (Task 1.8).
+
 ## Done
 
 - All project docs are in the repo: `GAME_DESIGN.md`, `TEXTS.md`, `ROADMAP.md`, `ART_BRIEF.md`, `TILED_GUIDE.md`, `plans/phase-0-1.md`.
@@ -111,12 +113,20 @@ Update after Task 1.6: **the soul bolt fires.** A fixed pool of 20 bolts is made
   - Checked in headless Edge with CDP key events and a temporary handle (removed afterwards): 16/16 checks pass — 20 members at boot, 0 active; held Space fires at 300/317 ms gaps, max 3-4 active, velocity along facing (down `(0, 180)`; diagonal `(127.3, -127.3)` from real W+D input), overlay shows a live `Bolts: 2`; a bolt fired up into the inner wall recycles after about 95 ms at y=149 (wall face 144 plus half a bolt) and never crosses it; fired right across open floor it recycles at x≈267, far from the right wall at 624, at its 1200 ms lifetime; pool total stays 20. No JS errors. A screenshot confirms cyan bolts on screen with the debug hitboxes.
   - `npm run build` passes. A final headless check of the committed code (no temporary handle) shows no JS errors.
   - Next action: Task 1.7 (hearts, damage and the heart display).
+- Task 1.7 done:
+  - `King` now owns `hearts` (from `KING_HEARTS`), `takeDamage(amount)` and `restoreHearts()`. A hit outside the `KING_INVULNERABLE_MS` (800 ms) window removes hearts, starts a four-cycle alpha blink tween, emits `hearts-changed(current, max)` on the Stage scene's emitter and emits `player-died` at zero. Later hits in the window (and after death) are ignored; `restoreHearts()` cancels the tween, clears invulnerability and emits the new count.
+  - Debug hotkeys are registered by the king: `K` damages one heart, `H` restores all. `Debug.addHotkey` now replaces an existing registration for the same key, and `Debug.init` rebinds all hotkeys on every UI scene start, so a scene restart cannot leave stale Key objects or stack callbacks. No new hotkey API was needed.
+  - `UIScene` draws five `heart_full` images (scale 3) at integer positions under the title, swaps to `heart_empty` by index, listens to `hearts-changed` and `player-died` on the Stage emitter, and removes both listeners on SHUTDOWN. At zero hearts it shows a temporary centred Cairo-bold "DEAD" text; healing hides it again. The king emits its initial full count from its constructor, which also resets the HUD after a Stage restart.
+  - Read the Phaser 4.3 `events-system`, `scenes` and `tweens` skills first. Used the scene-emitter pattern from the skills (not `this.game.events`) and a local presentation-constant block in `UIScene` for heart scale/spacing, following the existing precedent for camera lerp and overlay refresh.
+  - Checked in headless Edge with CDP key events and a temporary handle (removed afterwards): 24/24 checks pass — 5 full hearts at boot, one listener per event, K removes exactly one heart and shows 4 full + 1 empty, 5 rapid K presses inside 800 ms still remove only one, the king blinks and is opaque again after 800 ms, H restores all and clears invulnerability, five spaced hits produce 0 hearts and the visible "DEAD" text which H hides, UI and Stage restarts keep one listener each and still respond to exactly one heart per K press, no JS errors. Screenshots confirm the heart row and the centred "DEAD".
+  - `npm run build` passes. A final headless check of the committed code (no temporary handle) in normal and `?debug` modes shows no JS errors.
+  - Next action: Task 1.8 (text system, English and Arabic).
 
 ## Next
 
-- **Task 1.7**: hearts, damage, invulnerability and the heart display (with K/H debug hotkeys and the temporary "DEAD" text).
-- Then Tasks 1.8-1.11 in order from `docs/plans/phase-0-1.md` (I18n, dialogue + Arabic test, NPC interaction, wrap-up).
-- Update after Task 1.6: the bolt pool, fire rate, wall/lifetime recycling and the debug count are ready and verified; next is **Task 1.7**.
+- **Task 1.8**: text system with `I18n.t`, English/Arabic JSONs, `setLanguage`, `getLanguage`, `isRtl`, `language-changed` and the `L` debug hotkey.
+- Then Tasks 1.9-1.11 in order from `docs/plans/phase-0-1.md` (dialogue + Arabic test, NPC interaction, wrap-up).
+- Update after Task 1.7: hearts, invulnerability, the HUD display and the K/H hotkeys are ready and verified; next is **Task 1.8**.
 
 ## Known problems / notes
 
@@ -160,6 +170,12 @@ Update after Task 1.6: **the soul bolt fires.** A fixed pool of 20 bolts is made
 - Update after Task 1.6: bolts do not damage anything yet — there are no heroes in the test room. `BOLT_DAMAGE` is defined in `config.ts` and unused until heroes arrive in Phase 2.
 - Update after Task 1.6: the debug overlay can lag the live bolt count by up to 250 ms because it refreshes on a timer (Task 1.3 design). The count itself is updated every frame.
 - No known bugs at the end of Task 1.6.
+- Update after Task 1.7: the Task 1.3 note about "hotkeys" is outdated — K/H are now registered, and the overlay lists `K damage | H heal`. L and T arrive in Tasks 1.8 and 1.9.
+- Update after Task 1.7: `Debug.init` used to skip work when it saw the same UIScene instance, which left hotkeys bound to Key objects from a previous scene start. It now rebinds keys on every start; this was found and fixed during the Task 1.7 restart test.
+- Update after Task 1.7: HUD sizes (heart scale 3, spacing 30, margins) are local presentation constants in `UIScene`, like the camera lerp and overlay refresh, not balance numbers. Move them to `config.ts` only if the team wants them tunable there.
+- Update after Task 1.7: "DEAD" is the allowed temporary hard-coded marker. The king is not frozen at zero hearts and there is no Retry/Title screen yet; the real Death screen is a later task. Bolts fired before death keep flying until wall/lifetime recycle.
+- Update after Task 1.7: `hearts-changed` and `player-died` are emitted on the Stage scene's own emitter, so a UIScene must remove its listeners on SHUTDOWN. `Debug`'s hotkeys are global to the game, so their callbacks are replaced (not duplicated) on scene restart.
+- No known bugs at the end of Task 1.7.
 
 ## Session log (newest last)
 
@@ -228,3 +244,11 @@ Update after Task 1.6: **the soul bolt fires.** A fixed pool of 20 bolts is made
   - Rebuilt after removing the handle and ran a final headless check of the committed code in both normal and `?debug` modes: no JS errors.
   - `npm run build` passes.
   - Next action for the coder AI: Task 1.7 (hearts, damage and the heart display).
+- Saturday 12 December 2026 — Task 1.7 finished (commit follows this log entry):
+  - Read the Phaser 4.3.0 `events-system`, `scenes` and `tweens` skills. Chose the Stage scene's own emitter for `hearts-changed` and `player-died` (following the skill's HUD pattern), with UIScene removing its listeners on SHUTDOWN, rather than a global bus.
+  - `King` gained `hearts`, `takeDamage()`, `restoreHearts()` and a four-cycle alpha blink tween sized from `KING_INVULNERABLE_MS`; it emits the initial full count from its constructor so a running HUD resets on a Stage restart. Debug K/H hotkeys are registered by the king itself, so `StageScene` was not touched.
+  - `UIScene` draws and swaps five scaled heart icons and shows/hides the temporary "DEAD" text from the two events. Kept heart scale/spacing as local presentation constants, consistent with earlier tasks.
+  - Found a real bug in the restart test: after a UIScene restart the K/H hotkeys stopped working because `Debug.init` skipped rebind on the same scene instance. Fixed `Debug.init` to rebind every hotkey on every start, and made `Debug.addHotkey` replace same-key registrations so old callbacks cannot stack.
+  - Verified in headless Edge with CDP key events and a temporary handle (removed afterwards): 24/24 checks — one listener each at boot, K removes one heart with HUD swap, 5 rapid presses inside 800 ms remove only one, blink observed then alpha restored, H heals, five spaced hits show "DEAD" and H hides it, UI/Stage restarts keep single listeners and single-step damage, no JS errors. Screenshots confirm the heart row and the centred "DEAD".
+  - Rebuilt after removing the handle and re-ran the normal/debug headless check: no JS errors. `npm run build` passes.
+  - Next action for the coder AI: Task 1.8 (text system, English and Arabic).
