@@ -9,7 +9,9 @@ const PANEL_WIDTH = 760;
 const PANEL_HEIGHT = 190;
 const PANEL_BOTTOM_MARGIN = 32;
 const PANEL_PADDING = 30;
-const PANEL_FILL_ALPHA = 0.78;
+// Opaque on purpose: a translucent panel lets the world show through, and an
+// NPC standing behind the box reads as a brown square inside the dialogue.
+const PANEL_FILL_ALPHA = 1;
 const PANEL_BORDER_ALPHA = 0.35;
 const SPEAKER_FONT_SIZE = 22;
 const LINE_FONT_SIZE = 30;

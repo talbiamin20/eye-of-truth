@@ -4,6 +4,8 @@ import { Debug, DEBUG_OVERLAY_REFRESH_MS } from '../systems/Debug';
 import { DialogueBox } from '../systems/DialogueBox';
 import type { DialogueLine } from '../systems/DialogueBox';
 import { I18n } from '../systems/I18n';
+import { InteractHint } from '../systems/InteractHint';
+import type { HintTarget } from '../systems/InteractHint';
 
 // HUD presentation tuning (not balance numbers, so they stay in this scene).
 const HEART_SCALE = 3;
@@ -29,10 +31,12 @@ export class UIScene extends Phaser.Scene {
     private hearts: Phaser.GameObjects.Image[] = [];
     private deadText: Phaser.GameObjects.Text | null = null;
     private dialogue!: DialogueBox;
+    private hint!: InteractHint;
 
     private readonly onLanguageChanged = (): void => {
         this.title.setText(I18n.t('ui.title'));
         this.dialogue.refreshLanguage();
+        this.hint.refreshLanguage();
     };
 
     constructor () {
@@ -49,6 +53,7 @@ export class UIScene extends Phaser.Scene {
 
         this.createHearts();
         this.createDialogue();
+        this.hint = new InteractHint(this, this.scene.get<Phaser.Scene>('Stage'));
         this.listenToStage();
         I18n.events.on('language-changed', this.onLanguageChanged);
         Debug.addHotkey('L', 'language', () => I18n.toggle());
@@ -59,9 +64,10 @@ export class UIScene extends Phaser.Scene {
         }
     }
 
-    update (time: number, delta: number): void {
+    update (_time: number, delta: number): void {
         Debug.update();
-        this.dialogue.update(time, delta);
+        this.dialogue.update(delta);
+        this.hint.update(this.dialogue.isOpen());
     }
 
     /** Full hearts at boot. The Stage announces later changes on its events. */
@@ -100,12 +106,28 @@ export class UIScene extends Phaser.Scene {
             this.showDead();
         };
 
+        const onDialogueRequested = (lines: DialogueLine[]): void => {
+            this.dialogue.start(lines);
+        };
+        const onDialogueAdvance = (): void => {
+            this.dialogue.advance();
+        };
+        const onHintChanged = (target: HintTarget): void => {
+            this.hint.setTarget(target);
+        };
+
         stage.events.on('hearts-changed', onHeartsChanged);
         stage.events.on('player-died', onPlayerDied);
+        stage.events.on('dialogue-requested', onDialogueRequested);
+        stage.events.on('dialogue-advance', onDialogueAdvance);
+        stage.events.on('npc-hint-changed', onHintChanged);
 
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
             stage.events.off('hearts-changed', onHeartsChanged);
             stage.events.off('player-died', onPlayerDied);
+            stage.events.off('dialogue-requested', onDialogueRequested);
+            stage.events.off('dialogue-advance', onDialogueAdvance);
+            stage.events.off('npc-hint-changed', onHintChanged);
             I18n.events.off('language-changed', this.onLanguageChanged);
             // A dialogue cannot survive this scene, and the Stage must get its
             // input back even if the scene stops mid-conversation.

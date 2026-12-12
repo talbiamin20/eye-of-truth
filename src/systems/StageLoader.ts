@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { TILE_SIZE } from '../config';
+import { Npc } from '../entities/Npc';
 
 /** A point in tile coordinates. */
 export type TilePoint = {
@@ -41,12 +42,12 @@ export type LoadedStage = {
     heightPx: number;
     walls: Phaser.Physics.Arcade.StaticGroup;
     kingSpawn: Phaser.Math.Vector2;
-    npcs: StageNpc[];
+    npcs: Npc[];
 };
 
 /**
- * Builds the floor, the wall tiles, the spawn positions and the NPC list from
- * one stage data object. It works for any stage file of the StageData shape.
+ * Builds the floor, the wall tiles, the spawn position and the NPCs from one
+ * stage data object. It works for any stage file of the StageData shape.
  */
 export function loadStage (scene: Phaser.Scene, data: StageData): LoadedStage {
     const widthPx = data.size.wide * TILE_SIZE;
@@ -80,6 +81,13 @@ export function loadStage (scene: Phaser.Scene, data: StageData): LoadedStage {
             .setVisible(false);
     }
 
+    const npcs = data.npcs.map((npc) => new Npc(
+        scene,
+        npc.x * TILE_SIZE + TILE_SIZE / 2,
+        npc.y * TILE_SIZE + TILE_SIZE / 2,
+        npc
+    ));
+
     return {
         widthPx,
         heightPx,
@@ -88,6 +96,6 @@ export function loadStage (scene: Phaser.Scene, data: StageData): LoadedStage {
             data.spawns.king.x * TILE_SIZE + TILE_SIZE / 2,
             data.spawns.king.y * TILE_SIZE + TILE_SIZE / 2
         ),
-        npcs: data.npcs
+        npcs
     };
 }

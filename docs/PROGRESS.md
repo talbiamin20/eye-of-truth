@@ -34,6 +34,8 @@ Update after Task 1.8: **all UI text now comes from keys.** `I18n.t()` reads the
 
 Update after Task 1.9: **the dialogue box works in both languages, so the Day-1 Arabic test passes.** `T` starts Sir Cassian's five lines; the text types at `TYPEWRITER_CPS`, E or Space reveals the rest and then advances, and the king cannot move or shoot while the box is open. English is left aligned; Arabic is `rtl` with `align: 'right'`, origin `(1, 0)` at the panel's right edge and advanced word wrap — the letters connect, the order is right to left, and `hero5.2` wraps into two lines. No HTML overlay is needed. Next: talking to an NPC (Task 1.10).
 
+Update after Task 1.10: **you can talk to Mira.** `StageLoader` now creates one `Npc` per entry in the stage data, and walking within `INTERACT_RANGE` of her shows a small "Talk: E" hint above her head. Pressing E starts her two lines from the stage data; the hint hides while a box is open and no second conversation can start. `InputSystem` is now the only reader of the keyboard, so one press can no longer both open a box and skip its first line. Next: Task 1.11 (wrap-up).
+
 ## Done
 
 - All project docs are in the repo: `GAME_DESIGN.md`, `TEXTS.md`, `ROADMAP.md`, `ART_BRIEF.md`, `TILED_GUIDE.md`, `plans/phase-0-1.md`.
@@ -142,12 +144,24 @@ Update after Task 1.9: **the dialogue box works in both languages, so the Day-1 
   - Found and fixed a real bug: Phaser's scene plugins subscribe to `SHUTDOWN` at boot, before `create`, so the display list (and the panel) is already destroyed when a scene's own SHUTDOWN handler runs. Reading "is it open" from the panel made `close()` do nothing, which left `InputSystem.enabled` false forever after a UI restart mid-dialogue. The box now owns an `open` flag instead of asking the panel.
   - `npm run build` passes. A final headless check of the committed code (no temporary handle) in normal and `?debug` modes shows no page errors.
   - Next action: Task 1.10 (talking to an NPC).
+- Task 1.10 done:
+  - Added `src/entities/Npc.ts` (19 lines): a plain `Phaser.GameObjects.Sprite` on the `npc` texture that carries the `npcId` and the `dialogue` lines straight from the stage data. No physics body — interaction is distance-based, as Task 1.5 already does for walls.
+  - `StageLoader` now maps `data.npcs` to real `Npc` objects at the tile centre (`x * TILE_SIZE + TILE_SIZE / 2`), so `LoadedStage.npcs` changed from raw data to entities and the loader owns the conversion. `StageScene` stores that list.
+  - Added `src/systems/InteractHint.ts` (79 lines): a Cairo 14px "Talk: E" label (`I18n.t('tut.talk')`) on a translucent black pad, origin `(0.5, 1)`, hidden by default. It lives in `UIScene` so the text stays at zoom 1 and sharp, and converts the NPC's world position with `world.cameras.main.worldView` and `zoom` every frame.
+  - `StageScene.updateInteraction()` finds the nearest NPC within `INTERACT_RANGE` (nearest wins when two overlap), emits `npc-hint-changed` only when the target actually changes, and emits `dialogue-requested` with the NPC's lines on E. While a box is open it emits `dialogue-advance` instead and never starts a second conversation.
+  - `UIScene` creates the hint, forwards `dialogue-requested` → `dialogue.start(lines)`, `dialogue-advance` → `dialogue.advance()`, `npc-hint-changed` → `hint.setTarget(...)`, and hides the hint while the box is open. All listeners are removed on SHUTDOWN, and the hint rebuilds its Text on `language-changed` (RTL is constructor-only, same reason as Task 1.9).
+  - `InputSystem.attackPressed()` was added so the scene can read Space once per frame (Space advances dialogue, it is not an attack while a box is open).
+  - Found and fixed a real bug: the press that opened a box also skipped its first line, and the press that closed a box immediately reopened it. Both `UIScene` (the box reading E/Space from its own keyboard plugin) and `StageScene` (`InputSystem`) were reading the same physical keys one frame apart — traced as `advance 4228` then `E-read 4228 dlgOpen=true`, and `finished 4628` then `REQUEST 4645`. `DialogueBox` no longer touches the keyboard at all: it exposes a public `advance()`, `StageScene` reads E and Space once per frame and emits either `dialogue-advance` or `dialogue-requested`, and `UIScene` only forwards. One owner per key removed the race.
+  - Found and fixed a visual bug: a brown square appeared inside the dialogue panel. It was Mira's sprite showing through the 78%-alpha panel while she stood behind the box (she sits at tile (10, 15), directly behind the bottom panel). The panel is now opaque (`PANEL_FILL_ALPHA = 1`) with a note saying why.
+  - Checked in headless Edge via CDP with a temporary handle (removed afterwards): 30/30 checks pass — one `npc` sprite at the data position, no hint out of range, the hint appears exactly over the NPC (hint x equals the NPC's screen x, 34 px above its centre) inside the range and disappears when walking away, E out of range does nothing and is not buffered, E in range opens Mira's dialogue at line 0 with input locked, the hint hides while open, the press that opens does not skip line 1, E and Space both advance, the box closes after line 2, input returns, the hint reappears, and E can reopen; no page errors. Screenshots confirm the hint and the dialogue with Mira.
+  - `npm run build` passes. A final headless check of the committed code (no temporary handle) in normal and `?debug` modes shows no page errors.
+  - Next action: Task 1.11 (wrap-up: `CREDITS.md`, `README.md`, final `PROGRESS.md` pass).
 
 ## Next
 
-- **Task 1.10**: `Npc` entity from the stage data, an "E" hint inside `INTERACT_RANGE`, and pressing E starts that NPC's dialogue (do not start one while `dialogue.isOpen()`).
-- Then Task 1.11 (wrap-up) from `docs/plans/phase-0-1.md`.
-- Update after Task 1.9: the dialogue box, the Arabic test and the input lock are ready and verified; next is **Task 1.10**.
+- **Task 1.11** (wrap-up): `CREDITS.md` needs the Phaser (MIT) row next to Cairo, `README.md` needs the run/build instructions, and this file needs its final pass. Confirm no temporary code and no `console.log` are left in `src/`.
+- After Task 1.11, Phase 1 is complete: merge `phase-1-core` into `main`, push, and check the Vercel link. Phase 2 (stages) starts from `docs/plans/` in a new plan file.
+- Update after Task 1.10: the NPC, the interaction hint and the single-owner input fix are ready and verified; next is **Task 1.11**.
 
 ## Known problems / notes
 
@@ -211,6 +225,13 @@ Update after Task 1.9: **the dialogue box works in both languages, so the Day-1 
 - Update after Task 1.9: Phaser destroys a scene's display list before the scene's own SHUTDOWN listeners run (plugins subscribe first). Anything that must run at shutdown has to read its own state, not the display objects.
 - Update after Task 1.9: dialogue lines for NPCs already exist in the stage data (`npcs[].dialogue` in `test_room.json`), but nothing reads them yet; Task 1.10 does.
 - No known bugs at the end of Task 1.9.
+- Update after Task 1.10: the Task 1.9 notes about the box reading E/Space "through the UI scene's own keyboard plugin" and about ignoring input "on the frame it opened" are both historical. Since Task 1.10 `InputSystem` is the only keyboard reader and `DialogueBox` has no keys at all; the open/advance/reopen race is fixed at the source instead of being guarded with a timer.
+- Update after Task 1.10: `LoadedStage.npcs` is now `Npc[]`, not the raw JSON entries. Phase 2's Tiled loader should keep that contract (or change both sides in the same commit) so `StageScene` keeps working.
+- Update after Task 1.10: NPCs have no physics body and no collision, so the king walks through Mira. That matches the design (NPCs are talkable, not obstacles); add a body only if the GDD asks for it.
+- Update after Task 1.10: the hint is positioned from the camera's `worldView` each frame, so while the camera lerps it can trail the NPC by up to ~3 px during fast movement. Not worth a fix at this speed; a `camera.matrix` transform would remove it if the team ever cares.
+- Update after Task 1.10: the hint text is `tut.talk` ("Talk: E"). It is the only hint key in `TEXTS.md`; if more interaction prompts appear later they need new keys from the human, not strings in code.
+- Update after Task 1.10: the dialogue panel is fully opaque on purpose. A translucent panel let the world (and an NPC standing behind it) show through as a brown square inside the box. If the art pass wants transparency, the fix is a solid backing shape behind the text, not a lower alpha.
+- No known bugs at the end of Task 1.10.
 
 ## Session log (newest last)
 
@@ -303,3 +324,11 @@ Update after Task 1.9: **the dialogue box works in both languages, so the Day-1 
   - Found and fixed a real bug: Phaser's plugins subscribe to `SHUTDOWN` before `create`, so the panel is already destroyed when `UIScene`'s shutdown handler ran; `close()` saw a closed panel, emitted nothing, and input stayed disabled after a UI restart mid-dialogue. The box now keeps its own `open` flag.
   - Rebuilt after removing the handle and re-ran the normal/debug headless check: no page errors. `npm run build` passes.
   - Next action for the coder AI: Task 1.10 (talking to an NPC).
+- Saturday 12 December 2026 — Task 1.10 finished (commit follows this log entry):
+  - Added `Npc` (a sprite carrying `npcId` and the stage data's `dialogue`) and made `StageLoader` build them, so `LoadedStage.npcs` is now entities instead of JSON entries. Added `InteractHint` in `UIScene`: a "Talk: E" label above the NPC's head, positioned through the world camera so it stays sharp at zoom 1.
+  - `StageScene.updateInteraction()` picks the nearest NPC inside `INTERACT_RANGE`, emits `npc-hint-changed` only on a real change, and emits `dialogue-requested` on E — or `dialogue-advance` when a box is already open, so a second conversation can never start. `UIScene` only forwards those three events into the box and the hint.
+  - Found and fixed a real bug: two scenes were reading the same physical keys one frame apart, so the press that opened a box skipped its first line and the press that closed it reopened it (traced in the log as `advance 4228` then `E-read 4228`, and `finished 4628` then `REQUEST 4645`). `DialogueBox` lost its keyboard entirely and now exposes `advance()`; `InputSystem` (plus the new `attackPressed()`) is the single reader. This is the same class of bug as Task 1.9's shutdown bug: two owners of one piece of state.
+  - Found and fixed a visual bug: Mira's sprite showed through the 78%-alpha panel as a brown square while she stood behind the box. The panel is now opaque, with a comment saying why.
+  - Verified in headless Edge via CDP with a temporary handle (removed afterwards): 30/30 checks — hint out of range absent, present and exactly over the NPC inside the range, gone after walking away; E out of range does nothing and is not buffered; E in range opens Mira's two lines at index 0 with input locked and the hint hidden; the opening press does not skip line 1; E and Space both advance; the box closes and input returns; E reopens. Screenshots confirm the hint and the dialogue. No page errors.
+  - Rebuilt after removing the handle and re-ran the normal/debug headless check: no page errors. `npm run build` passes.
+  - Next action for the coder AI: Task 1.11 (wrap-up).

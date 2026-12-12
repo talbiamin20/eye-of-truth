@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
-import { WORLD_ZOOM } from '../config';
+import { INTERACT_RANGE, WORLD_ZOOM } from '../config';
 import testRoomJson from '../data/stages/test_room.json?raw';
 import { King } from '../entities/King';
+import type { Npc } from '../entities/Npc';
 import { SoulBoltPool } from '../entities/SoulBolt';
 import { Debug } from '../systems/Debug';
 import { InputSystem } from '../systems/InputSystem';
@@ -13,21 +14,27 @@ import type { StageData } from '../systems/StageLoader';
 const CAMERA_FOLLOW_LERP = 0.1;
 
 /**
- * The playable world. Builds the current stage from its data file.
+ * The playable world. Builds the current stage from its data file, moves the
+ * king, fires bolts, and decides which NPC the king can talk to.
  */
 export class StageScene extends Phaser.Scene {
     private king: King | null = null;
     private inputSystem: InputSystem | null = null;
     private bolts: SoulBoltPool | null = null;
+    private npcs: Npc[] = [];
+    private hintTarget: Npc | null = null;
+    private dialogueOpen = false;
 
     /** The UI announces dialogue state on this scene's emitter (see UIScene). */
     private readonly onDialogueStarted = (): void => {
+        this.dialogueOpen = true;
         if (this.inputSystem) {
             this.inputSystem.enabled = false;
         }
     };
 
     private readonly onDialogueFinished = (): void => {
+        this.dialogueOpen = false;
         if (this.inputSystem) {
             this.inputSystem.enabled = true;
         }
@@ -48,6 +55,8 @@ export class StageScene extends Phaser.Scene {
 
         this.inputSystem = new InputSystem(this);
         this.listenForDialogue();
+        this.npcs = stage.npcs;
+
         const king = new King(this, stage.kingSpawn.x, stage.kingSpawn.y, this.inputSystem);
         this.king = king;
         this.physics.add.collider(king, stage.walls);
@@ -67,6 +76,7 @@ export class StageScene extends Phaser.Scene {
         }
 
         king.updateMovement();
+        this.updateInteraction();
         bolts.fire(
             inputSystem.attackHeld(),
             king.x,
@@ -78,6 +88,57 @@ export class StageScene extends Phaser.Scene {
         Debug.setActiveBolts(bolts.countActive());
     }
 
+    /**
+     * Announces the nearest NPC in range (the UI draws the hint) and turns a
+     * press into either "advance the open dialogue" or "start this one".
+     *
+     * This is the only place that reads E and Space, and each press does
+     * exactly one thing. Keys are read every frame, so a press made out of
+     * range cannot fire later.
+     */
+    private updateInteraction (): void {
+        const king = this.king;
+        const inputSystem = this.inputSystem;
+        if (!king || !inputSystem) {
+            return;
+        }
+
+        const target = this.findNpcInRange(king.x, king.y);
+        if (target !== this.hintTarget) {
+            this.hintTarget = target;
+            this.events.emit('npc-hint-changed', target ? { x: target.x, y: target.y } : null);
+        }
+
+        const interact = inputSystem.interactPressed();
+        const advance = inputSystem.attackPressed();
+
+        if (this.dialogueOpen) {
+            if (interact || advance) {
+                this.events.emit('dialogue-advance');
+            }
+            return;
+        }
+
+        if (target && interact) {
+            this.events.emit('dialogue-requested', target.dialogue);
+        }
+    }
+
+    private findNpcInRange (x: number, y: number): Npc | null {
+        let nearest: Npc | null = null;
+        let nearestDistance = INTERACT_RANGE;
+
+        for (const npc of this.npcs) {
+            const distance = Phaser.Math.Distance.Between(x, y, npc.x, npc.y);
+            if (distance <= nearestDistance) {
+                nearest = npc;
+                nearestDistance = distance;
+            }
+        }
+
+        return nearest;
+    }
+
     /** This scene's emitter keeps its listeners across a restart, so remove them. */
     private listenForDialogue (): void {
         this.events.on('dialogue-started', this.onDialogueStarted);
@@ -86,6 +147,8 @@ export class StageScene extends Phaser.Scene {
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
             this.events.off('dialogue-started', this.onDialogueStarted);
             this.events.off('dialogue-finished', this.onDialogueFinished);
+            this.npcs = [];
+            this.hintTarget = null;
         });
     }
 }

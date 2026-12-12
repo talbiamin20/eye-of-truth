@@ -63,6 +63,11 @@ export class InputSystem {
         return this.enabled && this.cursors.space.isDown;
     }
 
+    /** Space went down this frame. Used to advance dialogue, not to attack. */
+    attackPressed (): boolean {
+        return Phaser.Input.Keyboard.JustDown(this.cursors.space);
+    }
+
     interactPressed (): boolean {
         return Phaser.Input.Keyboard.JustDown(this.interactKey);
     }

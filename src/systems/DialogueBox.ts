@@ -11,7 +11,12 @@ export type DialogueLine = {
 
 /**
  * Runs a conversation: one line at a time, revealed character by character,
- * advanced with E or Space. The panel itself is `DialoguePanel`.
+ * advanced by `advance()`. The panel itself is `DialoguePanel`.
+ *
+ * It does not read the keyboard: InputSystem is the only keyboard reader, and
+ * the Stage turns a press into `advance()` through events. Two scenes reading
+ * the same key race each other by a frame, which made the press that opens a
+ * box also skip its first line.
  *
  * It announces itself with `opened` and `closed` on its own emitter. The scene
  * that owns it forwards those to the game, so this class never imports gameplay
@@ -21,28 +26,16 @@ export class DialogueBox {
     /** `opened` when the first line appears, `closed` after the last one. */
     readonly events = new Phaser.Events.EventEmitter();
 
-    private readonly scene: Phaser.Scene;
     private readonly panel: DialoguePanel;
-    private readonly advanceKeys: Phaser.Input.Keyboard.Key[] = [];
     private lines: DialogueLine[] = [];
     private index = 0;
     private revealed = 0;
     private revealCarry = 0;
-    private openedAt = -1;
     /** Owned here, not read from the panel: the panel is gone at scene shutdown. */
     private open = false;
 
     constructor (scene: Phaser.Scene) {
-        this.scene = scene;
         this.panel = new DialoguePanel(scene);
-
-        const keyboard = scene.input.keyboard;
-        if (keyboard) {
-            this.advanceKeys.push(
-                keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.E),
-                keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE)
-            );
-        }
     }
 
     isOpen (): boolean {
@@ -59,25 +52,15 @@ export class DialogueBox {
         this.index = 0;
         this.open = true;
         this.panel.setVisible(true);
-        // The key press that opens the box must not advance it in the same
-        // frame, so advance input is ignored on the frame the box opened.
-        this.openedAt = this.scene.time.now;
         this.showLine();
         this.events.emit('opened');
     }
 
     /** Called every frame by the owning scene. `delta` keeps typing FPS-independent. */
-    update (time: number, delta: number): void {
-        if (!this.isOpen()) {
-            return;
+    update (delta: number): void {
+        if (this.open) {
+            this.type(delta);
         }
-
-        if (time !== this.openedAt && this.advancePressed()) {
-            this.advance();
-            return;
-        }
-
-        this.type(delta);
     }
 
     /**
@@ -104,20 +87,12 @@ export class DialogueBox {
         this.render();
     }
 
-    /** Reads both keys every frame, so neither keeps a stale press pending. */
-    private advancePressed (): boolean {
-        let pressed = false;
-        for (const key of this.advanceKeys) {
-            if (Phaser.Input.Keyboard.JustDown(key)) {
-                pressed = true;
-            }
+    /** While typing, the first press shows the whole line; after that it goes on. */
+    advance (): void {
+        if (!this.open) {
+            return;
         }
 
-        return pressed;
-    }
-
-    /** While typing, the first press shows the whole line; after that it goes on. */
-    private advance (): void {
         const line = this.lines[this.index];
         if (!line) {
             return;
