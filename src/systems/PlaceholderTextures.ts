@@ -6,6 +6,7 @@ import type Phaser from 'phaser';
 const NPC_BODY = 0xe08a2e;
 const HERO_BODY = 0xcf3f3f;
 const BOLT_COLOR = 0x4fd8e8;
+const KEY_COLOR = 0xf2c94c;
 const FLOOR_BASE = 0x1e3b26;
 const FLOOR_DOT = 0x2a5535;
 const WALL_BORDER = 0x4f4f4f;
@@ -32,6 +33,16 @@ const BOLT_ROWS = [
     '..XX..'
 ];
 
+// A key: ring on the left, shaft to the right, two teeth below.
+const KEY_ROWS = [
+    '.XXX........',
+    'X...X.......',
+    'X...X.......',
+    'X...XXXXXXX.',
+    'X...X...X.X.',
+    '.XXX....X.X.'
+];
+
 type TexturePainter = (graphics: Phaser.GameObjects.Graphics) => void;
 
 /**
@@ -52,6 +63,11 @@ export function createPlaceholderTextures (scene: Phaser.Scene): void {
 
     addTexture(scene, 'bolt', 6, 6, (graphics) => {
         drawPixelRows(graphics, BOLT_ROWS, BOLT_COLOR);
+    });
+
+    // Both the pickup in the world and the HUD icon; they differ only in scale.
+    addTexture(scene, 'key_icon', 12, 6, (graphics) => {
+        drawPixelRows(graphics, KEY_ROWS, KEY_COLOR);
     });
 
     addTexture(scene, 'floor', 16, 16, (graphics) => {

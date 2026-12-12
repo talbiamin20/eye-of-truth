@@ -27,3 +27,7 @@ export const TYPEWRITER_CPS = 40; // characters revealed per second
 
 // --- Interaction ---
 export const INTERACT_RANGE = 20; // world pixels; how close the king must be to talk
+
+// --- Key and gate ---
+export const KEY_PICKUP_RANGE = 14; // world pixels; how close the king must walk to take the key
+export const GATE_MESSAGE_MS = 1500; // how long "the gate is locked" stays on screen

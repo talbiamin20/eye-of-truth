@@ -24,6 +24,8 @@
   "ui.fullscreen": "ملء الشاشة",
   "ui.language": "اللغة",
   "ui.died": "لقد سقطت.",
+  "ui.key_found": "وجدت المفتاح.",
+  "ui.gate_locked": "البوابة مغلقة. ابحث عن المفتاح.",
   "tut.move": "الحركة: WASD أو الأسهم",
   "tut.talk": "تحدّث: E",
   "tut.attack": "هجوم: مسافة",

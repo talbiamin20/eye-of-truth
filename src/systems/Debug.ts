@@ -26,6 +26,7 @@ class DebugSystem {
     private scene: Phaser.Scene | null = null;
     private readonly hotkeys: DebugHotkey[] = [];
     private readonly params = new URLSearchParams(window.location.search);
+    private overlay: Phaser.GameObjects.Text | null = null;
     private activeBolts = 0;
 
     /**
@@ -56,6 +57,31 @@ class DebugSystem {
         for (const hotkey of this.hotkeys) {
             hotkey.key = this.bindKey(scene, hotkey.keyName);
         }
+
+        this.createOverlay(scene);
+    }
+
+    /** Small top-right panel: FPS, active bolts and the registered hotkeys. */
+    private createOverlay (scene: Phaser.Scene): void {
+        // `active` is false once a Text has been destroyed with its scene.
+        if (this.overlay?.active) {
+            return;
+        }
+
+        this.overlay = scene.add.text(scene.scale.width - 8, 8, this.getOverlayText(), {
+            fontFamily: 'Cairo',
+            fontSize: '16px',
+            color: '#ffffff',
+            backgroundColor: 'rgba(0, 0, 0, 0.6)',
+            padding: { x: 6, y: 4 },
+            align: 'right'
+        }).setOrigin(1, 0);
+
+        scene.time.addEvent({
+            delay: DEBUG_OVERLAY_REFRESH_MS,
+            loop: true,
+            callback: () => this.overlay?.setText(this.getOverlayText())
+        });
     }
 
     /**

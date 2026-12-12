@@ -1,12 +1,15 @@
 import Phaser from 'phaser';
-import { INTERACT_RANGE, WORLD_ZOOM } from '../config';
+import { INTERACT_RANGE, TILE_SIZE, WORLD_ZOOM } from '../config';
 import { DEFAULT_STAGE_ID, getStage } from '../data/stages';
+import { Gate } from '../entities/Gate';
+import { Key } from '../entities/Key';
 import { King } from '../entities/King';
 import type { Npc } from '../entities/Npc';
 import { SoulBoltPool } from '../entities/SoulBolt';
 import { Debug } from '../systems/Debug';
 import { InputSystem } from '../systems/InputSystem';
 import { loadStage } from '../systems/StageLoader';
+import type { StageData } from '../systems/StageLoader';
 
 // Camera follow smoothing (the portion of the distance closed each frame at
 // 60 fps in Phaser 4). Presentation tuning, not a balance number.
@@ -21,6 +24,7 @@ export class StageScene extends Phaser.Scene {
     private king: King | null = null;
     private inputSystem: InputSystem | null = null;
     private bolts: SoulBoltPool | null = null;
+    private key: Key | null = null;
     private npcs: Npc[] = [];
     private hintTarget: Npc | null = null;
     private dialogueOpen = false;
@@ -60,7 +64,8 @@ export class StageScene extends Phaser.Scene {
     }
 
     create (): void {
-        const stage = loadStage(this, getStage(this.stageId));
+        const data = getStage(this.stageId);
+        const stage = loadStage(this, data);
 
         this.physics.world.setBounds(0, 0, stage.widthPx, stage.heightPx);
         this.cameras.main.setBounds(0, 0, stage.widthPx, stage.heightPx);
@@ -75,6 +80,8 @@ export class StageScene extends Phaser.Scene {
         this.physics.add.collider(king, stage.walls);
         this.bolts = new SoulBoltPool(this, stage.walls);
 
+        this.createKeyAndGate(data, king);
+
         // roundPixels=true: startFollow defaults it to false, and rounding the
         // camera origin avoids jitter for a pixel-art world at integer zoom.
         this.cameras.main.startFollow(king, true, CAMERA_FOLLOW_LERP, CAMERA_FOLLOW_LERP);
@@ -83,12 +90,13 @@ export class StageScene extends Phaser.Scene {
     }
 
     update (): void {
-        const { king, inputSystem, bolts } = this;
+        const { king, inputSystem, bolts, key } = this;
         if (!king || !inputSystem || !bolts) {
             return;
         }
 
         king.updateMovement();
+        key?.update(king.x, king.y);
         this.updateInteraction();
         bolts.fire(
             inputSystem.attackHeld(),
@@ -103,11 +111,9 @@ export class StageScene extends Phaser.Scene {
 
     /**
      * Announces the nearest NPC in range (the UI draws the hint) and turns a
-     * press into either "advance the open dialogue" or "start this one".
-     *
-     * This is the only place that reads E and Space, and each press does
-     * exactly one thing. Keys are read every frame, so a press made out of
-     * range cannot fire later.
+     * press into either "advance the open dialogue" or "start this one". This is
+     * the only place that reads E and Space, and each press does exactly one
+     * thing: a press made out of range cannot fire later.
      */
     private updateInteraction (): void {
         const king = this.king;
@@ -150,6 +156,34 @@ export class StageScene extends Phaser.Scene {
         }
 
         return nearest;
+    }
+
+    /**
+     * Builds the stage's key and gate and wires the one rule that opens the
+     * gate: `key-collected`. The listener is removed on shutdown, so a restart
+     * cannot leave a dead gate listening.
+     */
+    private createKeyAndGate (data: StageData, king: King): void {
+        if (data.key) {
+            this.key = new Key(
+                this,
+                data.key.x * TILE_SIZE + TILE_SIZE / 2,
+                data.key.y * TILE_SIZE + TILE_SIZE / 2
+            );
+        }
+
+        if (!data.gate) {
+            return;
+        }
+
+        const gate = new Gate(this, data.gate);
+        this.physics.add.collider(king, gate, () => gate.onBlocked());
+
+        const onKeyCollected = (): void => gate.open();
+        this.events.once('key-collected', onKeyCollected);
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+            this.events.off('key-collected', onKeyCollected);
+        });
     }
 
     /** This scene's emitter keeps its listeners across a restart, so remove them. */

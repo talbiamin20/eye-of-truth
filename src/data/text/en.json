@@ -24,6 +24,8 @@
   "ui.fullscreen": "Fullscreen",
   "ui.language": "Language",
   "ui.died": "You have fallen.",
+  "ui.key_found": "Key found.",
+  "ui.gate_locked": "The gate is locked. Find the key.",
   "tut.move": "Move: WASD or arrow keys",
   "tut.talk": "Talk: E",
   "tut.attack": "Attack: Space",

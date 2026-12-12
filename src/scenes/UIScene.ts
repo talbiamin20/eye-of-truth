@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
-import { GAME_HEIGHT, GAME_WIDTH, KING_HEARTS } from '../config';
-import { Debug, DEBUG_OVERLAY_REFRESH_MS } from '../systems/Debug';
+import { GAME_HEIGHT, GAME_WIDTH, GATE_MESSAGE_MS, KING_HEARTS } from '../config';
+import { Debug } from '../systems/Debug';
 import { DialogueBox } from '../systems/DialogueBox';
 import type { DialogueLine } from '../systems/DialogueBox';
+import { HudMessage } from '../systems/HudMessage';
 import { I18n } from '../systems/I18n';
 import { InteractHint } from '../systems/InteractHint';
 import type { HintTarget } from '../systems/InteractHint';
@@ -12,6 +13,8 @@ const HEART_SCALE = 3;
 const HEART_STEP = 30;
 const HEART_X = 16;
 const HEART_Y = 56;
+const KEY_ICON_X = 176;
+const KEY_ICON_Y = 62;
 const DEAD_FONT_SIZE = 64;
 
 /** Debug-only sample conversation: Sir Cassian's five lines (docs/TEXTS.md). */
@@ -29,6 +32,8 @@ const TEST_DIALOGUE: DialogueLine[] = [
 export class UIScene extends Phaser.Scene {
     private title!: Phaser.GameObjects.Text;
     private hearts: Phaser.GameObjects.Image[] = [];
+    private keyIcon!: Phaser.GameObjects.Image;
+    private hudMessage!: HudMessage;
     private deadText: Phaser.GameObjects.Text | null = null;
     private dialogue!: DialogueBox;
     private hint!: InteractHint;
@@ -37,6 +42,7 @@ export class UIScene extends Phaser.Scene {
         this.title.setText(I18n.t('ui.title'));
         this.dialogue.refreshLanguage();
         this.hint.refreshLanguage();
+        this.hudMessage.refreshLanguage();
     };
 
     constructor () {
@@ -52,16 +58,17 @@ export class UIScene extends Phaser.Scene {
         }).setOrigin(0, 0);
 
         this.createHearts();
+        this.keyIcon = this.add.image(KEY_ICON_X, KEY_ICON_Y, 'key_icon')
+            .setOrigin(0, 0)
+            .setScale(HEART_SCALE)
+            .setVisible(false);
+        this.hudMessage = new HudMessage(this);
         this.createDialogue();
         this.hint = new InteractHint(this, this.scene.get<Phaser.Scene>('Stage'));
         this.listenToStage();
         I18n.events.on('language-changed', this.onLanguageChanged);
         Debug.addHotkey('L', 'language', () => I18n.toggle());
         Debug.init(this);
-
-        if (Debug.active) {
-            this.createDebugOverlay();
-        }
     }
 
     update (_time: number, delta: number): void {
@@ -115,12 +122,21 @@ export class UIScene extends Phaser.Scene {
         const onHintChanged = (target: HintTarget): void => {
             this.hint.setTarget(target);
         };
+        const onKeyCollected = (): void => {
+            this.keyIcon.setVisible(true);
+            this.hudMessage.show('ui.key_found', GATE_MESSAGE_MS);
+        };
+        const onGateLocked = (): void => {
+            this.hudMessage.show('ui.gate_locked', GATE_MESSAGE_MS);
+        };
 
         stage.events.on('hearts-changed', onHeartsChanged);
         stage.events.on('player-died', onPlayerDied);
         stage.events.on('dialogue-requested', onDialogueRequested);
         stage.events.on('dialogue-advance', onDialogueAdvance);
         stage.events.on('npc-hint-changed', onHintChanged);
+        stage.events.on('key-collected', onKeyCollected);
+        stage.events.on('gate-locked', onGateLocked);
 
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
             stage.events.off('hearts-changed', onHeartsChanged);
@@ -128,6 +144,8 @@ export class UIScene extends Phaser.Scene {
             stage.events.off('dialogue-requested', onDialogueRequested);
             stage.events.off('dialogue-advance', onDialogueAdvance);
             stage.events.off('npc-hint-changed', onHintChanged);
+            stage.events.off('key-collected', onKeyCollected);
+            stage.events.off('gate-locked', onGateLocked);
             I18n.events.off('language-changed', this.onLanguageChanged);
             // A dialogue cannot survive this scene, and the Stage must get its
             // input back even if the scene stops mid-conversation.
@@ -162,23 +180,5 @@ export class UIScene extends Phaser.Scene {
             fontSize: `${DEAD_FONT_SIZE}px`,
             color: '#ffffff'
         }).setOrigin(0.5);
-    }
-
-    /** Small top-right panel: FPS, active bolts and the registered hotkeys. */
-    private createDebugOverlay (): void {
-        const overlay = this.add.text(GAME_WIDTH - 8, 8, Debug.getOverlayText(), {
-            fontFamily: 'Cairo',
-            fontSize: '16px',
-            color: '#ffffff',
-            backgroundColor: 'rgba(0, 0, 0, 0.6)',
-            padding: { x: 6, y: 4 },
-            align: 'right'
-        }).setOrigin(1, 0);
-
-        this.time.addEvent({
-            delay: DEBUG_OVERLAY_REFRESH_MS,
-            loop: true,
-            callback: () => overlay.setText(Debug.getOverlayText())
-        });
     }
 }

@@ -38,6 +38,8 @@
 | ui.fullscreen | Fullscreen | ملء الشاشة |
 | ui.language | Language | اللغة |
 | ui.died | You have fallen. | لقد سقطتَ. |
+| ui.key_found | Key found. | وجدت المفتاح. |
+| ui.gate_locked | The gate is locked. Find the key. | البوابة مغلقة. ابحث عن المفتاح. |
 
 ## Tutorial prompts (Stage 1)
 
