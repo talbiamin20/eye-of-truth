@@ -1,20 +1,59 @@
 import Phaser from 'phaser';
+import { characters, idleSheet, walkSheet } from '../data/characters';
 import { createPlaceholderTextures } from '../systems/PlaceholderTextures';
 
 /**
- * Generates the placeholder textures and waits until the Cairo font is really
- * available, then starts the game. A font from CSS loads lazily, and a Text
- * object drawn before it arrives keeps the fallback font, so the font must be
- * loaded before the first text appears.
+ * Loads the character sheets, generates the placeholder textures, waits until
+ * the Cairo font is really available, then starts the game. A font from CSS
+ * loads lazily, and a Text object drawn before it arrives keeps the fallback
+ * font, so the font must be loaded before the first text appears.
  */
 export class BootScene extends Phaser.Scene {
     constructor () {
         super('Boot');
     }
 
+    /** Only the characters with an entry in characters data are downloaded. */
+    preload (): void {
+        for (const character of Object.values(characters)) {
+            const frame = {
+                frameWidth: character.frameWidth,
+                frameHeight: character.frameHeight
+            };
+            const folder = `assets/characters/${character.folder}`;
+
+            this.load.spritesheet(walkSheet(character.id), `${folder}/walk.png`, frame);
+            this.load.spritesheet(idleSheet(character.id), `${folder}/idle.png`, frame);
+        }
+    }
+
     create (): void {
         createPlaceholderTextures(this);
+        this.createCharacterAnimations();
         void this.loadFontsThenStart();
+    }
+
+    /**
+     * The Animation Manager is global and outlives this scene, so an animation
+     * that already exists is left alone instead of logging a duplicate warning.
+     */
+    private createCharacterAnimations (): void {
+        for (const character of Object.values(characters)) {
+            for (const animation of Object.values(character.animations)) {
+                if (this.anims.exists(animation.key)) {
+                    continue;
+                }
+
+                this.anims.create({
+                    key: animation.key,
+                    frames: this.anims.generateFrameNumbers(animation.texture, {
+                        frames: animation.frames
+                    }),
+                    frameRate: animation.frameRate,
+                    repeat: animation.repeat
+                });
+            }
+        }
     }
 
     private async loadFontsThenStart (): Promise<void> {

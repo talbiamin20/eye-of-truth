@@ -28,17 +28,19 @@ Every folder of a normal character has these files:
 
 | Pack file | Size | Frames |
 |---|---|---|
-| `SeparateAnim/Walk.png` | 64x64 | 4 columns x 4 rows, one row per direction. Expected order: down, up, left, right. VERIFY |
-| `SeparateAnim/Idle.png` | 64x16 | 4 frames, one row |
-| `SeparateAnim/Attack.png` | 64x16 | 4 frames, one row |
+| `SeparateAnim/Walk.png` | 64x64 | 4 columns x 4 rows. **Columns are directions** (down, up, left, right), rows are the walk frames. Checked on 12 Dec 2026 |
+| `SeparateAnim/Idle.png` | 64x16 | **4 directions, 1 frame each**, same column order. Not a 4-frame cycle |
+| `SeparateAnim/Attack.png` | 64x16 | 4 directions, 1 frame each, same column order |
 | `SeparateAnim/Dead.png` | 16x16 | 1 frame (VERIFY) |
 | `SeparateAnim/Jump.png`, `Item.png`, `Special1.png`, `Special2.png` | small | not needed now |
 | `SpriteSheet.png` | 64x112 | all of the above in one sheet (7 rows of 16 px). Not used |
 | `Faceset.png` | 38x38 | portrait for the dialogue box (optional, SHOULD level) |
 
+**Sheet layout (important).** The sheets are cut in COLUMNS, not rows: every column is one facing direction in the order down, up, left, right, and the rows are the animation frames. Phaser numbers the frames of a spritesheet row by row, so the four frames of one direction are `column, column + 4, column + 8, column + 12`. Confirmed by opening the images: column 0 is the front view, column 1 the back of the head, and columns 2 and 3 are mirrors (2 faces left, 3 faces right).
+
 Loading rule: `frameWidth: 16, frameHeight: 16`, keys `<id>-walk`, `<id>-idle`, `<id>-attack`, `<id>-dead`, `<id>-face`.
 Animation keys: `<id>-walk-down`, `<id>-walk-up`, `<id>-walk-left`, `<id>-walk-right`, `<id>-idle`, `<id>-attack`.
-The files have only one idle direction and one attack direction. Flip the sprite horizontally when needed.
+Because the idle sheet has one frame per direction, the game also uses `<id>-idle-down/up/left/right` (one frame each) plus `<id>-idle` (the down frame) for a character that never turns.
 Walk animation: 4 frames, 8 fps, repeat forever.
 
 ## 4. Character table
@@ -84,13 +86,26 @@ Brannic and Cassian share `Knight`. If that looks bad, switch Cassian to `GiantB
 
 ## 6. Data file
 
-Do not hard-code frames in scenes. Create `src/data/characters.ts` that maps each id to:
+Do not hard-code frames in scenes. `src/data/characters.ts` maps each id to:
 
-```
-id, folder, frameWidth, frameHeight, animations: { name: { key, frames: [start, end], frameRate, repeat } }, hitbox: { w, h, offsetX, offsetY }, origin
+```ts
+{
+  id, folder, frameWidth, frameHeight,
+  origin: { x, y },                                   // 0.5 / 1 = feet, so depth can be `y`
+  hitbox: { w, h, offsetX, offsetY },                 // in texture pixels, at the feet
+  animations: {
+    'walk-down': { key: '<id>-walk-down', texture: '<id>-walk', frames: [0, 4, 8, 12], frameRate: 8, repeat: -1 },
+    ...
+    idle: { key: '<id>-idle', texture: '<id>-idle', frames: [0], frameRate: 8, repeat: -1 }
+  }
+}
 ```
 
-Scenes ask for `characters[id]` and never mention file names.
+`frames` is an explicit list of frame indexes, not a `[start, end]` range, because a direction is a column of the sheet. `texture` names the sheet the frames come from (`<id>-walk` or `<id>-idle`).
+
+Scenes ask for `characters[id]` and never mention file names. `walkSheet(id)` and `idleSheet(id)` are the only places that build a texture key.
+
+Only the characters listed in `characters.ts` are downloaded by `BootScene`, so add an entry when a new character enters a stage.
 
 ## 7. Tiles (to be filled when the designer chooses)
 

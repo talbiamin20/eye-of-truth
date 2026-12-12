@@ -3,8 +3,6 @@ import type Phaser from 'phaser';
 // Code-drawn stand-ins used until real pixel art is added to the project.
 // They are baked into textures once at boot, so the game only uses cheap images.
 
-const KING_BODY = 0x7d3fa8;
-const KING_STRIPE = 0xf2c94c;
 const NPC_BODY = 0xe08a2e;
 const HERO_BODY = 0xcf3f3f;
 const BOLT_COLOR = 0x4fd8e8;
@@ -41,14 +39,7 @@ type TexturePainter = (graphics: Phaser.GameObjects.Graphics) => void;
  * The keys and sizes match the placeholder table in the Phase 1 plan.
  */
 export function createPlaceholderTextures (scene: Phaser.Scene): void {
-    addTexture(scene, 'king', 12, 14, (graphics) => {
-        graphics.fillStyle(KING_BODY, 1);
-        graphics.fillRect(0, 0, 12, 14);
-        // Yellow crown stripe along the top of the body.
-        graphics.fillStyle(KING_STRIPE, 1);
-        graphics.fillRect(0, 0, 12, 3);
-    });
-
+    // Fallback for an NPC id that has no character sheet yet (see Npc.ts).
     addTexture(scene, 'npc', 12, 14, (graphics) => {
         graphics.fillStyle(NPC_BODY, 1);
         graphics.fillRect(0, 0, 12, 14);
