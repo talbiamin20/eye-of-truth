@@ -131,5 +131,6 @@ function standardCharacter (id: string, folder: string): CharacterDef {
 export const characters: Record<string, CharacterDef> = {
     king: standardCharacter('king', 'king'),
     mira: standardCharacter('mira', 'mira'),
-    brannic: standardCharacter('brannic', 'brannic')
+    brannic: standardCharacter('brannic', 'brannic'),
+    oswin: standardCharacter('oswin', 'oswin')
 };

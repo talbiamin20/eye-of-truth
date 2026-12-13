@@ -28,9 +28,8 @@ export function tiledMapKey (stageId: string): string {
  *   tiles under the `gate` rectangle: the Gate's own body blocks there, so the
  *   gate can open.
  * - The `objects` layer places the king, the key, the gate, the hero, the star
- *   point and the NPCs. Anything the map leaves out falls back to the stage
- *   data file. The hero zone and NPC dialogue always come from the stage data
- *   (decided by the human, 13 Dec).
+ *   point, the hero zone and the NPCs. Anything the map leaves out falls back
+ *   to the stage data file, and NPC dialogue always comes from the stage data.
  */
 export function loadTiledStage (scene: Phaser.Scene, data: StageData): LoadedStage {
     const map = scene.make.tilemap({ key: tiledMapKey(data.id) });
@@ -131,6 +130,7 @@ function resolveData (
         size: { wide: map.width, high: map.height },
         key: point('key') ?? data.key,
         gate: rect('gate') ?? data.gate,
+        heroZone: rect('hero_zone') ?? data.heroZone,
         hero: data.hero && heroSpawn ? { ...data.hero, ...heroSpawn } : data.hero,
         point: point('point_marker') ?? data.point,
         npcs: data.npcs.map((npc) => ({ ...npc, ...point(`npc_${npc.id}`) }))
