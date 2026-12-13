@@ -1,0 +1,53 @@
+{
+  "id": "tiled_test",
+  "mode": "open",
+  "size": {
+    "wide": 30,
+    "high": 17
+  },
+  "walls": [],
+  "spawns": {
+    "king": {
+      "x": 3,
+      "y": 6
+    }
+  },
+  "npcs": [
+    {
+      "id": "mira",
+      "x": 9,
+      "y": 6,
+      "dialogue": [
+        {
+          "speaker": "name.mira",
+          "text": "npc.mira.1"
+        },
+        {
+          "speaker": "name.king",
+          "text": "npc.mira.2"
+        }
+      ]
+    }
+  ],
+  "heroZone": {
+    "x": 2,
+    "y": 10,
+    "w": 26,
+    "h": 6
+  },
+  "hero": {
+    "id": "brannic",
+    "x": 14,
+    "y": 12
+  },
+  "nextScene": "tiled_test",
+  "tiled": {
+    "file": "assets/test/tiled_test_map.json",
+    "tilesets": [
+      {
+        "name": "placeholder",
+        "texture": "placeholder_tiles"
+      }
+    ]
+  }
+}

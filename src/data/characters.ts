@@ -130,5 +130,6 @@ function standardCharacter (id: string, folder: string): CharacterDef {
 /** Every character with a sheet in public/assets/characters/. */
 export const characters: Record<string, CharacterDef> = {
     king: standardCharacter('king', 'king'),
-    mira: standardCharacter('mira', 'mira')
+    mira: standardCharacter('mira', 'mira'),
+    brannic: standardCharacter('brannic', 'brannic')
 };

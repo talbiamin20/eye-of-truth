@@ -62,7 +62,7 @@ export class UIScene extends Phaser.Scene {
         }).setOrigin(0, 0);
 
         this.createHearts();
-        this.keyIcon = this.add.image(KEY_ICON_X, KEY_ICON_Y, 'key_icon')
+        this.keyIcon = this.add.image(KEY_ICON_X, KEY_ICON_Y, 'key')
             .setOrigin(0, 0)
             .setScale(HEART_SCALE)
             .setVisible(false);

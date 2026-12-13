@@ -26,6 +26,23 @@ export type StageNpc = TilePoint & {
     dialogue: StageDialogueLine[];
 };
 
+/** One tileset embedded in a Tiled map. */
+export type StageTileset = {
+    /** The tileset's name inside Tiled (not a file name). */
+    name: string;
+    /** The texture key the tileset image is loaded under. */
+    texture: string;
+    /** Image under public/ to load. Leave it out for a texture made in code. */
+    file?: string;
+};
+
+/** A stage drawn in Tiled (docs/TILED_GUIDE.md). */
+export type StageTiled = {
+    /** The map JSON under public/, for example `assets/levels/stage1.json`. */
+    file: string;
+    tilesets: StageTileset[];
+};
+
 /** The shape of every stage data file (test rooms now, real stages in Phase 2). */
 export type StageData = {
     id: string;
@@ -49,15 +66,28 @@ export type StageData = {
     point?: TilePoint;
     /** The stage to continue to after the world map (a stage id, see stages/index). */
     nextScene?: string;
+    /**
+     * Drawn in Tiled: the map gives the floor, walls and positions, and the
+     * `walls` list above is ignored. See TiledStageLoader.
+     */
+    tiled?: StageTiled;
 };
+
+/**
+ * What blocks the king, the heroes and the bolts: merged static bodies for a
+ * stage built from data, or the colliding `walls` layer of a Tiled map.
+ */
+export type StageWalls = Phaser.Physics.Arcade.StaticGroup | Phaser.Tilemaps.TilemapLayer;
 
 /** What the loader built for the scene. Positions are in world pixels. */
 export type LoadedStage = {
     widthPx: number;
     heightPx: number;
-    walls: Phaser.Physics.Arcade.StaticGroup;
+    walls: StageWalls;
     kingSpawn: Phaser.Math.Vector2;
     npcs: Npc[];
+    /** The stage data with the map's positions filled in (Tiled), or as given. */
+    data: StageData;
 };
 
 /**
@@ -111,6 +141,7 @@ export function loadStage (scene: Phaser.Scene, data: StageData): LoadedStage {
             data.spawns.king.x * TILE_SIZE + TILE_SIZE / 2,
             data.spawns.king.y * TILE_SIZE + TILE_SIZE / 2
         ),
-        npcs
+        npcs,
+        data
     };
 }

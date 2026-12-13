@@ -1,19 +1,24 @@
 import Phaser from 'phaser';
 import { HERO_CONTACT_DAMAGE, HERO_HIT_FLASH_MS } from '../config';
 import { characters, walkSheet } from '../data/characters';
+import type { CharacterDef, Direction } from '../data/characters';
 import { getHero } from '../data/heroes';
+import type { StageWalls } from '../systems/StageLoader';
 import { createPattern } from './patterns';
 import type { HeroPattern } from './patterns/HeroPattern';
 import type { King } from './King';
 
-/** Code-drawn stand-in, used until the brannic sheet is wired (Task 2.8). */
+/** Code-drawn stand-in for a hero whose sheet is not in characters data yet. */
 const PLACEHOLDER_TEXTURE = 'hero';
 
 /**
  * Collision box on the feet of the 14x16 placeholder: the same 10x8 as the
  * king, so both characters block and touch each other the same way.
  */
-const HITBOX = { w: 10, h: 8, offsetX: 2, offsetY: 8 };
+const PLACEHOLDER_HITBOX = { w: 10, h: 8, offsetX: 2, offsetY: 8 };
+
+/** Below this speed (px/s, squared) the hero counts as standing still. */
+const MOVING_SPEED_SQ = 1;
 
 /** White for a moment, so a bolt that connects is visible on a flat sprite. */
 const HIT_FLASH_TINT = 0xffffff;
@@ -29,6 +34,8 @@ export class Hero extends Phaser.Physics.Arcade.Sprite {
     private readonly maxHp: number;
     private readonly pattern: HeroPattern;
     private readonly king: King;
+    /** The hero's sprite data, or null while it uses the placeholder. */
+    private readonly character: CharacterDef | null;
     private hp: number;
     private started = false;
     private defeated = false;
@@ -40,25 +47,28 @@ export class Hero extends Phaser.Physics.Arcade.Sprite {
         y: number,
         heroId: string,
         king: King,
-        walls: Phaser.Physics.Arcade.StaticGroup
+        walls: StageWalls
     ) {
         const data = getHero(heroId);
+        const character = characters[data.texture] ?? null;
 
         // The real sheet may not be imported yet; the placeholder keeps it playable.
-        super(scene, x, y, characters[data.texture] ? walkSheet(data.texture) : PLACEHOLDER_TEXTURE);
+        super(scene, x, y, character ? walkSheet(character.id) : PLACEHOLDER_TEXTURE);
 
         this.maxHp = data.hp;
         this.hp = data.hp;
         this.pattern = createPattern(data.pattern);
         this.king = king;
+        this.character = character;
 
         // Feet at the position, so `depth = y` sorts against the king and NPCs.
-        this.setOrigin(0.5, 1);
+        this.setOrigin(character?.origin.x ?? 0.5, character?.origin.y ?? 1);
         scene.add.existing(this);
         scene.physics.add.existing(this);
 
-        this.setBodySize(HITBOX.w, HITBOX.h, false)
-            .setOffset(HITBOX.offsetX, HITBOX.offsetY);
+        const hitbox = character?.hitbox ?? PLACEHOLDER_HITBOX;
+        this.setBodySize(hitbox.w, hitbox.h, false)
+            .setOffset(hitbox.offsetX, hitbox.offsetY);
         this.setCollideWorldBounds(true);
         this.setDepth(this.y);
 
@@ -113,9 +123,31 @@ export class Hero extends Phaser.Physics.Arcade.Sprite {
         }
 
         this.pattern.update(delta, this, this.king);
+        this.updateAnimation();
 
         // 2.5D sorting by the feet, the same rule as the king.
         this.setDepth(this.y);
+    }
+
+    /**
+     * Walks the way it moves (the dash), and otherwise stands facing the king,
+     * which also reads as aiming during the telegraph.
+     */
+    private updateAnimation (): void {
+        const character = this.character;
+        const body = this.body as Phaser.Physics.Arcade.Body | null;
+        if (!character || !body) {
+            return;
+        }
+
+        const moving = body.velocity.lengthSq() > MOVING_SPEED_SQ;
+        const dx = moving ? body.velocity.x : this.king.x - this.x;
+        const dy = moving ? body.velocity.y : this.king.y - this.y;
+        const direction: Direction = Math.abs(dx) > Math.abs(dy)
+            ? (dx < 0 ? 'left' : 'right')
+            : (dy < 0 ? 'up' : 'down');
+
+        this.play(character.animations[`${moving ? 'walk' : 'idle'}-${direction}`].key, true);
     }
 
     /** A bolt connected: lose hp, flash, and die at zero. */

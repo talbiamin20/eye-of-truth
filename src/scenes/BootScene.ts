@@ -1,6 +1,13 @@
 import Phaser from 'phaser';
 import { characters, idleSheet, walkSheet } from '../data/characters';
+import { STAGES } from '../data/stages';
+import { tiledMapKey } from '../systems/TiledStageLoader';
 import { createPlaceholderTextures } from '../systems/PlaceholderTextures';
+
+/** Single images outside the character sheets: texture key and file under public/. */
+const ITEM_IMAGES: Record<string, string> = {
+    key: 'assets/items/key.png'
+};
 
 /**
  * Loads the character sheets, generates the placeholder textures, waits until
@@ -15,6 +22,12 @@ export class BootScene extends Phaser.Scene {
 
     /** Only the characters with an entry in characters data are downloaded. */
     preload (): void {
+        for (const [key, file] of Object.entries(ITEM_IMAGES)) {
+            this.load.image(key, file);
+        }
+
+        this.preloadTiledStages();
+
         for (const character of Object.values(characters)) {
             const frame = {
                 frameWidth: character.frameWidth,
@@ -24,6 +37,22 @@ export class BootScene extends Phaser.Scene {
 
             this.load.spritesheet(walkSheet(character.id), `${folder}/walk.png`, frame);
             this.load.spritesheet(idleSheet(character.id), `${folder}/idle.png`, frame);
+        }
+    }
+
+    /** Every stage drawn in Tiled: its map and the tileset images it names. */
+    private preloadTiledStages (): void {
+        for (const stage of Object.values(STAGES)) {
+            if (!stage.tiled) {
+                continue;
+            }
+
+            this.load.tilemapTiledJSON(tiledMapKey(stage.id), stage.tiled.file);
+            for (const tileset of stage.tiled.tilesets) {
+                if (tileset.file) {
+                    this.load.image(tileset.texture, tileset.file);
+                }
+            }
         }
     }
 

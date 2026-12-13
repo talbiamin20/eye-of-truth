@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { BOLT_INTERVAL_MS, BOLT_LIFETIME_MS, BOLT_POOL_SIZE, BOLT_SPEED } from '../config';
+import type { StageWalls } from '../systems/StageLoader';
 
 /** A bolt is an Arcade image. Every member is made once, before play starts. */
 export type Bolt = Phaser.Physics.Arcade.Image;
@@ -23,7 +24,7 @@ export class SoulBoltPool {
 
     constructor (
         scene: Phaser.Scene,
-        walls: Phaser.Physics.Arcade.StaticGroup,
+        walls: StageWalls,
         blockers: Phaser.GameObjects.GameObject[] = []
     ) {
         this.group = scene.physics.add.group({
@@ -41,7 +42,8 @@ export class SoulBoltPool {
         // A closed gate stops bolts as well. One collider per target, because
         // Phaser swaps the callback arguments for a group against a single
         // object; the callback below finds the bolt by looking in the pool
-        // instead of trusting the argument order.
+        // instead of trusting the argument order. Against a Tiled walls layer
+        // the bolt comes first and the other side is a Tile.
         for (const target of [walls, ...blockers]) {
             scene.physics.add.collider(this.group, target, (objectA, objectB) => {
                 this.recycle(this.boltFrom(objectA, objectB));

@@ -12,7 +12,8 @@ import { GameState } from '../systems/GameState';
 import { InputSystem } from '../systems/InputSystem';
 import { StageInteractions } from '../systems/StageInteractions';
 import { loadStage } from '../systems/StageLoader';
-import type { StageData } from '../systems/StageLoader';
+import { loadTiledStage } from '../systems/TiledStageLoader';
+import type { StageData, StageWalls } from '../systems/StageLoader';
 
 // Camera follow smoothing (the portion of the distance closed each frame at
 // 60 fps in Phaser 4). Presentation tuning, not a balance number.
@@ -87,8 +88,10 @@ export class StageScene extends Phaser.Scene {
     }
 
     create (): void {
-        const data = getStage(this.stageId);
-        const stage = loadStage(this, data);
+        const source = getStage(this.stageId);
+        const stage = source.tiled ? loadTiledStage(this, source) : loadStage(this, source);
+        // Positions from here on come from the map when the stage has one.
+        const data = stage.data;
 
         this.physics.world.setBounds(0, 0, stage.widthPx, stage.heightPx);
         this.cameras.main.setBounds(0, 0, stage.widthPx, stage.heightPx);
@@ -159,7 +162,7 @@ export class StageScene extends Phaser.Scene {
     private createHero (
         data: StageData,
         king: King,
-        walls: Phaser.Physics.Arcade.StaticGroup,
+        walls: StageWalls,
         bolts: SoulBoltPool
     ): Hero | null {
         const spawn = data.hero;

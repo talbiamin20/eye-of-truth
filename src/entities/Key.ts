@@ -10,7 +10,7 @@ export class Key extends Phaser.GameObjects.Image {
     private collected = false;
 
     constructor (scene: Phaser.Scene, x: number, y: number) {
-        super(scene, x, y, 'key_icon');
+        super(scene, x, y, 'key');
         scene.add.existing(this);
 
         // On the floor, so the king walking below it is drawn in front.

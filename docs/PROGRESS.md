@@ -20,7 +20,7 @@ Phase 1 and the art import are merged into `main` (not pushed yet). The game boo
 - [x] 2.5 Hero dialogue and fight flow
 - [x] 2.6 Point activation and the kingdom map
 - [x] 2.7 Death and restart (temporary)
-- [ ] 2.8 Real art for stage 1
+- [~] 2.8 Real art for stage 1: items 1-2 done (Brannic + key art, Tiled loader); item 3 waits for the designer's map
 - [ ] 2.9 Wrap-up
 
 Phase 1: all eleven tasks done and merged. Phase 0: done, deployed on Vercel.
@@ -28,8 +28,10 @@ Phase 1: all eleven tasks done and merged. Phase 0: done, deployed on Vercel.
 ## Known problems
 
 - `assets-import` is merged: 19 character folders are in `public/assets/characters/`, so 2.1 can start. The Craftpix folders came with it and **must not be published** until the organizers accept a private repo (ASSETS.md §1, CREDITS.md).
-- Real art: the king and Mira have walk + idle sheets. Brannic is still the red `hero` placeholder (2.8), and every other sprite, all tiles, audio and the title, settings, death and credits screens are code-drawn placeholders. No pause menu (`Esc` is read but unused).
-- Wall tiles are drawn at depth 0 while characters sort by `y`, so the king draws over a wall block he stands behind. Phase 2.8 (Tiled `above` layer) fixes it.
+- Real art: the king, Mira and Brannic have walk + idle sheets, and the key is `items/key.png`. The gate has no art (no gate tile is imported; the Craftpix doors cannot be published), and every other sprite, all tiles, audio and the title, settings, death and credits screens are code-drawn placeholders. No pause menu (`Esc` is read but unused).
+- Wall tiles are drawn at depth 0 while characters sort by `y`. On a Tiled stage the `above` layer fixes it (tested on `?debug&stage=tiled_test`, a code-drawn test map in `public/assets/test/`); stage 1 is still built from data until its map arrives.
+- Tiled: `TILED_GUIDE.md` has no hero-zone object. The loader reads a `hero_zone` rectangle if there is one, else `heroZone` from the stage data. Wall tiles under the `gate` rectangle never collide and hide when the gate opens. NPC dialogue stays in the stage data; an `npc_<id>` point only moves an NPC listed there.
+- To switch stage 1 to the map: add `"tiled": { "file": "assets/levels/stage1.json", "tilesets": [{ "name": <Tiled name>, "texture": <key>, "file": <image> }] }` to `src/data/stages/stage1.json`.
 - The hero is placed in stage 1 and the fight flow (zone, dialogue, fight) is wired in `FightController`; `F` still starts the fight directly in debug. A defeated hero stays defeated until the Stage restarts.
 - Death is temporary: "DEAD" + E restarts the stage (`DeathRestart`). The real Death screen ("Retry stage" / "Title") is still to do. Debug `H` while dead cancels the wait.
 - `StageScene.ts` is about 220 lines, a little over the 200-line guide.
@@ -41,4 +43,4 @@ Phase 1: all eleven tasks done and merged. Phase 0: done, deployed on Vercel.
 
 ## Next action
 
-Task 2.8: real art for stage 1 (Brannic sprite, key and gate; Tiled loader if the designer's map is ready).
+Task 2.8 item 3 when `public/assets/levels/stage1.json` and its tileset arrive: point stage 1 at the map and check spawn, key, gate, hero zone, hero, point and Mira. Then Task 2.9.
