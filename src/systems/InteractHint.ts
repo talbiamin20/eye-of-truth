@@ -9,21 +9,24 @@ const OFFSET_Y = 34;
 export type HintTarget = { x: number; y: number } | null;
 
 /**
- * The "Talk: E" prompt above an NPC. It lives in the UI scene for sharp text and
- * is placed over the NPC's head by converting its world position with the world
- * camera every frame.
+ * A key prompt above something in the world: "Talk: E" over an NPC, "Hold: E"
+ * over the star point. It lives in the UI scene for sharp text and is placed
+ * by converting the target's world position with the world camera every frame.
  */
 export class InteractHint {
     private readonly scene: Phaser.Scene;
     private readonly world: Phaser.Scene;
+    /** The I18n key of the prompt. */
+    private readonly textKey: string;
     private text: Phaser.GameObjects.Text | null = null;
     private target: HintTarget = null;
     /** The direction the current Text object was built for. */
     private builtRtl: boolean | null = null;
 
-    constructor (scene: Phaser.Scene, world: Phaser.Scene) {
+    constructor (scene: Phaser.Scene, world: Phaser.Scene, textKey = 'tut.talk') {
         this.scene = scene;
         this.world = world;
+        this.textKey = textKey;
         this.build();
     }
 
@@ -65,7 +68,7 @@ export class InteractHint {
         const rtl = I18n.isRtl();
         this.builtRtl = rtl;
         this.text = this.scene.add
-            .text(0, 0, I18n.t('tut.talk'), {
+            .text(0, 0, I18n.t(this.textKey), {
                 fontFamily: 'Cairo',
                 fontSize: `${FONT_SIZE}px`,
                 color: '#ffffff',

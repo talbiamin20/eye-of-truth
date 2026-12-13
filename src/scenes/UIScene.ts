@@ -39,11 +39,13 @@ export class UIScene extends Phaser.Scene {
     private deadText: Phaser.GameObjects.Text | null = null;
     private dialogue!: DialogueBox;
     private hint!: InteractHint;
+    private pointHint!: InteractHint;
 
     private readonly onLanguageChanged = (): void => {
         this.title.setText(I18n.t('ui.title'));
         this.dialogue.refreshLanguage();
         this.hint.refreshLanguage();
+        this.pointHint.refreshLanguage();
         this.hudMessage.refreshLanguage();
     };
 
@@ -68,6 +70,7 @@ export class UIScene extends Phaser.Scene {
         this.hudMessage = new HudMessage(this);
         this.createDialogue();
         this.hint = new InteractHint(this, this.scene.get<Phaser.Scene>('Stage'));
+        this.pointHint = new InteractHint(this, this.scene.get<Phaser.Scene>('Stage'), 'tut.point_hold');
         this.listenToStage();
         I18n.events.on('language-changed', this.onLanguageChanged);
         Debug.addHotkey('L', 'language', () => I18n.toggle());
@@ -78,6 +81,7 @@ export class UIScene extends Phaser.Scene {
         Debug.update();
         this.dialogue.update(delta);
         this.hint.update(this.dialogue.isOpen());
+        this.pointHint.update(this.dialogue.isOpen());
     }
 
     /** Full hearts at boot. The Stage announces later changes on its events. */
@@ -143,6 +147,7 @@ export class UIScene extends Phaser.Scene {
         };
         // The star point appeared: the prompt stays until the map takes over.
         const onPointShown = (): void => this.hudMessage.show('tut.point');
+        const onPointHint = (target: HintTarget): void => this.pointHint.setTarget(target);
 
         stage.events.on('hearts-changed', onHeartsChanged);
         stage.events.on('player-died', onPlayerDied);
@@ -154,6 +159,7 @@ export class UIScene extends Phaser.Scene {
         stage.events.on('hero-health-changed', onHeroHealth);
         stage.events.on('hero-defeated', onHeroDefeated);
         stage.events.on('point-shown', onPointShown);
+        stage.events.on('point-hint-changed', onPointHint);
 
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
             stage.events.off('hearts-changed', onHeartsChanged);
@@ -166,6 +172,7 @@ export class UIScene extends Phaser.Scene {
             stage.events.off('hero-health-changed', onHeroHealth);
             stage.events.off('hero-defeated', onHeroDefeated);
             stage.events.off('point-shown', onPointShown);
+            stage.events.off('point-hint-changed', onPointHint);
             I18n.events.off('language-changed', this.onLanguageChanged);
             // A dialogue cannot survive this scene, and the Stage must get its
             // input back even if the scene stops mid-conversation.

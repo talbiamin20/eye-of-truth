@@ -21,8 +21,9 @@ const FLOOR_DEPTH = 1;
  * on it and holds E for POINT_HOLD_MS, and it emits `point-activated` once.
  * Stepping off or letting go starts the hold again.
  *
- * Events on the Stage scene: listens to `hero-defeated`, emits `point-shown`
- * and `point-activated`.
+ * Events on the Stage scene: listens to `hero-defeated`, emits `point-shown`,
+ * `point-hint-changed` (the point's position while the king stands on it, else
+ * null; the UI draws "Hold: E" there) and `point-activated`.
  */
 export class PointMarker {
     private readonly scene: Phaser.Scene;
@@ -31,6 +32,7 @@ export class PointMarker {
     private shown = false;
     private activated = false;
     private heldMs = 0;
+    private kingOnMarker = false;
 
     private readonly onHeroDefeated = (): void => {
         this.show();
@@ -62,6 +64,7 @@ export class PointMarker {
 
         const onMarker = Phaser.Math.Distance.Between(kingX, kingY, this.core.x, this.core.y)
             <= POINT_STAND_RANGE;
+        this.setKingOnMarker(onMarker);
         this.heldMs = onMarker && holdingInteract ? this.heldMs + delta : 0;
 
         const progress = Math.min(this.heldMs / POINT_HOLD_MS, 1);
@@ -70,8 +73,19 @@ export class PointMarker {
 
         if (progress >= 1) {
             this.activated = true;
+            this.setKingOnMarker(false);
             this.scene.events.emit('point-activated');
         }
+    }
+
+    /** Announces only the changes, so the UI hint is not reset every frame. */
+    private setKingOnMarker (on: boolean): void {
+        if (on === this.kingOnMarker) {
+            return;
+        }
+
+        this.kingOnMarker = on;
+        this.scene.events.emit('point-hint-changed', on ? { x: this.core.x, y: this.core.y } : null);
     }
 
     private show (): void {

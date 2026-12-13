@@ -51,6 +51,7 @@
 | tut.key | Find the key | ابحث عن المفتاح |
 | tut.gate | Use the key on the gate | افتح البوابة بالمفتاح |
 | tut.point | Activate the point | فعّل النقطة |
+| tut.point_hold | Hold: E | اضغط مطولًا: E |
 
 ## NPC chats (optional, skippable, max 2 lines)
 

@@ -34,7 +34,7 @@ Phase 1: all eleven tasks done and merged. Phase 0: done, deployed on Vercel.
 - Death is temporary: "DEAD" + E restarts the stage (`DeathRestart`). The real Death screen ("Retry stage" / "Title") is still to do. Debug `H` while dead cancels the wait.
 - `StageScene.ts` is about 220 lines, a little over the 200-line guide.
 - `npm run build` currently fails in its cleanup step: the `safe-delete` helper times out removing the old `dist/`. Delete `dist/` by hand, or build with `npx vite build --outDir <tmp> --emptyOutDir false`. The code itself builds and type-checks.
-- The point prompt uses `tut.point` ("Activate the point"); no text key says "hold E" yet. Suggested new key for the human to word: `tut.point_hold`. Stage-to-vertex mapping lives in `src/data/kingdomMap.ts`.
+- The star point shows "Activate the point" (`tut.point`) at the bottom and "Hold: E" (`tut.point_hold`, added 13 Dec at the human's request) above the point while the king stands on it. Stage-to-vertex mapping lives in `src/data/kingdomMap.ts`.
 - "DEAD" in `UIScene` is the only hard-coded visible string. It is temporary and allowed until the real death screen exists.
 - Arabic text direction is fixed in the Phaser `Text` constructor, so a language change rebuilds the Text objects. Do not try to restyle them in place.
 - `main` and `phase-2-stage1` exist locally only. Nothing is pushed yet: the human pushes and checks the Vercel link.
