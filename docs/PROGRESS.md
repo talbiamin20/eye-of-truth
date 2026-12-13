@@ -8,7 +8,7 @@ Phases 0 and 1 in full: `docs/PROGRESS_ARCHIVE.md`.
 
 ## Where we are
 
-Phase 1 and the art import are merged into `main` (not pushed yet). The game boots into the test room: the king walks and collides, the soul bolt fires from a pool, hearts and the 800 ms invulnerability work, all text comes from keys in English and Arabic (`L`), and you can talk to Mira. `?debug` adds the overlay and the hotkeys; a normal load has none of it. Phase 2 has started: the king and Mira are real sprites, stages come from a registry (`?debug&stage=stage1`), stage 1 has a key, a gate that only opens when the king touches it with the key, and Brannic waits behind it with the charge pattern. Walking into the hero zone after the gate opens plays his dialogue, then the fight; the hero health bar shows only while fighting. Defeating him shows the star point; standing on it and holding E for 1.2 s records it in `GameState` and opens the kingdom map (placeholder: five points, lit lines, the new point pulses), which returns to stage 1 after 4 s or on E. At 0 hearts "DEAD" shows and E restarts the same stage (hearts, key, gate and hero reset). Stage 1 now loads the designer's Tiled map (`public/assets/levels/stage1.json`, Ninja Adventure tiles); Brannic and Oswin are real sprites.
+Phase 2 code is done; the 2.9 play-through timing is waiting for the human. Stage 1 plays end to end on the designer's Tiled map (`?debug&stage=stage1`): talk to Mira and Oswin, take the key, open the gate, Brannic's dialogue and charge fight, hold E on the star point, kingdom map with point A lit, back to stage 1. Death shows "DEAD" and E restarts the stage. README explains how to play it; CREDITS lists every asset in use and every imported one that is not used yet. The test room is still the default load.
 
 ## Phase 2 checklist
 
@@ -21,26 +21,27 @@ Phase 1 and the art import are merged into `main` (not pushed yet). The game boo
 - [x] 2.6 Point activation and the kingdom map
 - [x] 2.7 Death and restart (temporary)
 - [x] 2.8 Real art for stage 1 (Tiled map, Brannic, Oswin, key; gate still code-drawn)
-- [ ] 2.9 Wrap-up
+- [x] 2.9 Wrap-up: PROGRESS, README, CREDITS. **Open:** timed play-through by the human (target ~120 s, limit 4 min)
 
 Phase 1: all eleven tasks done and merged. Phase 0: done, deployed on Vercel.
 
-## Known problems
-
-- `assets-import` is merged: 19 character folders are in `public/assets/characters/`, so 2.1 can start. The Craftpix folders came with it and **must not be published** until the organizers accept a private repo (ASSETS.md §1, CREDITS.md).
-- Real art: the king, Mira, Brannic and Oswin have walk + idle sheets, stage 1 uses four Ninja Adventure tilesets, and the key is `items/key.png`. The gate has no art (no gate tile is imported; the Craftpix doors cannot be published), and every other sprite, audio and the title, settings, death and credits screens are code-drawn placeholders. No pause menu (`Esc` is read but unused).
-- **Map bug (stage 1):** the fence at columns 24-25 alternates `walls` rows with `above`-only rows, so the king walks through the fence on rows 2, 4, 6, 8, 16, 18, 20 and skips the gate. Designer fix: every fence row needs a tile in `walls`. The code was not changed for it.
-- Tiled: the map's `hero_zone` rectangle is read again (the map has one; stage data `heroZone` is only a fallback). Wall tiles under the `gate` rectangle never collide and hide when the gate opens. NPC dialogue stays in the stage data; an `npc_<id>` point only moves an NPC listed there. `npc_pip` is ignored: Pip has only an unchecked `spritesheet.png` and no lines.
-- `?debug&stage=tiled_test` is a small code-drawn Tiled test map (`public/assets/test/`) for checking the loader.
-- The hero is placed in stage 1 and the fight flow (zone, dialogue, fight) is wired in `FightController`; `F` still starts the fight directly in debug. A defeated hero stays defeated until the Stage restarts.
-- Death is temporary: "DEAD" + E restarts the stage (`DeathRestart`). The real Death screen ("Retry stage" / "Title") is still to do. Debug `H` while dead cancels the wait.
-- `StageScene.ts` (224) and `Hero.ts` (202) are a little over the 200-line guide.
-- `npm run build` currently fails in its cleanup step: the `safe-delete` helper times out removing the old `dist/`. Delete `dist/` by hand, or build with `npx vite build --outDir <tmp> --emptyOutDir false`. The code itself builds and type-checks.
-- The star point shows "Activate the point" (`tut.point`) at the bottom and "Hold: E" (`tut.point_hold`, added 13 Dec at the human's request) above the point while the king stands on it. Stage-to-vertex mapping lives in `src/data/kingdomMap.ts`.
-- "DEAD" in `UIScene` is the only hard-coded visible string. It is temporary and allowed until the real death screen exists.
-- Arabic text direction is fixed in the Phaser `Text` constructor, so a language change rebuilds the Text objects. Do not try to restyle them in place.
-- `main` and `phase-2-stage1` exist locally only. Nothing is pushed yet: the human pushes and checks the Vercel link.
-
 ## Next action
 
-Designer: close the fence gaps in `stage1.json`. Then Task 2.9: wrap-up and a timed play-through of stage 1.
+1. Human: time a full play-through of stage 1 (arrive to map screen) and note it here.
+2. Designer: close the fence gaps in `stage1.json` (see first known problem).
+3. Human: review the Phase 2 diff, merge `phase-2-stage1` into `main`, then Phase 3 (`docs/plans/phase-3-heroes.md`).
+
+## Known problems
+
+- **Map bug (stage 1):** the fence at columns 24-25 alternates `walls` rows with `above`-only rows, so the king walks through the fence on rows 2, 4, 6, 8, 12, 14, 16, 18, 20 and can skip the gate. Still present on 13 Dec. Designer fix: every fence row needs a tile in `walls`. The code was not changed for it.
+- **Craftpix licence:** `public/assets/craftpix/` (20 files) is committed and is copied into `dist/` by Vite, so a deploy publishes it. The licence forbids redistribution: remove or gitignore it before the repo or the build goes public, unless the organizers accept a private repo. No code uses it.
+- A normal load opens `test_room`; stage 1 is reached only with `?debug&stage=stage1` until the title screen and stage flow exist. The kingdom map returns to stage 1 (no stage 2 yet). `GameState` is not reset by a stage restart, so replaying keeps point A lit.
+- Placeholders still drawn in code: gate (no publishable gate art), hearts, bolt, star point, kingdom map. No audio, no title, settings, death or credits screens, no pause menu (`Esc` is read but unused).
+- Death is temporary: "DEAD" + E restarts the stage (`DeathRestart`). "DEAD" in `UIScene` is the only hard-coded visible string, allowed until the real death screen. Debug `H` while dead cancels the wait.
+- `npc_pip` in the map is ignored: Pip has only an unchecked `spritesheet.png` and no lines.
+- `F` (debug) starts the fight directly. A defeated hero stays defeated until the Stage restarts.
+- `StageScene.ts` (224 lines) and `Hero.ts` (202) are a little over the 200-line guide.
+- The JS bundle is 1.6 MB (Vite warns about chunk size; Phaser is most of it). Not a problem for now.
+- `npm run build` sometimes times out in the cleanup of the old `dist/` (`safe-delete`). It passed on 13 Dec; if it hangs, delete `dist/` by hand.
+- Arabic text direction is fixed in the Phaser `Text` constructor, so a language change rebuilds the Text objects. Do not restyle them in place.
+- `main` and `phase-2-stage1` exist locally only. Nothing is pushed yet: the human pushes and checks the Vercel link.
