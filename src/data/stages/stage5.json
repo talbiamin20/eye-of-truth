@@ -1,0 +1,31 @@
+{
+  "id": "stage5",
+  "mode": "interior",
+  "size": {
+    "wide": 40,
+    "high": 24
+  },
+  "walls": [],
+  "spawns": {
+    "king": {
+      "x": 4,
+      "y": 19
+    }
+  },
+  "npcs": [],
+  "hero": {
+    "id": "cassian",
+    "x": 35,
+    "y": 11
+  },
+  "tiled": {
+    "file": "assets/levels/stage5.json",
+    "tilesets": [
+      {
+        "name": "walls_floor",
+        "texture": "craftpix-dungeon-walls_floor",
+        "file": "assets/craftpix/dungeon/PNG/walls_floor.png"
+      }
+    ]
+  }
+}

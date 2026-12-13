@@ -1,7 +1,7 @@
 # Credits
 
 Every external asset (art, audio, font) must be listed here: name, author, license, link, files used.
-Last checked against the code: 13 December 2026 (end of Phase 2).
+Last checked against the code: 14 December 2026 (Task S.1, stage progression).
 
 Built with **Phaser (MIT)**.
 
@@ -23,9 +23,10 @@ Built with **Phaser (MIT)**.
 |---|---|---|---|---|
 | Ninja Adventure Asset Pack | Pixel-Boy | CC0 1.0 | https://pixel-boy.itch.io/ninja-adventure-asset-pack | Characters, 16x16 frames: `public/assets/characters/king/walk.png`, `king/idle.png`, `mira/walk.png`, `mira/idle.png`, `brannic/walk.png`, `brannic/idle.png`, `oswin/walk.png`, `oswin/idle.png` |
 | Ninja Adventure Asset Pack | Pixel-Boy | CC0 1.0 | https://pixel-boy.itch.io/ninja-adventure-asset-pack | `public/assets/items/key.png` (from `Treasure_GoldKey.png`): the key pickup and the HUD key icon |
-| Ninja Adventure Asset Pack | Pixel-Boy | CC0 1.0 | https://pixel-boy.itch.io/ninja-adventure-asset-pack | Tilesets, 16x16: `public/assets/tiles/ninja/TilesetFloor.png`, `TilesetFloorDetail.png`, `TilesetNature.png`, `TilesetHouse.png`, used by the stage 1 map |
+| Ninja Adventure Asset Pack | Pixel-Boy | CC0 1.0 | https://pixel-boy.itch.io/ninja-adventure-asset-pack | Tilesets, 16x16: `public/assets/tiles/ninja/TilesetFloor.png`, `TilesetFloorDetail.png`, `TilesetNature.png`, `TilesetHouse.png` (stage 1 and 2 maps), `TilesetWater.png` (stage 4 map) |
+| Craftpix free Dungeon pack | Craftpix | Craftpix free license (https://craftpix.net/file-licenses/) | https://craftpix.net | Tileset, 16x16: `public/assets/craftpix/dungeon/PNG/walls_floor.png` (stage 3 and 5 maps). See the licence warning below |
 
-The stage 1 map itself (`public/assets/levels/stage1.json`) was drawn in Tiled by the team's designer.
+The five stage maps (`public/assets/levels/stage1.json` to `stage5.json`) were drawn in Tiled by the team's designer.
 
 Drawn in code, not external assets (`src/systems/PlaceholderTextures.ts`): the hearts, the soul bolt,
 the gate, the star point, the kingdom map screen, the test-room tiles and the `tiled_test` tiles.
@@ -39,9 +40,10 @@ These files are in the repository but no code loads them. They are waiting for P
 |---|---|---|---|---|
 | Ninja Adventure Asset Pack | Pixel-Boy | CC0 1.0 | https://pixel-boy.itch.io/ninja-adventure-asset-pack | every PNG in `public/assets/characters/<id>/` (sheets such as `walk.png`, `idle.png`, `attack.png`, `dead.png`, `hit.png`, `face.png`; `pip/spritesheet.png` is from the `Hyena` animal and still unchecked) for cassian, dorrin, fenn, grum, grum_minion, lion, marla, nerith, pip, samurai, soul, soul_big, sylwen, villager4; plus `attack.png`, `dead.png`, `face.png` of king, mira, brannic, oswin |
 | Ninja Adventure Asset Pack | Pixel-Boy | CC0 1.0 | https://pixel-boy.itch.io/ninja-adventure-asset-pack | `public/assets/items/arrow.png` (from `Projectile_Arrow.png`), `heart_potion.png` (from `Potion_Heart.png`), `bottle_empty.png` (from `Potion_EmptyPot.png`), `bottle_full.png` (from `Potion_LifePot.png`), `chest.png` (from `Treasure_LittleTreasureChest.png`) |
-| Craftpix free packs: Dungeon, Undead, Basic pixel art UI | Craftpix | Craftpix free license (https://craftpix.net/file-licenses/) | https://craftpix.net | `public/assets/craftpix/dungeon/PNG/*`, `craftpix/undead/PNG/*`, `craftpix/ui/PNG/*` (each folder keeps its own `License.txt` / `readme.txt`) |
+| Craftpix free packs: Dungeon, Undead, Basic pixel art UI | Craftpix | Craftpix free license (https://craftpix.net/file-licenses/) | https://craftpix.net | `public/assets/craftpix/dungeon/PNG/*` except `walls_floor.png` (in use, above), `craftpix/undead/PNG/*`, `craftpix/ui/PNG/*` (each folder keeps its own `License.txt` / `readme.txt`) |
 
 **Licence warning:** the Craftpix licence does not allow redistribution. If the
 repository is public, these folders must be removed or gitignored before the
 deadline, unless the organizers accept a private repo. Vite also copies all of
-`public/` into `dist/`, so a deploy publishes them too.
+`public/` into `dist/`, so a deploy publishes them too. Stages 3 and 5 now load
+`walls_floor.png`, so removing it would break those two maps.

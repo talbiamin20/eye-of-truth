@@ -55,7 +55,8 @@ export class StageScene extends Phaser.Scene {
 
     /**
      * The star point is lit: remember it, freeze the king, and hand over to
-     * the kingdom map, which continues to the stage's `nextScene`.
+     * the kingdom map, which continues to the next stage of the run (or the
+     * ending after the last one).
      */
     private readonly onPointActivated = (): void => {
         if (this.inputSystem) {
@@ -66,7 +67,7 @@ export class StageScene extends Phaser.Scene {
         this.scene.stop('UI');
         this.scene.start('Map', {
             stageId: this.stageId,
-            nextStageId: getStage(this.stageId).nextScene ?? this.stageId
+            nextStageId: GameState.nextStageAfter(this.stageId)
         });
     };
 
@@ -89,6 +90,7 @@ export class StageScene extends Phaser.Scene {
 
     create (): void {
         const source = getStage(this.stageId);
+        GameState.enterStage(this.stageId);
         const stage = source.tiled ? loadTiledStage(this, source) : loadStage(this, source);
         // Positions from here on come from the map when the stage has one.
         const data = stage.data;

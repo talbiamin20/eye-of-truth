@@ -40,7 +40,6 @@
     "x": 14,
     "y": 12
   },
-  "nextScene": "tiled_test",
   "tiled": {
     "file": "assets/test/tiled_test_map.json",
     "tilesets": [

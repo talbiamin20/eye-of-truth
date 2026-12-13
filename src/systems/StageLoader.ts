@@ -64,8 +64,6 @@ export type StageData = {
     hero?: TilePoint & { id: string };
     /** The point of the star this stage activates. */
     point?: TilePoint;
-    /** The stage to continue to after the world map (a stage id, see stages/index). */
-    nextScene?: string;
     /**
      * Drawn in Tiled: the map gives the floor, walls and positions, and the
      * `walls` list above is ignored. See TiledStageLoader.

@@ -4,6 +4,7 @@ import { Gate } from '../entities/Gate';
 import { Key } from '../entities/Key';
 import type { King } from '../entities/King';
 import type { Npc } from '../entities/Npc';
+import { Debug } from './Debug';
 import type { InputSystem } from './InputSystem';
 import type { StageData } from './StageLoader';
 
@@ -66,6 +67,9 @@ export class StageInteractions {
 
         scene.events.on('key-collected', this.onKeyCollected);
         scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.release());
+
+        // Registered on every stage so the callback never points at an old one.
+        Debug.addHotkey('G', 'open gate', () => this.debugOpenGate());
     }
 
     /** Called every frame by StageScene, after the king has moved. */
@@ -90,6 +94,16 @@ export class StageInteractions {
         }
 
         gate.onBlocked();
+    }
+
+    /**
+     * Debug only: a stage with a gate and no key (stage 4 until its switch
+     * puzzle, Task S.3) has no other way to open it. Stages with a key ignore it.
+     */
+    private debugOpenGate (): void {
+        if (this.gate && !this.key) {
+            this.gate.open();
+        }
     }
 
     /**

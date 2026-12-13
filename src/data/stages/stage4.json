@@ -1,0 +1,43 @@
+{
+  "id": "stage4",
+  "mode": "open",
+  "size": {
+    "wide": 40,
+    "high": 24
+  },
+  "walls": [],
+  "spawns": {
+    "king": {
+      "x": 4,
+      "y": 17
+    }
+  },
+  "npcs": [
+    {
+      "id": "marla",
+      "x": 7,
+      "y": 16,
+      "dialogue": [
+        {
+          "speaker": "name.marla",
+          "text": "npc.marla.1"
+        }
+      ]
+    }
+  ],
+  "hero": {
+    "id": "nerith",
+    "x": 35,
+    "y": 11
+  },
+  "tiled": {
+    "file": "assets/levels/stage4.json",
+    "tilesets": [
+      {
+        "name": "TilesetWater",
+        "texture": "ninja-TilesetWater",
+        "file": "assets/tiles/ninja/TilesetWater.png"
+      }
+    ]
+  }
+}

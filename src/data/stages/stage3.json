@@ -1,0 +1,43 @@
+{
+  "id": "stage3",
+  "mode": "interior",
+  "size": {
+    "wide": 40,
+    "high": 24
+  },
+  "walls": [],
+  "spawns": {
+    "king": {
+      "x": 4,
+      "y": 17
+    }
+  },
+  "npcs": [
+    {
+      "id": "dorrin",
+      "x": 7,
+      "y": 16,
+      "dialogue": [
+        {
+          "speaker": "name.dorrin",
+          "text": "npc.dorrin.1"
+        }
+      ]
+    }
+  ],
+  "hero": {
+    "id": "grum",
+    "x": 35,
+    "y": 11
+  },
+  "tiled": {
+    "file": "assets/levels/stage3.json",
+    "tilesets": [
+      {
+        "name": "walls_floor",
+        "texture": "craftpix-dungeon-walls_floor",
+        "file": "assets/craftpix/dungeon/PNG/walls_floor.png"
+      }
+    ]
+  }
+}

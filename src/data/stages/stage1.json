@@ -45,7 +45,6 @@
     "x": 35,
     "y": 11
   },
-  "nextScene": "stage1",
   "tiled": {
     "file": "assets/levels/stage1.json",
     "tilesets": [

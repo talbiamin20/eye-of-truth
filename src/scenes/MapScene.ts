@@ -18,19 +18,19 @@ const PULSE_SCALE = 1.8;
 export type MapSceneData = {
     /** The stage whose point was just activated; its vertex pulses. */
     stageId: string;
-    /** The stage to play after the map. */
-    nextStageId: string;
+    /** The stage to play after the map; null after the last stage (the ending). */
+    nextStageId: string | null;
 };
 
 /**
  * The kingdom map between stages. It runs alone at zoom 1 (the Stage and UI
  * are stopped) and draws the five star points, the lit ones bright, and the
  * star lines that the lit points allow. After MAP_SHOW_MS, or on E, it starts
- * the next stage.
+ * the next stage, or the ending after the last one.
  */
 export class MapScene extends Phaser.Scene {
     private stageId = '';
-    private nextStageId = '';
+    private nextStageId: string | null = null;
     private leaving = false;
 
     constructor () {
@@ -100,6 +100,11 @@ export class MapScene extends Phaser.Scene {
         }
 
         this.leaving = true;
+        if (this.nextStageId === null) {
+            this.scene.start('Ending');
+            return;
+        }
+
         this.scene.start('Stage', { stageId: this.nextStageId });
     }
 }

@@ -1,0 +1,58 @@
+{
+  "id": "stage2",
+  "mode": "open",
+  "size": {
+    "wide": 40,
+    "high": 24
+  },
+  "walls": [],
+  "spawns": {
+    "king": {
+      "x": 4,
+      "y": 18
+    }
+  },
+  "npcs": [
+    {
+      "id": "fenn",
+      "x": 9,
+      "y": 16,
+      "dialogue": [
+        {
+          "speaker": "name.fenn",
+          "text": "npc.fenn.1"
+        }
+      ]
+    }
+  ],
+  "hero": {
+    "id": "sylwen",
+    "x": 35,
+    "y": 6
+  },
+  "tiled": {
+    "file": "assets/levels/stage2.json",
+    "tilesets": [
+      {
+        "name": "TilesetFloor",
+        "texture": "ninja-TilesetFloor",
+        "file": "assets/tiles/ninja/TilesetFloor.png"
+      },
+      {
+        "name": "TilesetFloorDetail",
+        "texture": "ninja-TilesetFloorDetail",
+        "file": "assets/tiles/ninja/TilesetFloorDetail.png"
+      },
+      {
+        "name": "TilesetNature",
+        "texture": "ninja-TilesetNature",
+        "file": "assets/tiles/ninja/TilesetNature.png"
+      },
+      {
+        "name": "TilesetHouse",
+        "texture": "ninja-TilesetHouse",
+        "file": "assets/tiles/ninja/TilesetHouse.png"
+      }
+    ]
+  }
+}

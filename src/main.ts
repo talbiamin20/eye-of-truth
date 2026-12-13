@@ -9,6 +9,7 @@ import '@fontsource/cairo/arabic-700.css';
 import './style.css';
 import { GAME_HEIGHT, GAME_WIDTH } from './config';
 import { BootScene } from './scenes/BootScene';
+import { EndingScene } from './scenes/EndingScene';
 import { MapScene } from './scenes/MapScene';
 import { StageScene } from './scenes/StageScene';
 import { UIScene } from './scenes/UIScene';
@@ -32,5 +33,5 @@ new Phaser.Game({
             debug: false
         }
     },
-    scene: [BootScene, StageScene, UIScene, MapScene]
+    scene: [BootScene, StageScene, UIScene, MapScene, EndingScene]
 });

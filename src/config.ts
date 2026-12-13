@@ -36,6 +36,12 @@ export const GATE_MESSAGE_MS = 1500; // how long "the gate is locked" stays on s
 export const HERO_CONTACT_DAMAGE = 1; // hearts lost when a hero touches the king
 export const HERO_HIT_FLASH_MS = 100; // how long a hero flashes white after a bolt hits
 export const HERO_BRANNIC_HP = 12; // Brannic, hero 1: twelve bolts to defeat
+// TEMP until heroes-patterns is merged: HP of heroes 2 to 5 (all use the charge pattern for now)
+export const HERO_SYLWEN_HP = 14; // Sylwen, hero 2
+export const HERO_GRUM_HP = 18; // Grum, hero 3
+export const HERO_NERITH_HP = 16; // Nerith, hero 4
+export const HERO_CASSIAN_HP = 22; // Sir Cassian, hero 5
+// END TEMP
 
 // --- Charge pattern (Brannic) ---
 export const CHARGE_REST_MS = 900; // standing still before the next charge

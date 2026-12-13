@@ -1,4 +1,12 @@
-import { HERO_BRANNIC_HP } from '../config';
+import {
+    HERO_BRANNIC_HP,
+    // TEMP until heroes-patterns is merged
+    HERO_CASSIAN_HP,
+    HERO_GRUM_HP,
+    HERO_NERITH_HP,
+    HERO_SYLWEN_HP
+    // END TEMP
+} from '../config';
 import type { DialogueLine } from '../systems/DialogueBox';
 
 /**
@@ -33,7 +41,64 @@ export const HEROES: Record<string, HeroDef> = {
             { speaker: 'name.brannic', text: 'hero1.1' },
             { speaker: 'name.king', text: 'hero1.2' }
         ]
+    },
+
+    // ---- TEMP until heroes-patterns is merged ----
+    // Minimal entries so stages 2 to 5 have their hero. All use 'charge' and
+    // the placeholder sprite. Replace this whole block with the real entries.
+    sylwen: {
+        id: 'sylwen',
+        nameKey: 'name.sylwen',
+        texture: 'sylwen',
+        hp: HERO_SYLWEN_HP,
+        pattern: 'charge',
+        dialogue: [
+            { speaker: 'name.sylwen', text: 'hero2.1' },
+            { speaker: 'name.king', text: 'hero2.2' },
+            { speaker: 'name.sylwen', text: 'hero2.3' },
+            { speaker: 'name.king', text: 'hero2.4' }
+        ]
+    },
+    grum: {
+        id: 'grum',
+        nameKey: 'name.grum',
+        texture: 'grum',
+        hp: HERO_GRUM_HP,
+        pattern: 'charge',
+        dialogue: [
+            { speaker: 'name.grum', text: 'hero3.1' },
+            { speaker: 'name.king', text: 'hero3.2' },
+            { speaker: 'name.grum', text: 'hero3.3' }
+        ]
+    },
+    nerith: {
+        id: 'nerith',
+        nameKey: 'name.nerith',
+        texture: 'nerith',
+        hp: HERO_NERITH_HP,
+        pattern: 'charge',
+        dialogue: [
+            { speaker: 'name.nerith', text: 'hero4.1' },
+            { speaker: 'name.king', text: 'hero4.2' },
+            { speaker: 'name.nerith', text: 'hero4.3' },
+            { speaker: 'name.king', text: 'hero4.4' }
+        ]
+    },
+    cassian: {
+        id: 'cassian',
+        nameKey: 'name.cassian',
+        texture: 'cassian',
+        hp: HERO_CASSIAN_HP,
+        pattern: 'charge',
+        dialogue: [
+            { speaker: 'name.cassian', text: 'hero5.1' },
+            { speaker: 'name.cassian', text: 'hero5.2' },
+            { speaker: 'name.king', text: 'hero5.3' },
+            { speaker: 'name.cassian', text: 'hero5.4' },
+            { speaker: 'name.king', text: 'hero5.5' }
+        ]
     }
+    // ---- END TEMP ----
 };
 
 /** Throws on an unknown id: a typo in a stage file should be loud. */

@@ -1,14 +1,16 @@
 # Progress
 
-Last updated: Sunday 13 December 2026
+Last updated: Monday 14 December 2026
 Deadline: Monday 14 December 2026, 23:00 Algeria time (internal target 18:00)
-Current branch: `phase-2-stage1`
-Current plan: `docs/plans/phase-2.md`
+Current branch: `phase-4-content`
+Current plan: `docs/plans/phase-4.md` (S.1 done; next S.2 lantern)
 Phases 0 and 1 in full: `docs/PROGRESS_ARCHIVE.md`.
 
 ## Where we are
 
 Phase 2 code is done; the 2.9 play-through timing is waiting for the human. Stage 1 plays end to end on the designer's Tiled map (`?debug&stage=stage1`): talk to Mira and Oswin, take the key, open the gate, Brannic's dialogue and charge fight, hold E on the star point, kingdom map with point A lit, back to stage 1. Death shows "DEAD" and E restarts the stage. README explains how to play it; CREDITS lists every asset in use and every imported one that is not used yet. The test room is still the default load.
+
+**S.1 (14 Dec):** stages 1-5 run in order from the five Tiled maps (`?debug&stage=stageN` jumps); after stage 5 a placeholder ending (closed star, E = new game, `GameState` reset). Heroes 2-5 are a TEMP `charge` block in `heroes.ts` and `config.ts` (placeholder sprite, like Fenn, Dorrin, Marla). Debug `G` opens the gate of a keyless stage (stage 4 until S.3).
 
 ## Phase 2 checklist
 
@@ -34,8 +36,8 @@ Phase 1: all eleven tasks done and merged. Phase 0: done, deployed on Vercel.
 ## Known problems
 
 - **Map bug (stage 1):** the fence at columns 24-25 alternates `walls` rows with `above`-only rows, so the king walks through the fence on rows 2, 4, 6, 8, 12, 14, 16, 18, 20 and can skip the gate. Still present on 13 Dec. Designer fix: every fence row needs a tile in `walls`. The code was not changed for it.
-- **Craftpix licence:** `public/assets/craftpix/` (20 files) is committed and is copied into `dist/` by Vite, so a deploy publishes it. The licence forbids redistribution: remove or gitignore it before the repo or the build goes public, unless the organizers accept a private repo. No code uses it.
-- A normal load opens `test_room`; stage 1 is reached only with `?debug&stage=stage1` until the title screen and stage flow exist. The kingdom map returns to stage 1 (no stage 2 yet). `GameState` is not reset by a stage restart, so replaying keeps point A lit.
+- **Craftpix licence:** `public/assets/craftpix/` (20 files) is committed and is copied into `dist/` by Vite, so a deploy publishes it. The licence forbids redistribution: remove or gitignore it before the repo or the build goes public, unless the organizers accept a private repo. Stages 3 and 5 load `dungeon/PNG/walls_floor.png`.
+- A normal load still opens `test_room` (stages only via `?debug&stage=stageN`) until the title screen (S.5). A death retry keeps `GameState`; only boot and the ending's new game reset it. Maps 3 and 5 name `craftpix/dungeon/walls_floor.png`; the file is in `craftpix/dungeon/PNG/`, which the stage data uses.
 - Placeholders still drawn in code: gate (no publishable gate art), hearts, bolt, star point, kingdom map. No audio, no title, settings, death or credits screens, no pause menu (`Esc` is read but unused).
 - Death is temporary: "DEAD" + E restarts the stage (`DeathRestart`). "DEAD" in `UIScene` is the only hard-coded visible string, allowed until the real death screen. Debug `H` while dead cancels the wait.
 - `npc_pip` in the map is ignored: Pip has only an unchecked `spritesheet.png` and no lines.

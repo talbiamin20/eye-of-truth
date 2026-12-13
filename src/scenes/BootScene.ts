@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { characters, idleSheet, walkSheet } from '../data/characters';
 import { STAGES } from '../data/stages';
+import { GameState } from '../systems/GameState';
 import { tiledMapKey } from '../systems/TiledStageLoader';
 import { createPlaceholderTextures } from '../systems/PlaceholderTextures';
 
@@ -93,6 +94,8 @@ export class BootScene extends Phaser.Scene {
             document.fonts.load('400 32px "Cairo"', 'عين الحقيقة')
         ]);
 
+        // Booting is a new game: no point is lit yet.
+        GameState.reset();
         this.scene.start('Stage');
     }
 }
