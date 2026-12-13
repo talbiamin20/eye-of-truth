@@ -5,6 +5,7 @@ import { Hero } from '../entities/Hero';
 import { King } from '../entities/King';
 import { PointMarker } from '../entities/PointMarker';
 import { SoulBoltPool } from '../entities/SoulBolt';
+import { DeathRestart } from '../systems/DeathRestart';
 import { Debug } from '../systems/Debug';
 import { FightController } from '../systems/FightController';
 import { GameState } from '../systems/GameState';
@@ -31,6 +32,7 @@ export class StageScene extends Phaser.Scene {
     private hero: Hero | null = null;
     private fight: FightController | null = null;
     private point: PointMarker | null = null;
+    private death: DeathRestart | null = null;
     private dialogueOpen = false;
 
     /** The UI announces dialogue state on this scene's emitter (see UIScene). */
@@ -94,7 +96,10 @@ export class StageScene extends Phaser.Scene {
 
         const inputSystem = new InputSystem(this);
         this.inputSystem = inputSystem;
+        // The scene instance is reused on a restart, so per-run state starts here.
+        this.dialogueOpen = false;
         this.listenForDialogue();
+        this.death = new DeathRestart(this, inputSystem, this.stageId);
 
         const king = new King(this, stage.kingSpawn.x, stage.kingSpawn.y, inputSystem);
         this.king = king;
@@ -120,12 +125,16 @@ export class StageScene extends Phaser.Scene {
     }
 
     update (_time: number, delta: number): void {
-        const { king, inputSystem, bolts, interactions, hero, fight, point } = this;
+        const { king, inputSystem, bolts, interactions, hero, fight, point, death } = this;
         if (!king || !inputSystem || !bolts || !interactions) {
             return;
         }
 
         king.updateMovement();
+        // A fallen king waits for E (the stage restarts); nothing else runs.
+        if (death?.update()) {
+            return;
+        }
         // Before the interactions, so the frame the king steps into the zone
         // already locks input for the hero's conversation.
         fight?.update(king.x, king.y);
@@ -191,6 +200,7 @@ export class StageScene extends Phaser.Scene {
             this.hero = null;
             this.fight = null;
             this.point = null;
+            this.death = null;
         });
     }
 }
