@@ -31,6 +31,12 @@ for the tasks that wire them in (Task 2.4 heroes, Task 2.8 art).
 | Name | Author | License | Link | Files used |
 |---|---|---|---|---|
 | Ninja Adventure Asset Pack | Pixel-Boy | CC0 1.0 | https://pixel-boy.itch.io/ninja-adventure-asset-pack | `public/assets/characters/<id>/` — `walk.png`, `idle.png`, `attack.png`, `dead.png`, `face.png` for 19 characters (king, mira, brannic, cassian, dorrin, fenn, grum, grum_minion, lion, marla, nerith, oswin, pip, samurai, soul, soul_big, sylwen, villager4). Used on screen so far: `king/walk.png`, `king/idle.png`, `mira/walk.png`, `mira/idle.png` |
+| Ninja Adventure Asset Pack | Pixel-Boy | CC0 1.0 | https://pixel-boy.itch.io/ninja-adventure-asset-pack | `public/assets/items/key.png` (from `Treasure_GoldKey.png`) |
+| Ninja Adventure Asset Pack | Pixel-Boy | CC0 1.0 | https://pixel-boy.itch.io/ninja-adventure-asset-pack | `public/assets/items/arrow.png` (from `Projectile_Arrow.png`) |
+| Ninja Adventure Asset Pack | Pixel-Boy | CC0 1.0 | https://pixel-boy.itch.io/ninja-adventure-asset-pack | `public/assets/items/heart_potion.png` (from `Potion_Heart.png`) |
+| Ninja Adventure Asset Pack | Pixel-Boy | CC0 1.0 | https://pixel-boy.itch.io/ninja-adventure-asset-pack | `public/assets/items/bottle_empty.png` (from `Potion_EmptyPot.png`) |
+| Ninja Adventure Asset Pack | Pixel-Boy | CC0 1.0 | https://pixel-boy.itch.io/ninja-adventure-asset-pack | `public/assets/items/bottle_full.png` (from `Potion_LifePot.png`) |
+| Ninja Adventure Asset Pack | Pixel-Boy | CC0 1.0 | https://pixel-boy.itch.io/ninja-adventure-asset-pack | `public/assets/items/chest.png` (from `Treasure_LittleTreasureChest.png`) |
 | Craftpix free packs: Dungeon, Undead, Basic pixel art UI | Craftpix | Craftpix free license (https://craftpix.net/file-licenses/) | https://craftpix.net | `public/assets/craftpix/dungeon/PNG/*`, `craftpix/undead/PNG/*`, `craftpix/ui/PNG/*` (each folder keeps its own `License.txt` / `readme.txt`) |
 
 **Licence warning:** the Craftpix licence does not allow redistribution. If the
