@@ -141,6 +141,8 @@ export class UIScene extends Phaser.Scene {
         const onHeroDefeated = (): void => {
             this.heroBar.hide();
         };
+        // The star point appeared: the prompt stays until the map takes over.
+        const onPointShown = (): void => this.hudMessage.show('tut.point');
 
         stage.events.on('hearts-changed', onHeartsChanged);
         stage.events.on('player-died', onPlayerDied);
@@ -151,6 +153,7 @@ export class UIScene extends Phaser.Scene {
         stage.events.on('gate-locked', onGateLocked);
         stage.events.on('hero-health-changed', onHeroHealth);
         stage.events.on('hero-defeated', onHeroDefeated);
+        stage.events.on('point-shown', onPointShown);
 
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
             stage.events.off('hearts-changed', onHeartsChanged);
@@ -162,6 +165,7 @@ export class UIScene extends Phaser.Scene {
             stage.events.off('gate-locked', onGateLocked);
             stage.events.off('hero-health-changed', onHeroHealth);
             stage.events.off('hero-defeated', onHeroDefeated);
+            stage.events.off('point-shown', onPointShown);
             I18n.events.off('language-changed', this.onLanguageChanged);
             // A dialogue cannot survive this scene, and the Stage must get its
             // input back even if the scene stops mid-conversation.

@@ -1,0 +1,111 @@
+import Phaser from 'phaser';
+import { MAP_PULSE_MS, MAP_SHOW_MS } from '../config';
+import { KINGDOM_MAP, MAP_VERTICES, STAGE_VERTEX, litVertices, starLines } from '../data/kingdomMap';
+import type { VertexId } from '../data/kingdomMap';
+import { GameState } from '../systems/GameState';
+
+// Code-drawn placeholder look until the team's kingdom map art exists.
+// Sizes are in map pixels; everything is multiplied by KINGDOM_MAP.scale.
+const BACKGROUND_COLOR = '#0d0b14';
+const LINE_COLOR = 0xffe9a8;
+const LINE_WIDTH = 1;
+const POINT_LIT_COLOR = 0xffe9a8;
+const POINT_DIM_COLOR = 0x4a4560;
+const POINT_RADIUS = 4;
+const PULSE_SCALE = 1.8;
+
+/** What the Stage hands over when its point is activated. */
+export type MapSceneData = {
+    /** The stage whose point was just activated; its vertex pulses. */
+    stageId: string;
+    /** The stage to play after the map. */
+    nextStageId: string;
+};
+
+/**
+ * The kingdom map between stages. It runs alone at zoom 1 (the Stage and UI
+ * are stopped) and draws the five star points, the lit ones bright, and the
+ * star lines that the lit points allow. After MAP_SHOW_MS, or on E, it starts
+ * the next stage.
+ */
+export class MapScene extends Phaser.Scene {
+    private stageId = '';
+    private nextStageId = '';
+    private leaving = false;
+
+    constructor () {
+        super('Map');
+    }
+
+    init (data: MapSceneData): void {
+        this.stageId = data.stageId;
+        this.nextStageId = data.nextStageId;
+        this.leaving = false;
+    }
+
+    create (): void {
+        this.cameras.main.setBackgroundColor(BACKGROUND_COLOR);
+
+        const lit = litVertices(GameState.activatedPoints);
+        this.drawLines(lit);
+        this.drawPoints(lit);
+
+        this.time.delayedCall(MAP_SHOW_MS, () => this.continue());
+
+        // The E that activated the point may still be held: its key repeats
+        // arrive as fresh key-downs here, so only a new press counts.
+        this.input.keyboard?.on('keydown-E', (event: KeyboardEvent) => {
+            if (!event.repeat) {
+                this.continue();
+            }
+        });
+    }
+
+    private drawLines (lit: ReadonlySet<VertexId>): void {
+        const graphics = this.add.graphics();
+        graphics.lineStyle(LINE_WIDTH * KINGDOM_MAP.scale, LINE_COLOR, 1);
+
+        for (const [from, to] of starLines(lit)) {
+            const a = toScreen(from);
+            const b = toScreen(to);
+            graphics.lineBetween(a.x, a.y, b.x, b.y);
+        }
+    }
+
+    /** Every vertex is drawn; the one this stage just lit pulses. */
+    private drawPoints (lit: ReadonlySet<VertexId>): void {
+        const newVertex = STAGE_VERTEX[this.stageId];
+
+        for (const vertex of Object.keys(MAP_VERTICES) as VertexId[]) {
+            const position = toScreen(vertex);
+            const color = lit.has(vertex) ? POINT_LIT_COLOR : POINT_DIM_COLOR;
+            const point = this.add.circle(position.x, position.y, POINT_RADIUS * KINGDOM_MAP.scale, color);
+
+            if (vertex === newVertex) {
+                this.tweens.add({
+                    targets: point,
+                    scale: PULSE_SCALE,
+                    duration: MAP_PULSE_MS / 2,
+                    ease: 'Sine.easeInOut',
+                    yoyo: true,
+                    repeat: -1
+                });
+            }
+        }
+    }
+
+    private continue (): void {
+        if (this.leaving) {
+            return;
+        }
+
+        this.leaving = true;
+        this.scene.start('Stage', { stageId: this.nextStageId });
+    }
+}
+
+/** A vertex in screen pixels. */
+function toScreen (vertex: VertexId): { x: number; y: number } {
+    const point = MAP_VERTICES[vertex];
+    return { x: point.x * KINGDOM_MAP.scale, y: point.y * KINGDOM_MAP.scale };
+}

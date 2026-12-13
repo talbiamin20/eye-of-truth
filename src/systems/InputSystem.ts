@@ -96,6 +96,11 @@ export class InputSystem {
         return Phaser.Input.Keyboard.JustDown(this.interactKey);
     }
 
+    /** E is down right now: holding it activates a star point. */
+    interactHeld (): boolean {
+        return this.enabled && this.interactKey.isDown;
+    }
+
     pausePressed (): boolean {
         return Phaser.Input.Keyboard.JustDown(this.pauseKey);
     }

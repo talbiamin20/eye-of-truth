@@ -43,3 +43,9 @@ export const CHARGE_TELEGRAPH_MS = 700; // winding up: readable warning before t
 export const CHARGE_TELEGRAPH_BLINK_MS = 120; // on/off length of the telegraph flash
 export const CHARGE_SPEED = 150; // world pixels per second during the dash
 export const CHARGE_DURATION_MS = 600; // how long the dash lasts
+
+// --- Point activation and the kingdom map ---
+export const POINT_HOLD_MS = 1200; // hold E on the star point this long to activate it
+export const POINT_STAND_RANGE = 10; // world pixels; how close the king's feet must be to the point's centre
+export const MAP_PULSE_MS = 800; // one grow-and-shrink of the newly lit point on the map
+export const MAP_SHOW_MS = 4000; // the map continues by itself after this (E continues sooner)

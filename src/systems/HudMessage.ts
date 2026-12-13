@@ -25,11 +25,17 @@ export class HudMessage {
         this.text = this.build();
     }
 
-    show (key: string, durationMs: number): void {
+    /** Without a duration the line stays until the next `show` or the scene ends. */
+    show (key: string, durationMs?: number): void {
         this.currentKey = key;
         this.text.setText(I18n.t(key)).setVisible(true);
 
         this.hideTimer?.remove();
+        this.hideTimer = null;
+        if (durationMs === undefined) {
+            return;
+        }
+
         this.hideTimer = this.scene.time.delayedCall(durationMs, () => {
             this.hideTimer = null;
             this.text.setVisible(false);

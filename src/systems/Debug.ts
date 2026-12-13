@@ -44,12 +44,12 @@ class DebugSystem {
             return;
         }
 
-        const firstInit = this.scene !== scene;
         this.scene = scene;
 
         // Arcade bodies live in the Stage scene, so its world draws the hitboxes.
+        // Every Stage start builds a new world without one, so check each time.
         const stage = scene.scene.get<Phaser.Scene>('Stage');
-        if (firstInit && stage && !stage.physics.world.debugGraphic) {
+        if (stage && !stage.physics.world.debugGraphic) {
             stage.physics.world.createDebugGraphic();
         }
 

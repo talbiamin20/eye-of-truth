@@ -3,9 +3,11 @@ import { BOLT_DAMAGE, TILE_SIZE, WORLD_ZOOM } from '../config';
 import { DEFAULT_STAGE_ID, getStage } from '../data/stages';
 import { Hero } from '../entities/Hero';
 import { King } from '../entities/King';
+import { PointMarker } from '../entities/PointMarker';
 import { SoulBoltPool } from '../entities/SoulBolt';
 import { Debug } from '../systems/Debug';
 import { FightController } from '../systems/FightController';
+import { GameState } from '../systems/GameState';
 import { InputSystem } from '../systems/InputSystem';
 import { StageInteractions } from '../systems/StageInteractions';
 import { loadStage } from '../systems/StageLoader';
@@ -28,6 +30,7 @@ export class StageScene extends Phaser.Scene {
     private interactions: StageInteractions | null = null;
     private hero: Hero | null = null;
     private fight: FightController | null = null;
+    private point: PointMarker | null = null;
     private dialogueOpen = false;
 
     /** The UI announces dialogue state on this scene's emitter (see UIScene). */
@@ -45,6 +48,23 @@ export class StageScene extends Phaser.Scene {
             this.inputSystem.blockAttackUntilRelease();
             this.inputSystem.enabled = true;
         }
+    };
+
+    /**
+     * The star point is lit: remember it, freeze the king, and hand over to
+     * the kingdom map, which continues to the stage's `nextScene`.
+     */
+    private readonly onPointActivated = (): void => {
+        if (this.inputSystem) {
+            this.inputSystem.enabled = false;
+        }
+
+        GameState.recordPoint(this.stageId);
+        this.scene.stop('UI');
+        this.scene.start('Map', {
+            stageId: this.stageId,
+            nextStageId: getStage(this.stageId).nextScene ?? this.stageId
+        });
     };
 
     constructor () {
@@ -90,6 +110,7 @@ export class StageScene extends Phaser.Scene {
 
         const hero = this.createHero(data, king, stage.walls, bolts);
         this.fight = new FightController(this, hero, data.hero?.id ?? null, heroZoneRect(data));
+        this.point = data.point ? new PointMarker(this, data.point) : null;
 
         // roundPixels=true: startFollow defaults it to false, and rounding the
         // camera origin avoids jitter for a pixel-art world at integer zoom.
@@ -99,7 +120,7 @@ export class StageScene extends Phaser.Scene {
     }
 
     update (_time: number, delta: number): void {
-        const { king, inputSystem, bolts, interactions, hero, fight } = this;
+        const { king, inputSystem, bolts, interactions, hero, fight, point } = this;
         if (!king || !inputSystem || !bolts || !interactions) {
             return;
         }
@@ -110,6 +131,7 @@ export class StageScene extends Phaser.Scene {
         fight?.update(king.x, king.y);
         interactions.update(this.dialogueOpen);
         hero?.update(delta);
+        point?.update(king.x, king.y, inputSystem.interactHeld(), delta);
         bolts.fire(
             inputSystem.attackHeld(),
             king.x,
@@ -159,13 +181,16 @@ export class StageScene extends Phaser.Scene {
     private listenForDialogue (): void {
         this.events.on('dialogue-started', this.onDialogueStarted);
         this.events.on('dialogue-finished', this.onDialogueFinished);
+        this.events.on('point-activated', this.onPointActivated);
 
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
             this.events.off('dialogue-started', this.onDialogueStarted);
             this.events.off('dialogue-finished', this.onDialogueFinished);
+            this.events.off('point-activated', this.onPointActivated);
             this.interactions = null;
             this.hero = null;
             this.fight = null;
+            this.point = null;
         });
     }
 }
