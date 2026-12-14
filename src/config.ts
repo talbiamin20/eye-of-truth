@@ -234,3 +234,26 @@ export const THIEF_CATCH_RANGE = 10;
 export const SEAL_SHOW_STEP_MS = 650; // one rune of the order lights this long
 export const SEAL_WRONG_SPAWNS = 2; // flame imps summoned by a wrong rune
 export const SEAL_HIT_RANGE = 8; // world pixels: a bolt this close to a rune hits it
+
+// --- Phase 6: sword, new powers, heal pickups ---
+export const SWORD_COOLDOWN_MS = 380; // time between two sword swings (left mouse button)
+export const SWORD_RANGE = 26; // world pixels from the king's middle
+export const SWORD_ARC_DEG = 120; // the whole width of the swing
+export const SWORD_DAMAGE = 2; // the Heavy Crown power adds to this too
+export const SWORD_SWING_MS = 160; // how long the slash stays on screen
+export const THUNDER_EVERY_MS = 2600; // one strike this often (one more target per extra pick)
+export const THUNDER_RANGE = 110; // world pixels: only enemies this close are struck
+export const THUNDER_DAMAGE = 3;
+export const SPIRIT_COUNT = 2; // spirits that fight beside the king per pick
+export const SPIRIT_RANGE = 90; // a spirit flies at an enemy this close to the king
+export const SPIRIT_SPEED = 150;
+export const SPIRIT_DAMAGE = 1;
+export const SPIRIT_REST_MS = 700; // a spirit waits this long beside the king after a hit
+export const SPINNER_EVERY_MS = 3200; // one whirl of blades this often (shorter per extra pick)
+export const SPINNER_RADIUS = 30;
+export const SPINNER_DAMAGE = 2;
+export const SPINNER_SPIN_MS = 420;
+export const SHIELD_RECHARGE_MS = 6000; // the bubble comes back this long after it broke
+export const SHIELD_RECHARGE_STEP_MS = 2000; // every extra pick makes the wait this much shorter
+export const HEAL_PICKUP_HEARTS = 1; // a heart potion on the road
+export const HEAL_PICKUP_RANGE = 9;

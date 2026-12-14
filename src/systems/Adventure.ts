@@ -11,9 +11,13 @@ import { CombatFx } from './CombatFx';
 import { Debug } from './Debug';
 import { EnemyPool } from './EnemyPool';
 import { EnemySpecials } from './EnemySpecials';
+import { HealPickups } from './HealPickups';
+import { KingPowers } from './KingPowers';
 import { Orbiters } from './Orbiters';
 import { RunStats } from './RunStats';
+import { Spirits } from './Spirits';
 import type { StageData, StageWalls } from './StageLoader';
+import { Sword } from './Sword';
 import { WaveDirector } from './WaveDirector';
 
 /** Cards offered at one level-up. */
@@ -32,6 +36,10 @@ export class Adventure {
     private readonly coins: CoinPool;
     private readonly orbiters: Orbiters;
     private readonly specials: EnemySpecials;
+    private readonly sword: Sword;
+    private readonly powers: KingPowers;
+    private readonly spirits: Spirits;
+    private readonly heals: HealPickups;
     private readonly scene: Phaser.Scene;
     private readonly king: King;
     private hero: Hero | null = null;
@@ -47,6 +55,10 @@ export class Adventure {
         this.orbiters = new Orbiters(scene);
         this.specials = new EnemySpecials(scene, this.enemies, this.waves, king);
         this.fx = new CombatFx(scene);
+        this.sword = new Sword(scene, king, this.enemies, this.stats);
+        this.powers = new KingPowers(scene, king, this.enemies, this.stats);
+        this.spirits = new Spirits(scene, king, this.enemies, this.stats);
+        this.heals = new HealPickups(scene, king, data.heals ?? []);
 
         const on = (event: string, handler: (...args: never[]) => void): void => {
             scene.events.on(event, handler);
@@ -114,6 +126,11 @@ export class Adventure {
         return out.lengthSq() > 0 ? out.normalize() : out.copy(facing);
     }
 
+    /** Left mouse button: one sword swing toward the mouse. */
+    swingSword (): void {
+        this.sword.swing(this.hero);
+    }
+
     /** `canPick`: no dialogue open and the king is alive. */
     update (delta: number, now: number, canPick: boolean): void {
         this.enemies.update(delta);
@@ -121,6 +138,9 @@ export class Adventure {
         this.specials.update(delta);
         this.coins.update(delta, this.king.x, this.king.y, this.stats, now);
         this.orbiters.update(delta, this.king.x, this.king.y, now, this.stats, this.enemies, this.hero);
+        this.powers.update(delta, now, this.hero);
+        this.spirits.update(delta, this.hero);
+        this.heals.update();
 
         if (canPick && this.pendingPicks > 0) {
             this.openChoice();

@@ -183,6 +183,9 @@ export class StageScene extends Phaser.Scene {
         if (fired) {
             this.events.emit('bolt-fired');
         }
+        if (inputSystem.swordPressed()) {
+            this.adventure?.swingSword();
+        }
         bolts.update(this.time.now);
         this.enemyShots?.update(delta);
         Debug.setActiveBolts(bolts.countActive(), this.enemyShots?.countActive() ?? 0);

@@ -133,6 +133,8 @@ export type StageData = {
     thief?: StageThief;
     /** Runes that must be shot in order before the gate opens. */
     seal?: StageSeal;
+    /** Heart potions lying on the road (phase 6): one heart each. */
+    heals?: TilePoint[];
     /**
      * Drawn in Tiled: the map gives the floor, walls and positions, and the
      * `walls` list above is ignored. See TiledStageLoader.

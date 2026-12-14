@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 
 /** Which little picture a power card shows; drawn in code, no image files. */
 export type PowerIcon =
-    'bolts' | 'cup' | 'crown' | 'slipper' | 'spear' | 'heart' | 'orbit' | 'magnet' | 'orb' | 'dash';
+    'bolts' | 'cup' | 'crown' | 'slipper' | 'spear' | 'heart' | 'orbit' | 'magnet' | 'orb' | 'dash'
+    | 'thunder' | 'spirits' | 'spinner' | 'shield';
 
 const INK = 0x1a1226;
 const WHITE = 0xffffff;
@@ -82,5 +83,41 @@ const DRAW: Record<PowerIcon, (g: Phaser.GameObjects.Graphics, color: number) =>
             g.fillStyle(INK, 1).fillTriangle(x - 2, -10, x + 8, 0, x - 2, 10);
         }
         g.lineStyle(3, WHITE, 0.7).lineBetween(-34, -10, -22, -10).lineBetween(-36, 0, -22, 0).lineBetween(-34, 10, -22, 10);
+    },
+    thunder: (g, c) => {
+        g.fillStyle(0x6a7a9a, 1).fillCircle(-12, -18, 12).fillCircle(6, -20, 14).fillCircle(20, -14, 10);
+        g.fillStyle(c, 1).fillPoints([
+            new Phaser.Math.Vector2(2, -10), new Phaser.Math.Vector2(-10, 8), new Phaser.Math.Vector2(0, 8),
+            new Phaser.Math.Vector2(-6, 28), new Phaser.Math.Vector2(12, 2), new Phaser.Math.Vector2(2, 2),
+            new Phaser.Math.Vector2(10, -10)
+        ], true);
+        g.fillStyle(WHITE, 0.8).fillCircle(-14, -22, 4);
+    },
+    spirits: (g, c) => {
+        for (const x of [-15, 15]) {
+            g.fillStyle(c, 0.35).fillCircle(x, -2, 16);
+            g.fillStyle(c, 1).fillCircle(x, -6, 10).fillTriangle(x - 10, -4, x + 10, -4, x, 22);
+            g.fillStyle(INK, 1).fillCircle(x - 4, -8, 2).fillCircle(x + 4, -8, 2);
+        }
+        g.lineStyle(4, GOLD, 1).lineBetween(-4, 24, 4, -26);
+    },
+    spinner: (g, c) => {
+        g.lineStyle(3, c, 0.5).strokeCircle(0, 0, 26);
+        for (let i = 0; i < 4; i++) {
+            const a = (i / 4) * Math.PI * 2;
+            const x = Math.cos(a) * 24;
+            const y = Math.sin(a) * 24;
+            g.lineStyle(5, c, 1).lineBetween(Math.cos(a) * 8, Math.sin(a) * 8, x, y);
+            g.fillStyle(WHITE, 1).fillCircle(x, y, 4);
+        }
+        g.fillStyle(GOLD, 1).fillCircle(0, 0, 8);
+    },
+    shield: (g, c) => {
+        g.fillStyle(c, 1).fillPoints([
+            new Phaser.Math.Vector2(-22, -24), new Phaser.Math.Vector2(22, -24), new Phaser.Math.Vector2(22, 0),
+            new Phaser.Math.Vector2(0, 28), new Phaser.Math.Vector2(-22, 0)
+        ], true);
+        g.fillStyle(GOLD, 1).fillRect(-3, -20, 6, 38).fillRect(-18, -8, 36, 6);
+        g.fillStyle(WHITE, 0.6).fillCircle(-12, -14, 4);
     }
 };

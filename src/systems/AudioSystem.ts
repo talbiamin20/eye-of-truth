@@ -46,7 +46,13 @@ const STAGE_SOUNDS: Record<string, string> = {
     'level-up': 'sfx_star',
     'wave-started': 'sfx_switch',
     'thief-caught': 'sfx_key',
-    'seal-solved': 'sfx_gate'
+    'seal-solved': 'sfx_gate',
+    // Phase 6: sword, new powers, heart potions.
+    'sword-swung': 'sfx_bolt',
+    'thunder-struck': 'sfx_hero_down',
+    'blades-whirled': 'sfx_switch',
+    'shield-broke': 'sfx_wrong',
+    'heal-picked': 'sfx_lantern'
 };
 
 /** The same sound never starts twice closer than this (many coins in one frame). */

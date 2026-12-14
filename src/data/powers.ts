@@ -49,7 +49,16 @@ export const POWERS: PowerDef[] = [
     { id: 'size', icon: 'orb', nameKey: 'power.size.name', descKey: 'power.size.desc', color: 0x66c27a, max: 2,
         apply: (s) => { s.boltScale *= POWER_SIZE_MULT; } },
     { id: 'dash', icon: 'dash', nameKey: 'power.dash.name', descKey: 'power.dash.desc', color: 0x7a8cff, max: 1,
-        apply: (s) => { s.dashCooldownMs *= DASH_COOLDOWN_MULT; } }
+        apply: (s) => { s.dashCooldownMs *= DASH_COOLDOWN_MULT; } },
+    // Phase 6, asked for by the human: thunder, two fighting spirits, a blade whirl, a shield.
+    { id: 'thunder', icon: 'thunder', nameKey: 'power.thunder.name', descKey: 'power.thunder.desc', color: 0xfff27a, max: 3,
+        apply: (s) => { s.thunder += 1; } },
+    { id: 'spirits', icon: 'spirits', nameKey: 'power.spirits.name', descKey: 'power.spirits.desc', color: 0x8ff0c8, max: 2,
+        apply: (s) => { s.spirits += 1; } },
+    { id: 'spinner', icon: 'spinner', nameKey: 'power.spinner.name', descKey: 'power.spinner.desc', color: 0xe0e6f0, max: 3,
+        apply: (s) => { s.spinner += 1; } },
+    { id: 'shield', icon: 'shield', nameKey: 'power.shield.name', descKey: 'power.shield.desc', color: 0x6fb6ff, max: 3,
+        apply: (s) => { s.shield += 1; s.shieldReadyAt = 0; } }
 ];
 
 export function getPower (id: string): PowerDef {

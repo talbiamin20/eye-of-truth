@@ -220,6 +220,20 @@ Pip the fox does not speak. Show a "!" bubble and let it lead the player toward 
 | bark.summon | Kids! Help daddy! | يا أولاد! ساعدوا أباكم! |
 | rage.brannic | Brannic is FURIOUS! Watch his stomp! | برانيك غاضب جدًا! احذر من دوسته! |
 
+## Phase 6: sword and new powers
+
+| Key | English | Arabic |
+|---|---|---|
+| tut.sword | Left click: swing your sword at the mouse | النقر الأيسر: لوّح بسيفك نحو مؤشر الفأرة |
+| power.thunder.name | Royal Thunder | رعد ملكي |
+| power.thunder.desc | Lightning strikes the nearest enemy. More picks, more strikes | صاعقة تضرب أقرب عدو. كل اختيار يضيف صاعقة |
+| power.spirits.name | Loyal Spirits | أرواح وفيّة |
+| power.spirits.desc | Two spirits fly beside you and fight for you | روحان تطيران بجانبك وتقاتلان معك |
+| power.spinner.name | Blade Whirl | دوّامة النصال |
+| power.spinner.desc | Blades spin around you and cut everyone close | نصال تدور حولك وتجرح كل من يقترب |
+| power.shield.name | Royal Shield | درع ملكي |
+| power.shield.desc | A bubble blocks one hit, then grows back | فقاعة تصدّ ضربة واحدة ثم تعود من جديد |
+
 ## Notes for the team
 
 - Have a native Arabic speaker on the team read the Arabic lines once and fix any line that sounds unnatural. Changing a line means changing one cell here, then the JSON.

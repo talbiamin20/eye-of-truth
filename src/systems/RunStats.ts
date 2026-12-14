@@ -21,6 +21,13 @@ export class RunStats {
     magnetRange = COIN_MAGNET_RANGE;
     orbiters = 0;
     dashCooldownMs = DASH_COOLDOWN_MS;
+    /** Picks of the phase 6 powers: thunder, fighting spirits, blade whirl, shield. */
+    thunder = 0;
+    spirits = 0;
+    spinner = 0;
+    shield = 0;
+    /** Scene time when the shield bubble is whole again. */
+    shieldReadyAt = 0;
     /** How many times each power was picked, by id. */
     readonly picks: Record<string, number> = {};
 

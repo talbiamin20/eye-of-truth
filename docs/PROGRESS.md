@@ -3,10 +3,12 @@
 Last updated: Monday 14 December 2026
 Deadline: Monday 14 December 2026, 23:00 Algeria time (internal target 18:00)
 Current branch: `phase-5-adventure` (from `phase-4-content`)
-Current plan: `docs/plans/phase-5-adventure.md` (A.1-A.4 and A.6 done). Phase 4 plan `docs/plans/phase-4.md` is complete.
+Current plan: `docs/plans/phase-6-requests.md` (F.1 done). Before it: `docs/plans/phase-5-adventure.md` (A.1-A.4, A.6, A.7 done). Phase 4 plan `docs/plans/phase-4.md` is complete.
 Phases 0 and 1 in full: `docs/PROGRESS_ARCHIVE.md`.
 
 ## Where we are
+
+**Phase 6 F.1 (14 Dec, the human's list):** left mouse button swings a sword toward the mouse (`Sword`, 2 damage + Heavy Crown, 120° wedge, code-drawn slash). Four new power cards with code-drawn icons: Royal Thunder (lightning every 2.6 s on the nearest enemy, +1 target per pick), Loyal Spirits (2 tinted soul ghosts per pick that dart at enemies), Blade Whirl (a ring of blades every 3.2 s, faster per pick), Royal Shield (a bubble eats one hit, back after 6 s, 2 s less per pick). Heart potions (`heals` in the stage data, credited `heart_potion.png`) heal 1 heart, only when the king is hurt. 9 new EN/AR keys (TEXTS.md "Phase 6: sword and new powers"). Tested in the browser: sword kills a villager, shield blocks one hit, potion heals, no console errors.
 
 **Phase 5, adventure update (14 Dec, asked for by the human):** stage 1 is now an adventure. Walking into the village square starts 3 waves of angry villagers, flame imps, lions and a big lion (credited Ninja Adventure sheets, no new art). Kills drop coins; coins fill a level bar; every level pauses the game and offers 3 of 10 funny powers (1/2/3, arrows + Enter, or mouse). Bolts auto-aim at the nearest enemy, Shift dashes with i-frames, orbiting souls, sparks, shake, combo and enemy shouts. After the mob Pip steals the key and must be caught; touching the gate with the key starts the rune seal (watch the order, shoot the four runes from the middle; a wrong rune summons 2 imps). Brannic has 30 hp and calls 4 guards 8 s into the fight. Powers reset each stage; the coin total is kept for the run (`GameState.coins`). New title screen: code-drawn night scene, castle, moon, fireflies, the mob chasing the king (and back) along the bottom, panels and a tagline; Settings and Credits share the backdrop. 50 new EN/AR text keys (TEXTS.md, "Adventure update", "Powers", "Enemy shouts"): **a native speaker should read the Arabic once.** Debug: `N` kills all enemies, `P` forces a level-up. Tested by bot in the browser: whole stage 1 from spawn to the point works, no console errors, 60 FPS with the pane visible.
 

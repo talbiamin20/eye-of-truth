@@ -23,6 +23,8 @@ export class InputSystem {
     private readonly move = new Phaser.Math.Vector2();
     /** Set while the Space that closed a dialogue is still held (see below). */
     private attackBlocked = false;
+    /** A left click arrived since the last swordPressed() (phase 6). */
+    private swordQueued = false;
 
     constructor (scene: Phaser.Scene) {
         const keyboard = scene.input.keyboard;
@@ -35,6 +37,19 @@ export class InputSystem {
         this.interactKey = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.E);
         this.pauseKey = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
         this.dashKey = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT);
+        // The scene's input plugin drops its listeners at shutdown.
+        scene.input.on(Phaser.Input.Events.POINTER_DOWN, (pointer: Phaser.Input.Pointer) => {
+            if (pointer.leftButtonDown()) {
+                this.swordQueued = true;
+            }
+        });
+    }
+
+    /** The left mouse button went down since the last call: swing the sword. */
+    swordPressed (): boolean {
+        const queued = this.swordQueued;
+        this.swordQueued = false;
+        return queued && this.enabled;
     }
 
     /**

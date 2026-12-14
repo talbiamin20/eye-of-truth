@@ -14,6 +14,7 @@ import { TITLE_BG_FILE, TITLE_BG_TEXTURE } from '../systems/TitleBackdrop';
 const ITEM_IMAGES: Record<string, string> = {
     key: 'assets/items/key.png',
     arrow: 'assets/items/arrow.png',
+    heart_potion: 'assets/items/heart_potion.png',
     [TITLE_BG_TEXTURE]: TITLE_BG_FILE
 };
 

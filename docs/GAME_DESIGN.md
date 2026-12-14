@@ -300,3 +300,16 @@ The human asked for more adventure, humour, puzzles and a deeper fight. This sec
 - **Puzzles in stage 1.** Pip the fox steals the key and must be caught. The gate is sealed by runes: watch the order, shoot the runes in that order; a wrong rune summons two flame imps.
 - **Brannic** has more health (the king has powers now) and calls one wave of guards during the fight.
 - **Title screen**: a living code-drawn backdrop and a funny chase across the bottom.
+
+---
+
+## 15. Phase 6 requests (decided by the human, 14 Dec 2026, 16:30)
+
+The human asked for these in one list; they override earlier sections where they disagree. Plan: `docs/plans/phase-6-requests.md`.
+
+- **The 4-minute cap is ignored for stage 1** (the human's choice): stage 1 becomes a longer journey.
+- **The mouse is used in play:** the left button swings a sword toward the mouse (section 4 said "mouse only for menus").
+- **New powers:** Royal Thunder, Loyal Spirits, Blade Whirl, Royal Shield. **Heart potions** lie on the road.
+- **Stage 1:** start with Mira and Oswin, then three wave areas joined by roads with a few enemies, then Pip, the seal and Brannic. A door leads to a side cave.
+- **Training ground** before stage 1 with a big tutorial box; **Controls** (list and rebinding) and **Difficulty** in Settings; a **minimap** and a **full kingdom map** in play.
+

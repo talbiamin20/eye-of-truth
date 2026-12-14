@@ -1,5 +1,8 @@
 import Phaser from 'phaser';
-import { DASH_GHOSTS, DASH_MS, DASH_SPEED, KING_HEARTS, KING_INVULNERABLE_MS, KING_SPEED } from '../config';
+import {
+    DASH_GHOSTS, DASH_MS, DASH_SPEED, KING_HEARTS, KING_INVULNERABLE_MS, KING_SPEED,
+    SHIELD_RECHARGE_MS, SHIELD_RECHARGE_STEP_MS
+} from '../config';
 import { characters, walkSheet } from '../data/characters';
 import type { CharacterDef, Direction } from '../data/characters';
 import { Debug } from '../systems/Debug';
@@ -110,6 +113,16 @@ export class King extends Phaser.Physics.Arcade.Sprite {
         return this.scene.time.now < this.dashUntil;
     }
 
+    /** Turns the king without moving him (the sword swings toward the mouse). */
+    face (x: number, y: number): void {
+        this.facing.set(x, y).normalize();
+    }
+
+    /** Alive and missing at least one heart (a heart potion is worth taking). */
+    get wounded (): boolean {
+        return this.hearts > 0 && this.hearts < KING_HEARTS;
+    }
+
     /** Heals up to the maximum (the Royal Snack power). */
     heal (amount: number): void {
         if (this.hearts <= 0) {
@@ -147,7 +160,7 @@ export class King extends Phaser.Physics.Arcade.Sprite {
     /** Removes hearts once, then ignores hits for KING_INVULNERABLE_MS. */
     takeDamage (amount: number): void {
         const now = this.scene.time.now;
-        if (this.hearts <= 0 || now < this.invulnerableUntil) {
+        if (this.hearts <= 0 || now < this.invulnerableUntil || this.shieldAbsorbs(now)) {
             return;
         }
 
@@ -160,6 +173,19 @@ export class King extends Phaser.Physics.Arcade.Sprite {
         if (this.hearts === 0) {
             this.scene.events.emit('player-died');
         }
+    }
+
+    /** The Royal Shield power: a whole bubble eats the hit and breaks for a while. */
+    private shieldAbsorbs (now: number): boolean {
+        const stats = this.stats;
+        if (!stats || stats.shield <= 0 || now < stats.shieldReadyAt) {
+            return false;
+        }
+        const wait = Math.max(SHIELD_RECHARGE_STEP_MS, SHIELD_RECHARGE_MS - (stats.shield - 1) * SHIELD_RECHARGE_STEP_MS);
+        stats.shieldReadyAt = now + wait;
+        this.invulnerableUntil = now + KING_INVULNERABLE_MS / 2;
+        this.scene.events.emit('shield-broke', this.x, this.y);
+        return true;
     }
 
     /** Restores all hearts and cancels any invulnerability or blinking. */

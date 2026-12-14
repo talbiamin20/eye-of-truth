@@ -18,6 +18,11 @@
       "delayMs": 2600
     },
     {
+      "on": "encounter-started",
+      "text": "tut.sword",
+      "delayMs": 6500
+    },
+    {
       "on": "wave-started",
       "text": "tut.aim",
       "delayMs": 5200
@@ -246,5 +251,15 @@
         "file": "assets/tiles/ninja/TilesetHouse.png"
       }
     ]
-  }
+  },
+  "heals": [
+    {
+      "x": 22,
+      "y": 11
+    },
+    {
+      "x": 36,
+      "y": 15
+    }
+  ]
 }

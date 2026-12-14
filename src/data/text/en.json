@@ -130,5 +130,14 @@
   "bark.summon": "Kids! Help daddy!",
   "rage.brannic": "Brannic is FURIOUS! Watch his stomp!",
   "enc.ambush": "Bandits on the road! They want your crown. And your lunch.",
-  "clear.ambush": "The bandits ran off. Keep going, the village is near!"
+  "clear.ambush": "The bandits ran off. Keep going, the village is near!",
+  "tut.sword": "Left click: swing your sword at the mouse",
+  "power.thunder.name": "Royal Thunder",
+  "power.thunder.desc": "Lightning strikes the nearest enemy. More picks, more strikes",
+  "power.spirits.name": "Loyal Spirits",
+  "power.spirits.desc": "Two spirits fly beside you and fight for you",
+  "power.spinner.name": "Blade Whirl",
+  "power.spinner.desc": "Blades spin around you and cut everyone close",
+  "power.shield.name": "Royal Shield",
+  "power.shield.desc": "A bubble blocks one hit, then grows back"
 }
