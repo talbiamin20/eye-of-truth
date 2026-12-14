@@ -64,6 +64,10 @@ export type StageEncounter = {
     /** I18n keys shown when it starts and when the last wave falls. */
     startText?: string;
     clearText?: string;
+    /** I18n key of the wave banner instead of "Wave n / total" (phase 6 areas). */
+    banner?: string;
+    /** A small group on the road: no banner at all. */
+    quiet?: boolean;
     waves: StageWave[];
 };
 

@@ -13,6 +13,16 @@
       "delayMs": 4200
     },
     {
+      "on": "start",
+      "text": "tut.talk",
+      "delayMs": 8500
+    },
+    {
+      "on": "start",
+      "text": "tut.walk_on",
+      "delayMs": 13000
+    },
+    {
       "on": "encounter-started",
       "text": "tut.attack",
       "delayMs": 2600
@@ -34,7 +44,7 @@
     }
   ],
   "size": {
-    "wide": 72,
+    "wide": 128,
     "high": 24
   },
   "walls": [],
@@ -47,7 +57,7 @@
   "npcs": [
     {
       "id": "mira",
-      "x": 39,
+      "x": 7,
       "y": 13,
       "dialogue": [
         {
@@ -62,7 +72,7 @@
     },
     {
       "id": "oswin",
-      "x": 43,
+      "x": 11,
       "y": 7,
       "dialogue": [
         {
@@ -74,35 +84,84 @@
   ],
   "encounters": [
     {
-      "id": "ambush",
+      "id": "road1",
       "zone": {
-        "x": 16,
+        "x": 27,
         "y": 2,
         "w": 2,
         "h": 20
       },
       "area": {
-        "x": 2,
+        "x": 26,
         "y": 2,
         "w": 30,
         "h": 20
       },
-      "startText": "enc.ambush",
-      "clearText": "clear.ambush",
+      "quiet": true,
       "waves": [
         {
           "spawns": [
             {
               "enemy": "villager",
-              "count": 4
+              "count": 3
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "area1",
+      "zone": {
+        "x": 40,
+        "y": 2,
+        "w": 2,
+        "h": 20
+      },
+      "area": {
+        "x": 26,
+        "y": 2,
+        "w": 30,
+        "h": 20
+      },
+      "banner": "wave.1",
+      "startText": "enc.area1",
+      "clearText": "clear.area1",
+      "waves": [
         {
           "spawns": [
             {
               "enemy": "villager",
+              "count": 9
+            },
+            {
+              "enemy": "flam",
               "count": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "road2",
+      "zone": {
+        "x": 59,
+        "y": 2,
+        "w": 2,
+        "h": 20
+      },
+      "area": {
+        "x": 58,
+        "y": 2,
+        "w": 30,
+        "h": 20
+      },
+      "quiet": true,
+      "waves": [
+        {
+          "spawns": [
+            {
+              "enemy": "villager",
+              "count": 2
             },
             {
               "enemy": "flam",
@@ -113,50 +172,98 @@
       ]
     },
     {
+      "id": "area2",
+      "zone": {
+        "x": 72,
+        "y": 2,
+        "w": 2,
+        "h": 20
+      },
+      "area": {
+        "x": 58,
+        "y": 2,
+        "w": 30,
+        "h": 20
+      },
+      "banner": "wave.2",
+      "startText": "enc.area2",
+      "clearText": "clear.area2",
+      "waves": [
+        {
+          "spawns": [
+            {
+              "enemy": "villager",
+              "count": 7
+            },
+            {
+              "enemy": "flam",
+              "count": 4
+            },
+            {
+              "enemy": "lion",
+              "count": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "road3",
+      "zone": {
+        "x": 91,
+        "y": 2,
+        "w": 2,
+        "h": 20
+      },
+      "area": {
+        "x": 89,
+        "y": 2,
+        "w": 23,
+        "h": 20
+      },
+      "quiet": true,
+      "waves": [
+        {
+          "spawns": [
+            {
+              "enemy": "lion",
+              "count": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "mob",
       "zone": {
-        "x": 44,
+        "x": 100,
         "y": 2,
         "w": 12,
         "h": 20
       },
       "area": {
-        "x": 33,
+        "x": 89,
         "y": 2,
         "w": 23,
         "h": 20
       },
+      "banner": "wave.3",
+      "startText": "enc.area3",
       "clearText": "ui.mob_clear",
       "waves": [
         {
           "spawns": [
             {
               "enemy": "villager",
-              "count": 5
-            }
-          ]
-        },
-        {
-          "spawns": [
-            {
-              "enemy": "villager",
-              "count": 5
+              "count": 4
             },
-            {
-              "enemy": "flam",
-              "count": 3
-            }
-          ]
-        },
-        {
-          "spawns": [
             {
               "enemy": "lion",
-              "count": 3
+              "count": 4
             },
             {
               "enemy": "flam",
-              "count": 3
+              "count": 4
             },
             {
               "enemy": "big_lion",
@@ -171,7 +278,7 @@
       "on": "fight-started",
       "delayMs": 8000,
       "area": {
-        "x": 58,
+        "x": 114,
         "y": 2,
         "w": 13,
         "h": 20
@@ -191,11 +298,11 @@
   ],
   "thief": {
     "id": "pip",
-    "x": 52,
+    "x": 108,
     "y": 5,
     "appearsOn": "encounter-cleared:mob",
     "area": {
-      "x": 33,
+      "x": 89,
       "y": 2,
       "w": 23,
       "h": 20
@@ -204,19 +311,19 @@
   "seal": {
     "runes": [
       {
-        "x": 51,
+        "x": 107,
         "y": 8
       },
       {
-        "x": 54,
+        "x": 110,
         "y": 11
       },
       {
-        "x": 51,
+        "x": 107,
         "y": 14
       },
       {
-        "x": 48,
+        "x": 104,
         "y": 11
       }
     ],
@@ -224,7 +331,7 @@
   },
   "hero": {
     "id": "brannic",
-    "x": 67,
+    "x": 123,
     "y": 11
   },
   "tiled": {
@@ -254,12 +361,24 @@
   },
   "heals": [
     {
-      "x": 22,
-      "y": 11
+      "x": 34,
+      "y": 10
     },
     {
-      "x": 36,
+      "x": 52,
+      "y": 6
+    },
+    {
+      "x": 66,
       "y": 15
+    },
+    {
+      "x": 84,
+      "y": 10
+    },
+    {
+      "x": 95,
+      "y": 14
     }
   ]
 }

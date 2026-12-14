@@ -139,5 +139,14 @@
   "power.spinner.name": "Blade Whirl",
   "power.spinner.desc": "Blades spin around you and cut everyone close",
   "power.shield.name": "Royal Shield",
-  "power.shield.desc": "A bubble blocks one hit, then grows back"
+  "power.shield.desc": "A bubble blocks one hit, then grows back",
+  "tut.walk_on": "Done talking? Follow the road east",
+  "wave.1": "Wave 1: The Farm Road",
+  "wave.2": "Wave 2: The Old Fields",
+  "wave.3": "Wave 3: The Market Square",
+  "enc.area1": "Farmers with pitchforks! Lots of them.",
+  "enc.area2": "More of them! And they brought their pets.",
+  "enc.area3": "The whole market came to say hello. Angrily.",
+  "clear.area1": "The farmers went back to their turnips. Keep walking!",
+  "clear.area2": "The fields are quiet. The market is ahead!"
 }

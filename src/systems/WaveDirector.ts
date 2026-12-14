@@ -158,7 +158,7 @@ export class WaveDirector {
         const wave = encounter.waves[this.waveIndex];
         this.queue = Phaser.Utils.Array.Shuffle(wave.spawns.flatMap((entry) => Array(entry.count).fill(entry.enemy) as string[]));
         this.spawnMs = 0;
-        this.scene.events.emit('wave-started', this.waveIndex + 1, encounter.waves.length);
+        this.scene.events.emit('wave-started', this.waveIndex + 1, encounter.waves.length, encounter.banner ?? null, encounter.quiet === true);
     }
 
     private finishWave (encounter: StageEncounter): void {

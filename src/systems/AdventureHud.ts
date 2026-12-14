@@ -65,10 +65,18 @@ export class AdventureHud {
         this.drawBar();
     }
 
+    /** A road group (`quiet`) shows no banner; an area wave may name itself (`banner`). */
+    private onWave (n: number, total: number, banner: string | null, quiet: boolean): void {
+        if (quiet) {
+            return;
+        }
+        this.showBanner(I18n.t(banner ?? 'ui.wave').replace('{n}', String(n)).replace('{total}', String(total)));
+    }
+
     private listen (): void {
         const handlers: Array<[string, (...args: never[]) => void]> = [
             ['coins-changed', (total: number, xp: number, needed: number, level: number) => this.onCoins(total, xp, needed, level)],
-            ['wave-started', (n: number, total: number) => this.showBanner(I18n.t('ui.wave').replace('{n}', String(n)).replace('{total}', String(total)))],
+            ['wave-started', (n: number, total: number, banner: string | null, quiet: boolean) => this.onWave(n, total, banner, quiet)],
             ['wave-cleared', () => this.showBanner(I18n.t('ui.wave_clear'))],
             ['combo', (n: number) => this.showCombo(n)],
             ['bark', (x: number, y: number, key: string) => this.showBark(x, y, key)]

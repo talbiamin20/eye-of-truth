@@ -3,10 +3,12 @@
 Last updated: Monday 14 December 2026
 Deadline: Monday 14 December 2026, 23:00 Algeria time (internal target 18:00)
 Current branch: `phase-5-adventure` (from `phase-4-content`)
-Current plan: `docs/plans/phase-6-requests.md` (F.1 done). Before it: `docs/plans/phase-5-adventure.md` (A.1-A.4, A.6, A.7 done). Phase 4 plan `docs/plans/phase-4.md` is complete.
+Current plan: `docs/plans/phase-6-requests.md` (F.1-F.2 done). Before it: `docs/plans/phase-5-adventure.md` (A.1-A.4, A.6, A.7 done). Phase 4 plan `docs/plans/phase-4.md` is complete.
 Phases 0 and 1 in full: `docs/PROGRESS_ARCHIVE.md`.
 
 ## Where we are
+
+**Phase 6 F.2 (14 Dec):** stage 1 is a long road, 128 tiles wide (was 72; the human chose to ignore the 4-minute cap for it). Built by script from the designer's map: village start with Mira and Oswin (cols 0-23), farm road (24-55, wave 1: 9 villagers + 3 imps), old fields (56-87, wave 2: 7 villagers, 4 imps, 3 lions), market square (88-111, wave 3: 4 villagers, 4 lions, 4 imps, big lion), then the gate and Brannic's arena (112-127). Small quiet groups wait at the start of each road (`quiet` encounters, no banner); area waves name themselves (`banner`: "Wave 1: The Farm Road"...). Five heart potions on the way. Pip, the seal and the guards moved with the square. 11 new EN/AR keys (TEXTS.md "Phase 6: the long road"). Bot run: all seven encounters start and clear in order, Pip appears, no console errors. The two farm segments and the market square reuse the designer's tiles, so they look alike: the designer may want to touch them up in Tiled.
 
 **Phase 6 F.1 (14 Dec, the human's list):** left mouse button swings a sword toward the mouse (`Sword`, 2 damage + Heavy Crown, 120° wedge, code-drawn slash). Four new power cards with code-drawn icons: Royal Thunder (lightning every 2.6 s on the nearest enemy, +1 target per pick), Loyal Spirits (2 tinted soul ghosts per pick that dart at enemies), Blade Whirl (a ring of blades every 3.2 s, faster per pick), Royal Shield (a bubble eats one hit, back after 6 s, 2 s less per pick). Heart potions (`heals` in the stage data, credited `heart_potion.png`) heal 1 heart, only when the king is hurt. 9 new EN/AR keys (TEXTS.md "Phase 6: sword and new powers"). Tested in the browser: sword kills a villager, shield blocks one hit, potion heals, no console errors.
 

@@ -234,6 +234,20 @@ Pip the fox does not speak. Show a "!" bubble and let it lead the player toward 
 | power.shield.name | Royal Shield | درع ملكي |
 | power.shield.desc | A bubble blocks one hit, then grows back | فقاعة تصدّ ضربة واحدة ثم تعود من جديد |
 
+## Phase 6: the long road (stage 1)
+
+| Key | English | Arabic |
+|---|---|---|
+| tut.walk_on | Done talking? Follow the road east | انتهيت من الحديث؟ اتبع الطريق شرقًا |
+| wave.1 | Wave 1: The Farm Road | الموجة 1: طريق المزارع |
+| wave.2 | Wave 2: The Old Fields | الموجة 2: الحقول القديمة |
+| wave.3 | Wave 3: The Market Square | الموجة 3: ساحة السوق |
+| enc.area1 | Farmers with pitchforks! Lots of them. | مزارعون يحملون المذاري! كثيرون جدًا. |
+| enc.area2 | More of them! And they brought their pets. | المزيد منهم! وقد أحضروا حيواناتهم الأليفة. |
+| enc.area3 | The whole market came to say hello. Angrily. | جاء السوق كله ليلقي التحية. بغضب. |
+| clear.area1 | The farmers went back to their turnips. Keep walking! | عاد المزارعون إلى لفتهم. تابع المشي! |
+| clear.area2 | The fields are quiet. The market is ahead! | الحقول هادئة. السوق أمامك! |
+
 ## Notes for the team
 
 - Have a native Arabic speaker on the team read the Arabic lines once and fix any line that sounds unnatural. Changing a line means changing one cell here, then the JSON.
