@@ -21,6 +21,7 @@ import { TutorialPrompts } from '../systems/TutorialPrompts';
 import { loadStage } from '../systems/StageLoader';
 import { loadTiledStage } from '../systems/TiledStageLoader';
 import type { StageData, StageWalls } from '../systems/StageLoader';
+import type { MinimapSource } from '../systems/Minimap';
 
 // Camera follow smoothing (the portion of the distance closed each frame at
 // 60 fps in Phaser 4). Presentation tuning, not a balance number.
@@ -50,6 +51,8 @@ export class StageScene extends Phaser.Scene {
     private coach: TrainingCoach | null = null;
     private readonly aimVector = new Phaser.Math.Vector2();
     private dialogueOpen = false;
+    /** Read by the UI's minimap when it starts (phase 6). */
+    minimapSource: MinimapSource | null = null;
 
     /** The UI announces dialogue state on this scene's emitter (see UIScene). */
     private readonly onDialogueStarted = (): void => {
@@ -145,6 +148,10 @@ export class StageScene extends Phaser.Scene {
         this.fight = new FightController(this, hero, data.hero?.id ?? null, heroZoneRect(data));
         this.point = data.point ? new PointMarker(this, data.point) : null;
         this.darkness = data.dark ? new Darkness(this) : null;
+        this.minimapSource = {
+            widthTiles: Math.round(stage.widthPx / TILE_SIZE), heightTiles: Math.round(stage.heightPx / TILE_SIZE),
+            walls: stage.walls, king, npcs: stage.npcs, enemies: adventure.enemies, hero, blockers: interactions.blockers
+        };
 
         // roundPixels=true: startFollow defaults it to false, and rounding the
         // camera origin avoids jitter for a pixel-art world at integer zoom.
@@ -164,6 +171,12 @@ export class StageScene extends Phaser.Scene {
 
         if (inputSystem.pausePressed()) {
             this.openPause();
+            return;
+        }
+        if (inputSystem.mapPressed() && !this.dialogueOpen && !this.death?.update()) {
+            this.scene.pause();
+            this.scene.pause('UI');
+            this.scene.launch('KingdomMap', { stageId: this.stageId });
             return;
         }
 

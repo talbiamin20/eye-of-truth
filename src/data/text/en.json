@@ -181,5 +181,14 @@
   "ctl.fixed": "Left click: sword · Esc: pause · M: mute · Arrows: move",
   "ctl.hint": "Choose a row and press the new key",
   "ctl.press": "Press a key for \"{action}\" (Esc cancels)",
-  "ctl.taken": "That key is fixed. Try another one"
+  "ctl.taken": "That key is fixed. Try another one",
+  "place.stage1": "Ashvale Village",
+  "place.stage2": "Whispering Wood",
+  "place.stage3": "Hollow Cave",
+  "place.stage4": "Lake Temple",
+  "place.stage5": "The Castle",
+  "kmap.title": "The Kingdom",
+  "kmap.here": "You are here",
+  "kmap.close": "{map} or Esc: close the map",
+  "train.map": "Press {map} to open the kingdom map, then {map} again to close it"
 }

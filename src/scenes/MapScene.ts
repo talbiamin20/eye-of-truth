@@ -4,6 +4,7 @@ import { KINGDOM_MAP, MAP_VERTICES, STAGE_VERTEX, STAR_ORDER, litVertices, starL
 import type { VertexId } from '../data/kingdomMap';
 import { BottleGraphic } from '../systems/BottleGraphic';
 import { GameState } from '../systems/GameState';
+import { drawKingdom } from '../systems/KingdomArt';
 
 // Code-drawn placeholder look until the team's kingdom map art exists.
 // Sizes are in map pixels; everything is multiplied by KINGDOM_MAP.scale.
@@ -50,6 +51,7 @@ export class MapScene extends Phaser.Scene {
         this.cameras.main.setBackgroundColor(BACKGROUND_COLOR);
 
         const lit = litVertices(GameState.activatedPoints);
+        drawKingdom(this, GameState.activatedPoints);
         this.drawLines(lit);
         this.drawPoints(lit);
         this.fillBottle(lit.size);
@@ -89,7 +91,9 @@ export class MapScene extends Phaser.Scene {
         for (const vertex of Object.keys(MAP_VERTICES) as VertexId[]) {
             const position = toScreen(vertex);
             const color = lit.has(vertex) ? POINT_LIT_COLOR : POINT_DIM_COLOR;
-            const point = this.add.circle(position.x, position.y, POINT_RADIUS * KINGDOM_MAP.scale, color);
+            // A ring round the place's picture (phase 6: the kingdom is drawn underneath).
+            const point = this.add.circle(position.x, position.y, POINT_RADIUS * KINGDOM_MAP.scale * 2, color)
+                .setFillStyle().setStrokeStyle(5, color, 1);
 
             if (vertex === newVertex) {
                 this.tweens.add({

@@ -275,3 +275,5 @@ export const DIFFICULTIES: Record<'easy' | 'normal' | 'hard', DifficultyMods> = 
     normal: { hearts: KING_HEARTS, enemyHp: 1, enemySpeed: 1, heroHp: 1 },
     hard: { hearts: 4, enemyHp: 1.4, enemySpeed: 1.15, heroHp: 1.3 }
 };
+export const KINGDOM_MAP_PULSE_MS = 600; // "you are here" ring on the Tab kingdom map
+export const MINIMAP_REFRESH_MS = 100; // the minimap's dots move this often

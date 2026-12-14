@@ -293,6 +293,20 @@ Pip the fox does not speak. Show a "!" bubble and let it lead the player toward 
 | ctl.press | Press a key for "{action}" (Esc cancels) | اضغط زرًا لـ "{action}" (Esc للإلغاء) |
 | ctl.taken | That key is fixed. Try another one | هذا الزر ثابت. جرّب زرًا آخر |
 
+## Phase 6: kingdom map and places
+
+| Key | English | Arabic |
+|---|---|---|
+| place.stage1 | Ashvale Village | قرية آشفيل |
+| place.stage2 | Whispering Wood | الغابة الهامسة |
+| place.stage3 | Hollow Cave | الكهف الأجوف |
+| place.stage4 | Lake Temple | معبد البحيرة |
+| place.stage5 | The Castle | القلعة |
+| kmap.title | The Kingdom | المملكة |
+| kmap.here | You are here | أنت هنا |
+| kmap.close | {map} or Esc: close the map | {map} أو Esc: أغلق الخريطة |
+| train.map | Press {map} to open the kingdom map, then {map} again to close it | اضغط {map} لفتح خريطة المملكة، ثم {map} مرة أخرى لإغلاقها |
+
 ## Notes for the team
 
 - Have a native Arabic speaker on the team read the Arabic lines once and fix any line that sounds unnatural. Changing a line means changing one cell here, then the JSON.

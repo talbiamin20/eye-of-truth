@@ -23,6 +23,7 @@ export const TRAINING_LESSONS: TrainingLesson[] = [
     { text: 'train.shoot', keys: ['attack'], doneOn: 'encounter-cleared:dummies1', starts: 'training-dummies1' },
     { text: 'train.sword', keys: ['mouse'], doneOn: 'encounter-cleared:dummies2', starts: 'training-dummies2' },
     { text: 'train.talk', keys: ['interact'], doneOn: 'dialogue-finished' },
+    { text: 'train.map', keys: ['map'], doneOn: 'kingdom-map-closed' },
     { text: 'train.pause', keys: ['esc'], doneOn: Phaser.Scenes.Events.RESUME },
     { text: 'train.done', keys: ['interact'], doneOn: 'training-finish' }
 ];
