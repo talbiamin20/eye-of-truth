@@ -108,3 +108,15 @@ export const POINT_HOLD_MS = 1200; // hold E on the star point this long to acti
 export const POINT_STAND_RANGE = 10; // world pixels; how close the king's feet must be to the point's centre
 export const MAP_PULSE_MS = 800; // one grow-and-shrink of the newly lit point on the map
 export const MAP_SHOW_MS = 4000; // the map continues by itself after this (E continues sooner)
+export const MAP_FLASH_MS = 900; // the white flash when the fifth point closes the star
+export const MAP_BOTTLE_FILL_MS = 1200; // the bottle on the map fills its new 20% this slowly
+
+// --- Ending ---
+export const ENDING_FILL_MS = 6000; // the souls stream into the bottle over about this long
+export const ENDING_SOUL_RISE_MS = 1200; // one soul rising from the kingdom
+export const ENDING_SOUL_FALL_MS = 900; // one soul flowing into the bottle
+export const ENDING_EXTRA_SOULS = 14; // nameless souls of the kingdom between the people the king met
+export const ENDING_HOLD_MS = 2500; // hold E this long to drink
+export const ENDING_TYPE_CPS = 14; // letters per second of the last two lines
+export const ENDING_LINE_PAUSE_MS = 2500; // silence before and between the last lines
+export const ENDING_FADE_MS = 2000; // fade to the credits

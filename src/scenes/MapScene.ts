@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
-import { MAP_PULSE_MS, MAP_SHOW_MS } from '../config';
-import { KINGDOM_MAP, MAP_VERTICES, STAGE_VERTEX, litVertices, starLines } from '../data/kingdomMap';
+import { MAP_BOTTLE_FILL_MS, MAP_FLASH_MS, MAP_PULSE_MS, MAP_SHOW_MS } from '../config';
+import { KINGDOM_MAP, MAP_VERTICES, STAGE_VERTEX, STAR_ORDER, litVertices, starLines } from '../data/kingdomMap';
 import type { VertexId } from '../data/kingdomMap';
+import { BottleGraphic } from '../systems/BottleGraphic';
 import { GameState } from '../systems/GameState';
 
 // Code-drawn placeholder look until the team's kingdom map art exists.
@@ -13,6 +14,8 @@ const POINT_LIT_COLOR = 0xffe9a8;
 const POINT_DIM_COLOR = 0x4a4560;
 const POINT_RADIUS = 4;
 const PULSE_SCALE = 1.8;
+/** The bottle in the corner of the map, in screen pixels. */
+const BOTTLE = { x: 80, y: 680, unit: 6 };
 
 /** What the Stage hands over when its point is activated. */
 export type MapSceneData = {
@@ -49,6 +52,13 @@ export class MapScene extends Phaser.Scene {
         const lit = litVertices(GameState.activatedPoints);
         this.drawLines(lit);
         this.drawPoints(lit);
+        this.fillBottle(lit.size);
+        this.game.events.emit('sfx-request', 'sfx_point');
+
+        // The fifth point closes the star (the D-A line is drawn with the rest).
+        if (lit.size === STAR_ORDER.length) {
+            this.cameras.main.flash(MAP_FLASH_MS, 255, 255, 255);
+        }
 
         this.time.delayedCall(MAP_SHOW_MS, () => this.continue());
 
@@ -92,6 +102,20 @@ export class MapScene extends Phaser.Scene {
                 });
             }
         }
+    }
+
+    /** The bottle fills by one point's share, from where it was before this stage. */
+    private fillBottle (litCount: number): void {
+        const bottle = new BottleGraphic(this, BOTTLE.x, BOTTLE.y, BOTTLE.unit);
+        const share = { value: (litCount - 1) / STAR_ORDER.length };
+        bottle.setFill(share.value);
+        this.tweens.add({
+            targets: share,
+            value: litCount / STAR_ORDER.length,
+            duration: MAP_BOTTLE_FILL_MS,
+            ease: 'Sine.easeInOut',
+            onUpdate: () => bottle.setFill(share.value)
+        });
     }
 
     private continue (): void {

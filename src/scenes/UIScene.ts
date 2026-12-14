@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
-import { GATE_MESSAGE_MS, KING_HEARTS } from '../config';
+import { GAME_HEIGHT, GATE_MESSAGE_MS, KING_HEARTS } from '../config';
+import { BottleGraphic } from '../systems/BottleGraphic';
 import { Debug } from '../systems/Debug';
+import { GameState } from '../systems/GameState';
 import { DialogueBox } from '../systems/DialogueBox';
 import type { DialogueLine } from '../systems/DialogueBox';
 import { HudMessage } from '../systems/HudMessage';
@@ -16,6 +18,10 @@ const HEART_X = 16;
 const HEART_Y = 56;
 const KEY_ICON_X = 176;
 const KEY_ICON_Y = 62;
+/** The bottle on the king's belt, bottom left (GAME_DESIGN section 4). */
+const BOTTLE_X = 44;
+const BOTTLE_MARGIN = 20;
+const BOTTLE_UNIT = 4;
 
 /** Debug-only sample conversation: Sir Cassian's five lines (docs/TEXTS.md). */
 const TEST_DIALOGUE: DialogueLine[] = [
@@ -65,6 +71,8 @@ export class UIScene extends Phaser.Scene {
             .setScale(HEART_SCALE)
             .setVisible(false);
         this.heroBar = new HeroHealthBar(this);
+        new BottleGraphic(this, BOTTLE_X, GAME_HEIGHT - BOTTLE_MARGIN, BOTTLE_UNIT)
+            .setFill(GameState.activatedPoints.length / GameState.stageOrder.length);
         this.hudMessage = new HudMessage(this);
         this.createDialogue();
         this.hint = new InteractHint(this, this.scene.get<Phaser.Scene>('Stage'));
