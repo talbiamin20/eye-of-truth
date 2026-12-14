@@ -35,10 +35,22 @@ export class StageInteractions {
 
     private hasKey = false;
     private hintTarget: Npc | null = null;
+    /** The NPC whose chat is open; its item is handed over when the chat ends. */
+    private talkingTo: Npc | null = null;
+    private readonly givenItems = new Set<string>();
 
     /** Fired by the Key; the gate must not hear it directly any more. */
     private readonly onKeyCollected = (): void => {
         this.hasKey = true;
+    };
+
+    private readonly onDialogueFinished = (): void => {
+        const item = this.talkingTo?.gives;
+        this.talkingTo = null;
+        if (item && !this.givenItems.has(item)) {
+            this.givenItems.add(item);
+            this.scene.events.emit('item-given', item);
+        }
     };
 
     /** A stage with a switch puzzle opens its gate when the puzzle is solved. */
@@ -75,6 +87,7 @@ export class StageInteractions {
 
         scene.events.on('key-collected', this.onKeyCollected);
         scene.events.on('switches-solved', this.onSwitchesSolved);
+        scene.events.on('dialogue-finished', this.onDialogueFinished);
         scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.release());
 
         // Registered on every stage so the callback never points at an old one.
@@ -143,6 +156,7 @@ export class StageInteractions {
         }
 
         if (target && interact) {
+            this.talkingTo = target;
             this.scene.events.emit('dialogue-requested', target.dialogue);
         }
     }
@@ -166,6 +180,7 @@ export class StageInteractions {
     private release (): void {
         this.scene.events.off('key-collected', this.onKeyCollected);
         this.scene.events.off('switches-solved', this.onSwitchesSolved);
+        this.scene.events.off('dialogue-finished', this.onDialogueFinished);
         this.hintTarget = null;
         this.hasKey = false;
     }

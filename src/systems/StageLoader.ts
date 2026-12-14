@@ -24,6 +24,8 @@ export type StageDialogueLine = {
 export type StageNpc = TilePoint & {
     id: string;
     dialogue: StageDialogueLine[];
+    /** An item this NPC hands over when the chat ends (Dorrin's `lantern`). */
+    gives?: string;
 };
 
 /** A floor-switch puzzle: where each switch is, and the order that opens the gate. */
@@ -72,6 +74,8 @@ export type StageData = {
     hero?: TilePoint & { id: string };
     /** The point of the star this stage activates. */
     point?: TilePoint;
+    /** An interior lit only by the king's light (stage 3, see Darkness). */
+    dark?: boolean;
     /** A switch puzzle that opens the gate instead of a key (stage 4). */
     switches?: StageSwitches;
     /**

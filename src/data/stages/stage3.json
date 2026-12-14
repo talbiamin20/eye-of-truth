@@ -1,6 +1,7 @@
 {
   "id": "stage3",
   "mode": "interior",
+  "dark": true,
   "size": {
     "wide": 40,
     "high": 24
@@ -15,6 +16,7 @@
   "npcs": [
     {
       "id": "dorrin",
+      "gives": "lantern",
       "x": 7,
       "y": 16,
       "dialogue": [

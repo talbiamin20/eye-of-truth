@@ -3,7 +3,7 @@
 Last updated: Monday 14 December 2026
 Deadline: Monday 14 December 2026, 23:00 Algeria time (internal target 18:00)
 Current branch: `phase-4-content`
-Current plan: `docs/plans/phase-4.md` (S.1, S.3, S.5-S.9 done; Phase 3 hero patterns P.1-P.5 done on this branch)
+Current plan: `docs/plans/phase-4.md` (S.1-S.3, S.5-S.9 done; Phase 3 hero patterns P.1-P.5 done on this branch)
 Phases 0 and 1 in full: `docs/PROGRESS_ARCHIVE.md`.
 
 ## Where we are
@@ -19,6 +19,8 @@ Phase 2 code is done; the 2.9 play-through timing is waiting for the human. Stag
 **Heroes (14 Dec):** Phase 3 P.1-P.5 done here (no separate `heroes-patterns` branch). `EnemyProjectilePool` (40, made once), patterns `aimed_arrow` (Sylwen), `shockwave` (Grum), `water_orb` (Nerith), `combined` (Cassian: charge, arrows, one ring; rests x0.7 at half hp). Real sprites for Fenn, Dorrin, Marla, Nerith, Cassian, Sylwen (32 px), Grum (50 px flame, idle strip only) and the soul. `?debug&hero=<id>` puts a hero in the test room (F starts it); the overlay shows enemy shots. P.6 balance pass still needs the human.
 
 **S.9 (14 Dec):** real ending. The fifth point flashes the map white. Ending: white flash, the souls (character sprites, pale additive glow; 9 people met plus 14 nameless souls, Mira last) stream into a code-drawn bottle; cut to a code-drawn throne room; hold E (`ENDING_HOLD_MS`) to drink, letting go drains the bar; the bottle empties and the king turns pale; "You are immortal." / "Forever is a long time to be alone." typed; fade to Credits, then Title. GameState resets. The HUD now shows the bottle (bottom left), and the map bottle fills by 20%. No `bottle_0..5.png` exist, so the bottle is drawn in code.
+
+**S.2 (14 Dec):** stage 3 is `dark: true`. `Darkness` covers the world except a soft circle around the king: `LANTERN_RADIUS_DIM` until Dorrin's chat ends (`gives: "lantern"` in the stage data, event `item-given`), then it widens to `LANTERN_RADIUS`. Used the plan's fallback (overlay with a soft hole) instead of Phaser lights: one image and four rectangles, no per-frame cost, works on tile layers without setup. No lantern HUD icon (no art).
 
 ## Phase 2 checklist
 

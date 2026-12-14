@@ -13,6 +13,8 @@ export class Npc extends Phaser.GameObjects.Sprite {
     readonly npcId: string;
     /** Dialogue lines from the stage data; both fields are I18n keys. */
     readonly dialogue: StageNpc['dialogue'];
+    /** What the NPC hands over after the chat, if anything. */
+    readonly gives: string | null;
 
     constructor (scene: Phaser.Scene, x: number, y: number, data: StageNpc) {
         const character = characters[data.id];
@@ -21,6 +23,7 @@ export class Npc extends Phaser.GameObjects.Sprite {
 
         this.npcId = data.id;
         this.dialogue = data.dialogue;
+        this.gives = data.gives ?? null;
 
         if (character) {
             this.setOrigin(character.origin.x, character.origin.y);

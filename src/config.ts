@@ -32,6 +32,11 @@ export const INTERACT_RANGE = 20; // world pixels; how close the king must be to
 export const KEY_PICKUP_RANGE = 14; // world pixels; how close the king must walk to take the key
 export const GATE_MESSAGE_MS = 1500; // how long "the gate is locked" stays on screen
 
+// --- Lantern (stage 3) ---
+export const LANTERN_RADIUS = 90; // world pixels of light around the king once Dorrin gave the lantern
+export const LANTERN_RADIUS_DIM = 30; // the light before the lantern
+export const LANTERN_GROW_MS = 900; // the light widens this slowly when the lantern is given
+
 // --- Switch puzzle (stage 4) ---
 export const SWITCH_STEP_RANGE = 7; // world pixels; the king's feet this close to a switch press it
 export const SWITCH_WRONG_MS = 600; // a wrong order flashes red this long, then the switches reset

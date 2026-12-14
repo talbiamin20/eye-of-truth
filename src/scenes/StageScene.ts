@@ -6,6 +6,7 @@ import { Hero } from '../entities/Hero';
 import { King } from '../entities/King';
 import { PointMarker } from '../entities/PointMarker';
 import { SoulBoltPool } from '../entities/SoulBolt';
+import { Darkness } from '../systems/Darkness';
 import { DeathRestart } from '../systems/DeathRestart';
 import { Debug } from '../systems/Debug';
 import { FightController } from '../systems/FightController';
@@ -38,6 +39,7 @@ export class StageScene extends Phaser.Scene {
     private fight: FightController | null = null;
     private point: PointMarker | null = null;
     private death: DeathRestart | null = null;
+    private darkness: Darkness | null = null;
     private dialogueOpen = false;
 
     /** The UI announces dialogue state on this scene's emitter (see UIScene). */
@@ -127,6 +129,7 @@ export class StageScene extends Phaser.Scene {
         const hero = this.createHero(data, king, stage.walls, bolts, enemyShots);
         this.fight = new FightController(this, hero, data.hero?.id ?? null, heroZoneRect(data));
         this.point = data.point ? new PointMarker(this, data.point) : null;
+        this.darkness = data.dark ? new Darkness(this) : null;
 
         // roundPixels=true: startFollow defaults it to false, and rounding the
         // camera origin avoids jitter for a pixel-art world at integer zoom.
@@ -147,6 +150,7 @@ export class StageScene extends Phaser.Scene {
         }
 
         king.updateMovement();
+        this.darkness?.follow(king.x, king.y);
         // A fallen king waits for E (the stage restarts); nothing else runs.
         if (death?.update()) {
             return;
@@ -231,6 +235,7 @@ export class StageScene extends Phaser.Scene {
             this.fight = null;
             this.point = null;
             this.death = null;
+            this.darkness = null;
         });
     }
 }
