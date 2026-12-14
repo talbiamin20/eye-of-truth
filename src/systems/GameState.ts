@@ -13,6 +13,8 @@ class GameStateStore {
     activatedPoints: string[] = [];
     /** Index in `stageOrder` of the stage being played (0 = stage 1). */
     currentStageIndex = 0;
+    /** Coins collected in this run (phase 5). A retry keeps them, like the points. */
+    coins = 0;
 
     /** The stage a new game starts on. */
     get firstStageId (): string {
@@ -55,6 +57,7 @@ class GameStateStore {
     reset (): void {
         this.activatedPoints = [];
         this.currentStageIndex = 0;
+        this.coins = 0;
     }
 }
 

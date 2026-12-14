@@ -196,5 +196,9 @@ export const characters: Record<string, CharacterDef> = {
     cassian: standardCharacter('cassian', 'cassian'),
     soul: standardCharacter('soul', 'soul'),
     sylwen: sylwenCharacter(),
-    grum: grumCharacter()
+    grum: grumCharacter(),
+    // Phase 5 wave enemies (src/data/enemies.ts), same Ninja Adventure layout.
+    villager4: standardCharacter('villager4', 'villager4'),
+    lion: standardCharacter('lion', 'lion'),
+    grum_minion: standardCharacter('grum_minion', 'grum_minion')
 };

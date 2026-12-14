@@ -14,6 +14,7 @@ import { DeathScene } from './scenes/DeathScene';
 import { EndingScene } from './scenes/EndingScene';
 import { MapScene } from './scenes/MapScene';
 import { PauseScene } from './scenes/PauseScene';
+import { PowerChoiceScene } from './scenes/PowerChoiceScene';
 import { SettingsScene } from './scenes/SettingsScene';
 import { StageScene } from './scenes/StageScene';
 import { TitleScene } from './scenes/TitleScene';
@@ -47,6 +48,7 @@ const game = new Phaser.Game({
         MapScene,
         EndingScene,
         PauseScene,
+        PowerChoiceScene,
         DeathScene,
         SettingsScene,
         CreditsScene

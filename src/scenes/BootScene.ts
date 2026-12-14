@@ -7,6 +7,7 @@ import { GameState } from '../systems/GameState';
 import { Settings } from '../systems/Settings';
 import { tiledMapKey } from '../systems/TiledStageLoader';
 import { createPlaceholderTextures } from '../systems/PlaceholderTextures';
+import { THIEF_ANIMATION, THIEF_TEXTURE } from '../entities/Thief';
 
 /** Single images outside the character sheets: texture key and file under public/. */
 const ITEM_IMAGES: Record<string, string> = {
@@ -42,6 +43,8 @@ export class BootScene extends Phaser.Scene {
         }
 
         this.preloadTiledStages();
+        // Pip's run: the Hyena sheet, two 14x13 frames (phase 5 thief).
+        this.load.spritesheet(THIEF_TEXTURE, 'assets/characters/pip/spritesheet.png', { frameWidth: 14, frameHeight: 13 });
 
         for (const character of Object.values(characters)) {
             const frame = {
@@ -83,6 +86,9 @@ export class BootScene extends Phaser.Scene {
     create (): void {
         createPlaceholderTextures(this);
         this.createCharacterAnimations();
+        if (!this.anims.exists(THIEF_ANIMATION)) {
+            this.anims.create({ key: THIEF_ANIMATION, frames: this.anims.generateFrameNumbers(THIEF_TEXTURE, { frames: [0, 1] }), frameRate: 10, repeat: -1 });
+        }
         void this.loadFontsThenStart();
     }
 

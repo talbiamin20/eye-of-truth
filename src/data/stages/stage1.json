@@ -3,10 +3,30 @@
   "music": "music_village",
   "mode": "open",
   "prompts": [
-    { "on": "start", "text": "tut.move" },
-    { "on": "start", "text": "tut.key", "delayMs": 4000 },
-    { "on": "key-collected", "text": "tut.gate", "delayMs": 1600 },
-    { "on": "fight-started", "text": "tut.attack" }
+    {
+      "on": "start",
+      "text": "tut.move"
+    },
+    {
+      "on": "start",
+      "text": "tut.dash",
+      "delayMs": 4200
+    },
+    {
+      "on": "encounter-started",
+      "text": "tut.attack",
+      "delayMs": 2600
+    },
+    {
+      "on": "wave-started",
+      "text": "tut.aim",
+      "delayMs": 5200
+    },
+    {
+      "on": "key-collected",
+      "text": "tut.gate",
+      "delayMs": 2600
+    }
   ],
   "size": {
     "wide": 40,
@@ -47,6 +67,117 @@
       ]
     }
   ],
+  "encounters": [
+    {
+      "id": "mob",
+      "zone": {
+        "x": 12,
+        "y": 2,
+        "w": 12,
+        "h": 20
+      },
+      "area": {
+        "x": 1,
+        "y": 2,
+        "w": 23,
+        "h": 20
+      },
+      "clearText": "ui.mob_clear",
+      "waves": [
+        {
+          "spawns": [
+            {
+              "enemy": "villager",
+              "count": 6
+            }
+          ]
+        },
+        {
+          "spawns": [
+            {
+              "enemy": "villager",
+              "count": 5
+            },
+            {
+              "enemy": "flam",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "spawns": [
+            {
+              "enemy": "lion",
+              "count": 3
+            },
+            {
+              "enemy": "flam",
+              "count": 3
+            },
+            {
+              "enemy": "big_lion",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guards",
+      "on": "fight-started",
+      "delayMs": 8000,
+      "area": {
+        "x": 26,
+        "y": 2,
+        "w": 13,
+        "h": 20
+      },
+      "startText": "ui.guards",
+      "waves": [
+        {
+          "spawns": [
+            {
+              "enemy": "villager",
+              "count": 4
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "thief": {
+    "id": "pip",
+    "x": 20,
+    "y": 5,
+    "appearsOn": "encounter-cleared",
+    "area": {
+      "x": 1,
+      "y": 2,
+      "w": 23,
+      "h": 20
+    }
+  },
+  "seal": {
+    "runes": [
+      {
+        "x": 19,
+        "y": 8
+      },
+      {
+        "x": 22,
+        "y": 11
+      },
+      {
+        "x": 19,
+        "y": 14
+      },
+      {
+        "x": 16,
+        "y": 11
+      }
+    ],
+    "length": 4
+  },
   "hero": {
     "id": "brannic",
     "x": 35,

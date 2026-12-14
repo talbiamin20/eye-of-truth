@@ -46,6 +46,41 @@ export type StageSwitches = {
     positions: Array<TilePoint & { id: string }>;
 };
 
+/** One wave: these enemy ids (src/data/enemies.ts), mixed and spawned one by one. */
+export type StageWave = {
+    spawns: Array<{ enemy: string; count: number }>;
+};
+
+/**
+ * A fight against waves. It starts when the king walks into `zone`, or when
+ * the stage event `on` fires (plus `delayMs`). Enemies appear inside `area`.
+ */
+export type StageEncounter = {
+    id: string;
+    zone?: StageWall;
+    on?: string;
+    delayMs?: number;
+    area: StageWall;
+    /** I18n keys shown when it starts and when the last wave falls. */
+    startText?: string;
+    clearText?: string;
+    waves: StageWave[];
+};
+
+/** Pip and the key: he appears on the stage event `appearsOn` and runs. */
+export type StageThief = TilePoint & {
+    id: string;
+    appearsOn: string;
+    /** Pip stays inside this rectangle. */
+    area: StageWall;
+};
+
+/** The rune seal on the gate: rune positions and how long the order is. */
+export type StageSeal = {
+    runes: TilePoint[];
+    length: number;
+};
+
 /** One tileset embedded in a Tiled map. */
 export type StageTileset = {
     /** The tileset's name inside Tiled (not a file name). */
@@ -92,6 +127,12 @@ export type StageData = {
     dark?: boolean;
     /** A switch puzzle that opens the gate instead of a key (stage 4). */
     switches?: StageSwitches;
+    /** Fights against waves of ordinary enemies (phase 5, see WaveDirector). */
+    encounters?: StageEncounter[];
+    /** Someone runs off with the key; the key appears where he is caught. */
+    thief?: StageThief;
+    /** Runes that must be shot in order before the gate opens. */
+    seal?: StageSeal;
     /**
      * Drawn in Tiled: the map gives the floor, walls and positions, and the
      * `walls` list above is ignored. See TiledStageLoader.

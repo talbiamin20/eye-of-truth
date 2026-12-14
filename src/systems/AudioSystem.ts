@@ -39,8 +39,18 @@ const STAGE_SOUNDS: Record<string, string> = {
     'switch-wrong': 'sfx_wrong',
     'switches-solved': 'sfx_gate',
     'item-given': 'sfx_lantern',
-    'bolt-fired': 'sfx_bolt'
+    'bolt-fired': 'sfx_bolt',
+    // Phase 5: waves, coins, powers, puzzles.
+    'enemy-killed': 'sfx_hero_hit',
+    'coin-collected': 'sfx_menu_move',
+    'level-up': 'sfx_star',
+    'wave-started': 'sfx_switch',
+    'thief-caught': 'sfx_key',
+    'seal-solved': 'sfx_gate'
 };
+
+/** The same sound never starts twice closer than this (many coins in one frame). */
+const SAME_SOUND_GAP_MS = 60;
 
 const BOSS_MUSIC = 'music_boss';
 
@@ -57,7 +67,7 @@ class AudioStore {
     private musicKey: string | null = null;
     /** The stage's own music, to come back to after the boss music. */
     private stageMusic: string | null = null;
-    private lastBoltAt = 0;
+    private readonly lastPlayedAt = new Map<string, number>();
 
     init (game: Phaser.Game): void {
         this.game = game;
@@ -113,13 +123,12 @@ class AudioStore {
 
     /** The bolt sound is throttled like the bolt itself. */
     private playStageSfx (key: string): void {
-        if (key === 'sfx_bolt') {
-            const now = this.game?.loop.time ?? 0;
-            if (now - this.lastBoltAt < BOLT_INTERVAL_MS) {
-                return;
-            }
-            this.lastBoltAt = now;
+        const now = this.game?.loop.time ?? 0;
+        const gap = key === 'sfx_bolt' ? BOLT_INTERVAL_MS * 0.7 : SAME_SOUND_GAP_MS;
+        if (now - (this.lastPlayedAt.get(key) ?? Number.NEGATIVE_INFINITY) < gap) {
+            return;
         }
+        this.lastPlayedAt.set(key, now);
         this.playSfx(key);
     }
 

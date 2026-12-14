@@ -1,9 +1,10 @@
 import Phaser from 'phaser';
-import { KING_HEARTS, KING_INVULNERABLE_MS, KING_SPEED } from '../config';
+import { DASH_GHOSTS, DASH_MS, DASH_SPEED, KING_HEARTS, KING_INVULNERABLE_MS, KING_SPEED } from '../config';
 import { characters, walkSheet } from '../data/characters';
 import type { CharacterDef, Direction } from '../data/characters';
 import { Debug } from '../systems/Debug';
 import type { InputSystem } from '../systems/InputSystem';
+import type { RunStats } from '../systems/RunStats';
 
 /** The player's entry in characters data. */
 const KING_CHARACTER_ID = 'king';
@@ -11,6 +12,9 @@ const KING_CHARACTER_ID = 'king';
 // Blink is presentation, not a balance number: four on/off cycles per hit.
 const BLINK_ALPHA = 0.35;
 const BLINK_CYCLES = 4;
+const GHOST_ALPHA = 0.55;
+const GHOST_FADE_MS = 260;
+const GHOST_TINT = 0x9fe8ff;
 
 /**
  * The player. An Arcade sprite moved by velocity from the InputSystem, so
@@ -29,6 +33,13 @@ export class King extends Phaser.Physics.Arcade.Sprite {
     private hearts = KING_HEARTS;
     private invulnerableUntil = 0;
     private blink: Phaser.Tweens.Tween | null = null;
+    /** Powers of the current stage; set by the scene right after creation. */
+    stats: RunStats | null = null;
+    private dashUntil = 0;
+    private lastDashAt = Number.NEGATIVE_INFINITY;
+    private readonly ghosts: Phaser.GameObjects.Image[] = [];
+    private nextGhost = 0;
+    private lastGhostAt = Number.NEGATIVE_INFINITY;
 
     constructor (scene: Phaser.Scene, x: number, y: number, input: InputSystem) {
         const character = characters[KING_CHARACTER_ID];
@@ -49,6 +60,10 @@ export class King extends Phaser.Physics.Arcade.Sprite {
             .setOffset(character.hitbox.offsetX, character.hitbox.offsetY);
         this.setCollideWorldBounds(true);
         this.setDepth(this.y);
+        for (let i = 0; i < DASH_GHOSTS; i++) {
+            this.ghosts.push(scene.add.image(0, 0, walkSheet(character.id), 0)
+                .setOrigin(character.origin.x, character.origin.y).setVisible(false).setTint(GHOST_TINT));
+        }
 
         // Debug-only; no-op in a normal load. addHotkey replaces a registration
         // with the same key, so a scene restart cannot stack old callbacks.
@@ -64,19 +79,69 @@ export class King extends Phaser.Physics.Arcade.Sprite {
     updateMovement (): void {
         const move = this.inputSystem.getMove();
         const moving = move.lengthSq() > 0;
+        const now = this.scene.time.now;
 
         if (moving) {
             // Copy: getMove returns a reused vector owned by InputSystem.
             this.facing.copy(move);
         }
 
-        this.setVelocity(move.x * KING_SPEED, move.y * KING_SPEED);
+        if (this.inputSystem.dashPressed()) {
+            this.tryDash(now);
+        }
+
+        if (now < this.dashUntil) {
+            this.setVelocity(this.facing.x * DASH_SPEED, this.facing.y * DASH_SPEED);
+            this.dropGhost(now);
+        } else {
+            const speed = KING_SPEED * (this.stats?.speedMult ?? 1);
+            this.setVelocity(move.x * speed, move.y * speed);
+        }
 
         const direction = this.facingDirection();
         this.play(this.character.animations[`${moving ? 'walk' : 'idle'}-${direction}`].key, true);
 
         // 2.5D sorting: the lower feet are drawn in front.
         this.setDepth(this.y);
+    }
+
+    /** True while a dash is running (the king cannot be hit). */
+    get dashing (): boolean {
+        return this.scene.time.now < this.dashUntil;
+    }
+
+    /** Heals up to the maximum (the Royal Snack power). */
+    heal (amount: number): void {
+        if (this.hearts <= 0) {
+            return;
+        }
+        this.hearts = Math.min(KING_HEARTS, this.hearts + amount);
+        this.scene.events.emit('hearts-changed', this.hearts, KING_HEARTS);
+    }
+
+    private tryDash (now: number): void {
+        const cooldown = this.stats?.dashCooldownMs ?? Number.POSITIVE_INFINITY;
+        if (now - this.lastDashAt < cooldown || this.hearts <= 0) {
+            return;
+        }
+        this.lastDashAt = now;
+        this.dashUntil = now + DASH_MS;
+        // The dash itself is the dodge: no hit lands while it runs.
+        this.invulnerableUntil = Math.max(this.invulnerableUntil, this.dashUntil);
+        this.scene.events.emit('king-dashed', cooldown);
+    }
+
+    /** One after-image every few frames, reused round-robin. */
+    private dropGhost (now: number): void {
+        if (now - this.lastGhostAt < DASH_MS / DASH_GHOSTS) {
+            return;
+        }
+        this.lastGhostAt = now;
+        const ghost = this.ghosts[this.nextGhost];
+        this.nextGhost = (this.nextGhost + 1) % this.ghosts.length;
+        ghost.setFrame(this.frame.name).setPosition(this.x, this.y)
+            .setDepth(this.y - 1).setAlpha(GHOST_ALPHA).setVisible(true);
+        this.scene.tweens.add({ targets: ghost, alpha: 0, duration: GHOST_FADE_MS, onComplete: () => ghost.setVisible(false) });
     }
 
     /** Removes hearts once, then ignores hits for KING_INVULNERABLE_MS. */
@@ -89,6 +154,7 @@ export class King extends Phaser.Physics.Arcade.Sprite {
         this.hearts = Math.max(0, this.hearts - amount);
         this.invulnerableUntil = now + KING_INVULNERABLE_MS;
         this.startBlink();
+        this.scene.events.emit('king-hurt');
 
         this.scene.events.emit('hearts-changed', this.hearts, KING_HEARTS);
         if (this.hearts === 0) {

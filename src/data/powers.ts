@@ -1,0 +1,70 @@
+import Phaser from 'phaser';
+import {
+    POWER_FIRE_RATE_MULT,
+    POWER_MAGNET_MULT,
+    POWER_SIZE_MULT,
+    POWER_SPEED_MULT
+} from '../config';
+import type { RunStats } from '../systems/RunStats';
+
+/**
+ * One power the king can pick at a level-up. Name and description are I18n
+ * keys; `apply` changes the stage's RunStats. `heal` is special: the scene
+ * restores hearts when it sees it (the king owns his hearts, not the stats).
+ */
+export type PowerDef = {
+    id: string;
+    nameKey: string;
+    descKey: string;
+    /** Card colour; drawn in code. */
+    color: number;
+    /** How many times it can be picked in one stage. */
+    max: number;
+    apply: (stats: RunStats) => void;
+};
+
+/** Dash cooldown after one Hasty Exit pick. Balance-adjacent but a power rule. */
+const DASH_COOLDOWN_MULT = 0.65;
+
+export const POWERS: PowerDef[] = [
+    { id: 'multishot', nameKey: 'power.multishot.name', descKey: 'power.multishot.desc', color: 0xf2c14e, max: 3,
+        apply: (s) => { s.boltsPerShot += 1; } },
+    { id: 'rapid', nameKey: 'power.rapid.name', descKey: 'power.rapid.desc', color: 0x8b5a2b, max: 4,
+        apply: (s) => { s.boltIntervalMs *= POWER_FIRE_RATE_MULT; } },
+    { id: 'damage', nameKey: 'power.damage.name', descKey: 'power.damage.desc', color: 0xd94a4a, max: 3,
+        apply: (s) => { s.bonusDamage += 1; } },
+    { id: 'speed', nameKey: 'power.speed.name', descKey: 'power.speed.desc', color: 0x9b6bd6, max: 3,
+        apply: (s) => { s.speedMult *= POWER_SPEED_MULT; } },
+    { id: 'pierce', nameKey: 'power.pierce.name', descKey: 'power.pierce.desc', color: 0x4fd8e8, max: 3,
+        apply: (s) => { s.pierce += 1; } },
+    { id: 'heal', nameKey: 'power.heal.name', descKey: 'power.heal.desc', color: 0xf07fa0, max: 99,
+        apply: () => undefined },
+    { id: 'orbit', nameKey: 'power.orbit.name', descKey: 'power.orbit.desc', color: 0xbfe8ff, max: 4,
+        apply: (s) => { s.orbiters += 1; } },
+    { id: 'magnet', nameKey: 'power.magnet.name', descKey: 'power.magnet.desc', color: 0xffd700, max: 1,
+        apply: (s) => { s.magnetRange *= POWER_MAGNET_MULT; } },
+    { id: 'size', nameKey: 'power.size.name', descKey: 'power.size.desc', color: 0x66c27a, max: 2,
+        apply: (s) => { s.boltScale *= POWER_SIZE_MULT; } },
+    { id: 'dash', nameKey: 'power.dash.name', descKey: 'power.dash.desc', color: 0x7a8cff, max: 1,
+        apply: (s) => { s.dashCooldownMs *= DASH_COOLDOWN_MULT; } }
+];
+
+export function getPower (id: string): PowerDef {
+    const power = POWERS.find((entry) => entry.id === id);
+    if (!power) {
+        throw new Error(`Unknown power "${id}"`);
+    }
+    return power;
+}
+
+/** Up to `count` different powers that can still be picked, in random order. */
+export function rollPowers (stats: RunStats, count: number): string[] {
+    const open = POWERS.filter((power) => stats.timesPicked(power.id) < power.max).map((power) => power.id);
+    return Phaser.Utils.Array.Shuffle(open).slice(0, count);
+}
+
+/** Records the pick and changes the stats. */
+export function applyPower (stats: RunStats, id: string): void {
+    getPower(id).apply(stats);
+    stats.picks[id] = stats.timesPicked(id) + 1;
+}

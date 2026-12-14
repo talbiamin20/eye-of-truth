@@ -20,7 +20,7 @@ export const BOLT_SPEED = 180; // world pixels per second
 export const BOLT_INTERVAL_MS = 300; // minimum time between shots
 export const BOLT_LIFETIME_MS = 1200; // a bolt returns to the pool after this time
 export const BOLT_DAMAGE = 1; // damage per bolt
-export const BOLT_POOL_SIZE = 20; // bolts created once at startup; no bolts are created while playing
+export const BOLT_POOL_SIZE = 60; // bolts created once at startup; multishot needs more than one per shot
 
 // --- Dialogue ---
 export const TYPEWRITER_CPS = 40; // characters revealed per second
@@ -48,7 +48,7 @@ export const SWITCH_WRONG_MS = 600; // a wrong order flashes red this long, then
 // --- Heroes ---
 export const HERO_CONTACT_DAMAGE = 1; // hearts lost when a hero touches the king
 export const HERO_HIT_FLASH_MS = 100; // how long a hero flashes white after a bolt hits
-export const HERO_BRANNIC_HP = 12; // Brannic, hero 1: twelve bolts to defeat
+export const HERO_BRANNIC_HP = 30; // Brannic, hero 1: the king has powers by now (phase 5)
 export const HERO_SYLWEN_HP = 14; // Sylwen, hero 2
 export const HERO_GRUM_HP = 18; // Grum, hero 3
 export const HERO_NERITH_HP = 16; // Nerith, hero 4
@@ -129,3 +129,78 @@ export const ENDING_HOLD_MS = 2500; // hold E this long to drink
 export const ENDING_TYPE_CPS = 14; // letters per second of the last two lines
 export const ENDING_LINE_PAUSE_MS = 2500; // silence before and between the last lines
 export const ENDING_FADE_MS = 2000; // fade to the credits
+
+// --- Phase 5: auto-aim and dash ---
+export const AUTO_AIM_RANGE = 120; // world pixels; bolts aim at the nearest enemy closer than this
+export const DASH_SPEED = 230; // world pixels per second while dashing
+export const DASH_MS = 160; // dash length
+export const DASH_COOLDOWN_MS = 900; // time between dashes
+export const DASH_GHOSTS = 4; // after-images left behind by one dash
+
+// --- Phase 5: enemies (stats per enemy type live in src/data/enemies.ts) ---
+export const ENEMY_POOL_SIZE = 32; // made once per stage
+export const ENEMY_KNOCKBACK_SPEED = 110; // pushed back this fast when a bolt hits
+export const ENEMY_KNOCKBACK_MS = 110;
+export const ENEMY_SPAWN_MIN_DIST = 70; // world pixels from the king
+export const ENEMY_SPAWN_MAX_DIST = 140;
+export const ENEMY_SPAWN_WARN_MS = 450; // a dust puff marks the spot before the enemy appears
+export const LUNGE_RANGE = 55; // a lunging enemy this close winds up a jump
+export const LUNGE_TELEGRAPH_MS = 450;
+export const LUNGE_SPEED = 150;
+export const LUNGE_MS = 380;
+export const LUNGE_REST_MS = 900;
+export const VILLAGER_HP = 2;
+export const VILLAGER_SPEED = 30;
+export const FLAM_HP = 1;
+export const FLAM_SPEED = 44;
+export const LION_HP = 4;
+export const LION_SPEED = 36;
+export const BIG_LION_HP = 30;
+export const BIG_LION_SPEED = 26;
+
+// --- Phase 5: waves ---
+export const WAVE_SPAWN_GAP_MS = 320; // one enemy of a wave appears every this many ms
+export const WAVE_BREAK_MS = 1800; // pause between two waves (the banner shows)
+
+// --- Phase 5: coins and levels ---
+export const COIN_POOL_SIZE = 60;
+export const COIN_MAGNET_RANGE = 28; // world pixels; coins closer than this fly to the king
+export const COIN_FLY_SPEED = 170;
+export const COIN_PICKUP_RANGE = 6;
+export const COIN_AUTO_PULL_MS = 2500; // a coin left on the floor this long flies to the king by itself
+export const COIN_SCATTER = 10; // world pixels a dropped coin jumps away from the enemy
+export const LEVEL_COINS_BASE = 4; // coins for the first level-up
+export const LEVEL_COINS_STEP = 3; // every next level needs this many more
+
+// --- Phase 5: powers (what one pick adds) ---
+export const POWER_FIRE_RATE_MULT = 0.78; // the bolt interval is multiplied by this
+export const POWER_SPEED_MULT = 1.15;
+export const POWER_SIZE_MULT = 1.4;
+export const POWER_MAGNET_MULT = 2.2;
+export const POWER_HEAL_HEARTS = 2;
+export const MULTISHOT_SPREAD_DEG = 14; // angle between two bolts of one shot
+export const ORBIT_RADIUS = 20; // world pixels around the king
+export const ORBIT_SPEED_DEG = 220; // degrees per second
+export const ORBIT_HIT_COOLDOWN_MS = 450; // one orbiting soul hits the same enemy at most this often
+export const ORBIT_DAMAGE = 1;
+
+// --- Phase 5: feel ---
+export const SHAKE_HIT_MS = 140; // camera shake when the king is hit
+export const SHAKE_HIT_INTENSITY = 0.012;
+export const SHAKE_BIG_MS = 260; // a big enemy falls
+export const SHAKE_BIG_INTENSITY = 0.02;
+export const COMBO_WINDOW_MS = 1600; // kills closer than this in time chain a combo
+export const COMBO_MIN_SHOWN = 3;
+export const BARK_CHANCE = 0.3; // share of spawning enemies that shout a line
+export const BARK_GAP_MS = 2200; // at most one shout this often
+export const BARK_SHOW_MS = 1700;
+
+// --- Phase 5: Pip the thief and the rune seal ---
+export const THIEF_SPEED = 66; // a bit slower than the king
+export const THIEF_FLEE_RANGE = 80; // Pip runs when the king is closer than this
+export const THIEF_TIRED_MS = 9000; // after this long running, Pip slows down
+export const THIEF_TIRED_SPEED = 40;
+export const THIEF_CATCH_RANGE = 10;
+export const SEAL_SHOW_STEP_MS = 650; // one rune of the order lights this long
+export const SEAL_WRONG_SPAWNS = 2; // flame imps summoned by a wrong rune
+export const SEAL_HIT_RANGE = 8; // world pixels: a bolt this close to a rune hits it

@@ -1,11 +1,12 @@
 import Phaser from 'phaser';
-import { BOLT_DAMAGE, TILE_SIZE, WORLD_ZOOM } from '../config';
+import { TILE_SIZE, WORLD_ZOOM } from '../config';
 import { DEFAULT_STAGE_ID, getStage } from '../data/stages';
 import { EnemyProjectilePool } from '../entities/EnemyProjectilePool';
 import { Hero } from '../entities/Hero';
 import { King } from '../entities/King';
 import { PointMarker } from '../entities/PointMarker';
 import { SoulBoltPool } from '../entities/SoulBolt';
+import { Adventure } from '../systems/Adventure';
 import { GameAudio } from '../systems/AudioSystem';
 import { Darkness } from '../systems/Darkness';
 import { DeathRestart } from '../systems/DeathRestart';
@@ -14,6 +15,7 @@ import { FightController } from '../systems/FightController';
 import { GameState } from '../systems/GameState';
 import { InputSystem } from '../systems/InputSystem';
 import { StageInteractions } from '../systems/StageInteractions';
+import { StagePuzzles } from '../systems/StagePuzzles';
 import { TutorialPrompts } from '../systems/TutorialPrompts';
 import { loadStage } from '../systems/StageLoader';
 import { loadTiledStage } from '../systems/TiledStageLoader';
@@ -42,6 +44,9 @@ export class StageScene extends Phaser.Scene {
     private point: PointMarker | null = null;
     private death: DeathRestart | null = null;
     private darkness: Darkness | null = null;
+    private adventure: Adventure | null = null;
+    private puzzles: StagePuzzles | null = null;
+    private readonly aimVector = new Phaser.Math.Vector2();
     private dialogueOpen = false;
 
     /** The UI announces dialogue state on this scene's emitter (see UIScene). */
@@ -123,12 +128,17 @@ export class StageScene extends Phaser.Scene {
         const interactions = new StageInteractions(this, data, king, inputSystem, stage.npcs);
         this.interactions = interactions;
 
-        const bolts = new SoulBoltPool(this, stage.walls, interactions.blockers);
+        const adventure = new Adventure(this, data, king, stage.walls, interactions.blockers);
+        this.adventure = adventure;
+        const bolts = new SoulBoltPool(this, stage.walls, interactions.blockers, adventure.stats);
         this.bolts = bolts;
+        adventure.bindBolts(bolts);
+        this.puzzles = new StagePuzzles(this, data, king, stage.walls, bolts, adventure.waves);
 
         const enemyShots = new EnemyProjectilePool(this, king, stage.walls, interactions.blockers);
         this.enemyShots = enemyShots;
         const hero = this.createHero(data, king, stage.walls, bolts, enemyShots);
+        adventure.setHero(hero);
         this.fight = new FightController(this, hero, data.hero?.id ?? null, heroZoneRect(data));
         this.point = data.point ? new PointMarker(this, data.point) : null;
         this.darkness = data.dark ? new Darkness(this) : null;
@@ -165,13 +175,10 @@ export class StageScene extends Phaser.Scene {
         interactions.update(this.dialogueOpen);
         hero?.update(delta);
         point?.update(king.x, king.y, inputSystem.interactHeld(), delta);
-        const fired = bolts.fire(
-            inputSystem.attackHeld(),
-            king.x,
-            king.y,
-            king.facing,
-            this.time.now
-        );
+        this.adventure?.update(delta, this.time.now, !this.dialogueOpen);
+        this.puzzles?.update(delta);
+        const aim = this.adventure ? this.adventure.aim(this.aimVector) : king.facing;
+        const fired = bolts.fire(inputSystem.attackHeld(), king.x, king.y - 4, aim, this.time.now);
         if (fired) {
             this.events.emit('bolt-fired');
         }
@@ -219,8 +226,9 @@ export class StageScene extends Phaser.Scene {
 
         // A bolt that reaches the hero is spent: damage it, then pool the bolt.
         this.physics.add.overlap(bolts.group, hero, (objectA, objectB) => {
-            bolts.recycle(bolts.boltFrom(objectA, objectB));
-            hero.takeDamage(BOLT_DAMAGE);
+            if (bolts.strike(bolts.boltFrom(objectA, objectB), hero)) {
+                hero.takeDamage(bolts.damage);
+            }
         });
 
         return hero;
@@ -243,6 +251,8 @@ export class StageScene extends Phaser.Scene {
             this.point = null;
             this.death = null;
             this.darkness = null;
+            this.adventure = null;
+            this.puzzles = null;
         });
     }
 }

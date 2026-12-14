@@ -1,0 +1,203 @@
+import Phaser from 'phaser';
+import {
+    ENEMY_KNOCKBACK_MS,
+    ENEMY_KNOCKBACK_SPEED,
+    HERO_HIT_FLASH_MS,
+    LUNGE_MS,
+    LUNGE_RANGE,
+    LUNGE_REST_MS,
+    LUNGE_SPEED,
+    LUNGE_TELEGRAPH_MS,
+    TELEGRAPH_BLINK_MS
+} from '../config';
+import { characters, walkSheet } from '../data/characters';
+import type { Direction } from '../data/characters';
+import type { EnemyDef } from '../data/enemies';
+import { blinkAlpha } from './patterns/HeroPattern';
+
+type EnemyState = 'chase' | 'knock' | 'windup' | 'leap' | 'rest';
+
+/** A resting lunger keeps creeping at this share of its speed. */
+const REST_SPEED_SHARE = 0.3;
+const WINDUP_ALPHA = 0.4;
+const MOVING_SPEED_SQ = 1;
+
+/**
+ * One wave enemy. Members are made once by the EnemyPool and reused: `spawn`
+ * gives one a type and puts it in play, `hit` hurts it, and at zero hp it
+ * leaves play and announces `enemy-killed` on the Stage scene.
+ */
+export class Enemy extends Phaser.Physics.Arcade.Sprite {
+    def: EnemyDef | null = null;
+    private hp = 0;
+    private mode: EnemyState = 'chase';
+    private stateMs = 0;
+    private flashMs = 0;
+    private readonly heading = new Phaser.Math.Vector2();
+
+    constructor (scene: Phaser.Scene) {
+        super(scene, 0, 0, walkSheet('villager4'));
+        scene.add.existing(this);
+        scene.physics.add.existing(this);
+        this.setOrigin(0.5, 1);
+        this.disableBody(true, true);
+    }
+
+    get alive (): boolean {
+        return this.active && this.def !== null && this.hp > 0;
+    }
+
+    spawn (def: EnemyDef, x: number, y: number): void {
+        const character = characters[def.texture];
+        this.def = def;
+        this.hp = def.hp;
+        this.mode = 'chase';
+        this.stateMs = 0;
+        this.flashMs = 0;
+
+        this.enableBody(true, x, y, true, true);
+        this.setTexture(walkSheet(def.texture)).setScale(def.scale).setAlpha(1);
+        this.restoreTint();
+        const box = character.hitbox;
+        this.setBodySize(box.w, box.h, false).setOffset(box.offsetX, box.offsetY);
+        this.setDepth(this.y);
+    }
+
+    /** Called every frame by the pool. `target` is the king's feet. */
+    tick (delta: number, targetX: number, targetY: number): void {
+        if (!this.alive) {
+            return;
+        }
+
+        this.stateMs += delta;
+        this.updateFlash(delta);
+        this.think(targetX, targetY);
+        this.animate(targetX, targetY);
+        this.setDepth(this.y);
+    }
+
+    /** A bolt or an orbiting soul connected. Returns true when it died. */
+    hit (damage: number, fromX: number, fromY: number): boolean {
+        if (!this.alive) {
+            return false;
+        }
+
+        this.hp -= damage;
+        this.flashMs = HERO_HIT_FLASH_MS;
+        this.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
+
+        if (this.hp <= 0) {
+            this.die();
+            return true;
+        }
+
+        // Big enemies do not stagger, so the mini-boss keeps its menace.
+        if (!this.def?.big) {
+            this.heading.set(this.x - fromX, this.y - fromY).normalize();
+            this.setVelocity(this.heading.x * ENEMY_KNOCKBACK_SPEED, this.heading.y * ENEMY_KNOCKBACK_SPEED);
+            this.enter('knock');
+        }
+        return false;
+    }
+
+    /** Out of play without a reward (a stage reset). */
+    park (): void {
+        this.def = null;
+        this.hp = 0;
+        this.disableBody(true, true);
+    }
+
+    private die (): void {
+        const def = this.def;
+        this.hp = 0;
+        this.disableBody(true, true);
+        if (def) {
+            this.scene.events.emit('enemy-killed', this.x, this.y - 6 * def.scale, def);
+        }
+        this.def = null;
+    }
+
+    private think (tx: number, ty: number): void {
+        const def = this.def as EnemyDef;
+        const speed = def.speed;
+
+        switch (this.mode) {
+            case 'knock':
+                if (this.stateMs >= ENEMY_KNOCKBACK_MS) {
+                    this.enter('chase');
+                }
+                return;
+            case 'windup':
+                this.setVelocity(0, 0);
+                this.setAlpha(blinkAlpha(this.stateMs, TELEGRAPH_BLINK_MS, WINDUP_ALPHA));
+                if (this.stateMs >= LUNGE_TELEGRAPH_MS) {
+                    this.setAlpha(1);
+                    this.heading.set(tx - this.x, ty - this.y).normalize();
+                    this.enter('leap');
+                }
+                return;
+            case 'leap':
+                this.setVelocity(this.heading.x * LUNGE_SPEED, this.heading.y * LUNGE_SPEED);
+                if (this.stateMs >= LUNGE_MS) {
+                    this.enter('rest');
+                }
+                return;
+            case 'rest':
+                this.moveToward(tx, ty, speed * REST_SPEED_SHARE);
+                if (this.stateMs >= LUNGE_REST_MS) {
+                    this.enter('chase');
+                }
+                return;
+            case 'chase':
+                this.moveToward(tx, ty, speed);
+                if (def.behaviour === 'lunge' && Phaser.Math.Distance.Between(this.x, this.y, tx, ty) < LUNGE_RANGE * def.scale) {
+                    this.enter('windup');
+                }
+        }
+    }
+
+    private moveToward (tx: number, ty: number, speed: number): void {
+        this.heading.set(tx - this.x, ty - this.y);
+        if (this.heading.lengthSq() < 1) {
+            this.setVelocity(0, 0);
+            return;
+        }
+        this.heading.normalize();
+        this.setVelocity(this.heading.x * speed, this.heading.y * speed);
+    }
+
+    private animate (tx: number, ty: number): void {
+        const def = this.def as EnemyDef;
+        const body = this.body as Phaser.Physics.Arcade.Body;
+        const moving = body.velocity.lengthSq() > MOVING_SPEED_SQ;
+        const dx = moving ? body.velocity.x : tx - this.x;
+        const dy = moving ? body.velocity.y : ty - this.y;
+        const direction: Direction = Math.abs(dx) > Math.abs(dy)
+            ? (dx < 0 ? 'left' : 'right')
+            : (dy < 0 ? 'up' : 'down');
+        const animations = characters[def.texture].animations;
+        this.play(animations[`${moving ? 'walk' : 'idle'}-${direction}`].key, true);
+    }
+
+    private updateFlash (delta: number): void {
+        if (this.flashMs <= 0) {
+            return;
+        }
+        this.flashMs -= delta;
+        if (this.flashMs <= 0) {
+            this.restoreTint();
+        }
+    }
+
+    private restoreTint (): void {
+        this.clearTint();
+        if (this.def && this.def.tint !== 0xffffff) {
+            this.setTint(this.def.tint);
+        }
+    }
+
+    private enter (state: EnemyState): void {
+        this.mode = state;
+        this.stateMs = 0;
+    }
+}

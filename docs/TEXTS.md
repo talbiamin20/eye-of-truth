@@ -119,6 +119,68 @@ Pip the fox does not speak. Show a "!" bubble and let it lead the player toward 
 | end.immortal | You are immortal. | أنت خالد. |
 | end.alone | Forever is a long time to be alone. | الأبد وقت طويل حين تكون وحيدًا. |
 
+## Adventure update: HUD and flow (phase 5)
+
+| Key | English | Arabic |
+|---|---|---|
+| ui.tagline | A king. A star. A very bad idea. | ملك. نجمة. وفكرة سيئة جدًا. |
+| ui.menu_hint | Arrows to choose  ·  Enter to confirm | الأسهم للاختيار  ·  Enter للتأكيد |
+| tut.dash | Dash: Shift (you can't be hit while dashing) | اندفاع: Shift (لا يصيبك شيء أثناء الاندفاع) |
+| tut.aim | Bolts aim at the nearest enemy by themselves | السهام تتجه وحدها نحو أقرب عدو |
+| ui.wave | Wave {n} / {total} | الموجة {n} / {total} |
+| ui.wave_clear | Wave cleared! | صُدّت الموجة! |
+| ui.mob_clear | The mob ran home for dinner. | عاد الغاضبون إلى بيوتهم لتناول العشاء. |
+| ui.level | Lv {n} | مستوى {n} |
+| ui.level_up | LEVEL UP! The crown demands a new power | مستوى جديد! التاج يطلب قوة جديدة |
+| ui.pick_hint | Press 1, 2 or 3  ·  or arrows + Enter | اضغط 1 أو 2 أو 3  ·  أو الأسهم ثم Enter |
+| ui.combo | Combo x{n} | سلسلة x{n} |
+| ui.thief | Pip stole the key! Catch that fox! | بيب سرق المفتاح! أمسك بذلك الثعلب! |
+| ui.thief_caught | Got you, Pip! The key is yours. | أمسكتك يا بيب! المفتاح لك. |
+| ui.seal | Rune seal! Watch the order, then shoot the runes. | ختم الرموز! راقب الترتيب ثم أطلق على الرموز. |
+| ui.seal_wrong | Wrong rune! The gate giggles and calls for help. | رمز خاطئ! البوابة تضحك وتستدعي المساعدة. |
+| ui.seal_open | The seal breaks! | انكسر الختم! |
+| ui.guards | Brannic: Guards! Protect the... uh... me! | برانيك: أيها الحراس! احموا... أمم... احموني! |
+
+## Powers (pick one of three)
+
+| Key | English | Arabic |
+|---|---|---|
+| power.multishot.name | Royal Decree | مرسوم ملكي |
+| power.multishot.desc | +1 bolt per shot | +1 سهم في كل طلقة |
+| power.rapid.name | Too Much Coffee | قهوة أكثر من اللازم |
+| power.rapid.desc | Shoot 22% faster | إطلاق أسرع بنسبة 22% |
+| power.damage.name | Heavy Crown | تاج ثقيل |
+| power.damage.desc | +1 damage per bolt | +1 ضرر لكل سهم |
+| power.speed.name | Velvet Slippers | خُفّ مخملي |
+| power.speed.desc | Walk 15% faster | مشي أسرع بنسبة 15% |
+| power.pierce.name | Divine Right | الحق الإلهي |
+| power.pierce.desc | Bolts fly through one more enemy | السهام تخترق عدوًا إضافيًا |
+| power.heal.name | Royal Snack | وجبة ملكية خفيفة |
+| power.heal.desc | Heal 2 hearts. Crumbs everywhere. | استعد قلبين. والفتات في كل مكان. |
+| power.orbit.name | Spinning Courtiers | حاشية دوّارة |
+| power.orbit.desc | +1 soul circles you and hurts enemies | +1 روح تدور حولك وتؤذي الأعداء |
+| power.magnet.name | Greedy Hands | أيدٍ طمّاعة |
+| power.magnet.desc | Coins fly to you from far away | العملات تطير إليك من بعيد |
+| power.size.name | Big Ego | غرور كبير |
+| power.size.desc | Bigger bolts, easier hits | سهام أكبر وإصابة أسهل |
+| power.dash.name | Hasty Exit | انسحاب سريع |
+| power.dash.desc | Dash cooldown 35% shorter | وقت انتظار الاندفاع أقصر بنسبة 35% |
+
+## Enemy shouts (random, while they spawn)
+
+| Key | English | Arabic |
+|---|---|---|
+| bark.1 | For the turnips! | من أجل اللفت! |
+| bark.2 | Down with taxes! | فلتسقط الضرائب! |
+| bark.3 | I left the stove on for this! | تركتُ الفرن مشتعلًا من أجل هذا! |
+| bark.4 | My cat is braver than you! | قطتي أشجع منك! |
+| bark.5 | Sorry, Majesty! (not sorry) | آسف يا مولاي! (لستُ آسفًا) |
+| bark.6 | Is that a crown or a hat? | هل هذا تاج أم قبعة؟ |
+| bark.7 | ROAR! (it means hello) | زئيييير! (يعني مرحبًا) |
+| bark.8 | Fire is my love language! | النار هي لغة حبي! |
+| bark.9 | My pitchfork is new! | مذراتي جديدة! |
+| bark.10 | Mom said I could fight the king! | أمي قالت إنني أستطيع قتال الملك! |
+
 ## Notes for the team
 
 - Have a native Arabic speaker on the team read the Arabic lines once and fix any line that sounds unnatural. Changing a line means changing one cell here, then the JSON.

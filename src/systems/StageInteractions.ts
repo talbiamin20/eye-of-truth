@@ -29,7 +29,12 @@ export class StageInteractions {
     private readonly king: King;
     private readonly input: InputSystem;
     private readonly npcs: Npc[];
-    private readonly key: Key | null;
+    private key: Key | null;
+    /** The stage has a key somewhere (on the floor, or carried by a thief). */
+    private readonly expectsKey: boolean;
+    /** The gate also needs the rune seal broken (phase 5). */
+    private readonly sealed: boolean;
+    private sealSolved = false;
     private readonly gate: Gate | null;
     private readonly puzzle: SwitchPuzzle | null;
 
@@ -53,6 +58,16 @@ export class StageInteractions {
         }
     };
 
+    /** The thief was caught: the key drops where he stood. */
+    private readonly onThiefCaught = (x: number, y: number): void => {
+        this.key ??= new Key(this.scene, x, y);
+    };
+
+    private readonly onSealSolved = (): void => {
+        this.sealSolved = true;
+        this.gate?.open();
+    };
+
     /** A stage with a switch puzzle opens its gate when the puzzle is solved. */
     private readonly onSwitchesSolved = (): void => {
         this.gate?.open();
@@ -70,7 +85,10 @@ export class StageInteractions {
         this.input = input;
         this.npcs = npcs;
 
-        this.key = data.key
+        this.expectsKey = Boolean(data.key || data.thief);
+        this.sealed = Boolean(data.seal);
+        // A thief carries the key; it only appears when he is caught.
+        this.key = data.key && !data.thief
             ? new Key(
                 scene,
                 data.key.x * TILE_SIZE + TILE_SIZE / 2,
@@ -88,6 +106,8 @@ export class StageInteractions {
         scene.events.on('key-collected', this.onKeyCollected);
         scene.events.on('switches-solved', this.onSwitchesSolved);
         scene.events.on('dialogue-finished', this.onDialogueFinished);
+        scene.events.on('thief-caught', this.onThiefCaught);
+        scene.events.on('seal-solved', this.onSealSolved);
         scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.release());
 
         // Registered on every stage so the callback never points at an old one.
@@ -112,12 +132,16 @@ export class StageInteractions {
         }
 
         if (this.hasKey) {
-            gate.open();
+            if (this.sealed && !this.sealSolved) {
+                this.scene.events.emit('seal-requested');
+            } else {
+                gate.open();
+            }
             return;
         }
 
         // "Find the key" would be wrong on a stage that has no key.
-        if (this.key) {
+        if (this.expectsKey) {
             gate.onBlocked();
         }
     }
@@ -127,7 +151,7 @@ export class StageInteractions {
      * without solving the puzzle. Stages with a key ignore it.
      */
     private debugOpenGate (): void {
-        if (this.gate && !this.key) {
+        if (this.gate && (!this.expectsKey || this.sealed)) {
             this.gate.open();
         }
     }
@@ -181,6 +205,8 @@ export class StageInteractions {
         this.scene.events.off('key-collected', this.onKeyCollected);
         this.scene.events.off('switches-solved', this.onSwitchesSolved);
         this.scene.events.off('dialogue-finished', this.onDialogueFinished);
+        this.scene.events.off('thief-caught', this.onThiefCaught);
+        this.scene.events.off('seal-solved', this.onSealSolved);
         this.hintTarget = null;
         this.hasKey = false;
     }

@@ -287,3 +287,16 @@ Deadline is 14 December and the team has only about 3 days with AI help. **Never
 1. Are code-drawn effects (glow, particles, lights) allowed as "visuals made without AI"? Assumed yes, since they are code effects, not AI-generated images. Worth one question to the organizers.
 2. Is the king sprite hand-made or taken from a pack?
 3. The Arabic title "عين الحقيقة" is a proposal. Confirm it or replace it.
+
+---
+
+## 14. Adventure update (decided by the human, 14 Dec 2026)
+
+The human asked for more adventure, humour, puzzles and a deeper fight. This section overrides sections 4 and 7 where they disagree. Plan and numbers: `docs/plans/phase-5-adventure.md`.
+
+- **Waves before the boss.** A stage may hold `encounters`: a trigger (a zone, or a stage event plus a delay) and a list of waves of ordinary enemies (angry villagers, flame imps, lions, a big lion). These are the "ordinary people of the kingdom" of section 1, played for laughs: they shout silly lines.
+- **Coins and powers.** Every enemy drops coins. Coins fill a level bar; each level pauses the game and offers **three powers**, the player picks one. Powers last until the end of the stage (they reset on the next stage and on a retry). The coin total is kept for the run.
+- **Fighting.** Soul bolts aim at the nearest enemy in range (otherwise the facing). **Shift dashes** with a short invulnerability. Powers add multishot, pierce, damage, fire rate, bolt size, speed, healing, coin magnet and orbiting souls.
+- **Puzzles in stage 1.** Pip the fox steals the key and must be caught. The gate is sealed by runes: watch the order, shoot the runes in that order; a wrong rune summons two flame imps.
+- **Brannic** has more health (the king has powers now) and calls one wave of guards during the fight.
+- **Title screen**: a living code-drawn backdrop and a funny chase across the bottom.

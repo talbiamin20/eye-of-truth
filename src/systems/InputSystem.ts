@@ -19,6 +19,7 @@ export class InputSystem {
     private readonly wasd: WasdKeys;
     private readonly interactKey: Phaser.Input.Keyboard.Key;
     private readonly pauseKey: Phaser.Input.Keyboard.Key;
+    private readonly dashKey: Phaser.Input.Keyboard.Key;
     private readonly move = new Phaser.Math.Vector2();
     /** Set while the Space that closed a dialogue is still held (see below). */
     private attackBlocked = false;
@@ -33,6 +34,7 @@ export class InputSystem {
         this.wasd = keyboard.addKeys('W,A,S,D') as WasdKeys;
         this.interactKey = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.E);
         this.pauseKey = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
+        this.dashKey = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SHIFT);
     }
 
     /**
@@ -99,6 +101,11 @@ export class InputSystem {
     /** E is down right now: holding it activates a star point. */
     interactHeld (): boolean {
         return this.enabled && this.interactKey.isDown;
+    }
+
+    /** Shift went down this frame: dash (phase 5). */
+    dashPressed (): boolean {
+        return Phaser.Input.Keyboard.JustDown(this.dashKey) && this.enabled;
     }
 
     pausePressed (): boolean {

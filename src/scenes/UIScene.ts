@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH, GATE_MESSAGE_MS, KING_HEARTS } from '../config';
+import { AdventureHud } from '../systems/AdventureHud';
 import { BottleGraphic } from '../systems/BottleGraphic';
 import { Debug } from '../systems/Debug';
 import { GameState } from '../systems/GameState';
@@ -48,6 +49,7 @@ export class UIScene extends Phaser.Scene {
     private dialogue!: DialogueBox;
     private hint!: InteractHint;
     private pointHint!: InteractHint;
+    private adventureHud!: AdventureHud;
 
     private readonly onLanguageChanged = (): void => {
         this.title.setText(I18n.t('ui.title'));
@@ -55,6 +57,7 @@ export class UIScene extends Phaser.Scene {
         this.hint.refreshLanguage();
         this.pointHint.refreshLanguage();
         this.hudMessage.refreshLanguage();
+        this.adventureHud.refreshLanguage();
     };
 
     constructor () {
@@ -83,10 +86,13 @@ export class UIScene extends Phaser.Scene {
         this.createDialogue();
         this.hint = new InteractHint(this, this.scene.get<Phaser.Scene>('Stage'));
         this.pointHint = new InteractHint(this, this.scene.get<Phaser.Scene>('Stage'), 'tut.point_hold');
+        this.adventureHud = new AdventureHud(this, this.scene.get<Phaser.Scene>('Stage'));
         this.listenToStage();
         I18n.events.on('language-changed', this.onLanguageChanged);
         Debug.addHotkey('L', 'language', () => I18n.toggle());
         Debug.init(this);
+        // The Stage was built first; now it may announce coins and the level.
+        this.scene.get<Phaser.Scene>('Stage').events.emit('hud-ready');
     }
 
     update (_time: number, delta: number): void {

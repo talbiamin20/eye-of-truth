@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { BOLT_INTERVAL_MS, BOLT_LIFETIME_MS, BOLT_POOL_SIZE, BOLT_SPEED } from '../config';
+import { BOLT_DAMAGE, BOLT_LIFETIME_MS, BOLT_POOL_SIZE, BOLT_SPEED, MULTISHOT_SPREAD_DEG } from '../config';
+import type { RunStats } from '../systems/RunStats';
 import type { StageWalls } from '../systems/StageLoader';
 
 /** A bolt is an Arcade image. Every member is made once, before play starts. */
@@ -20,13 +21,20 @@ export class SoulBoltPool {
     readonly group: Phaser.Physics.Arcade.Group;
 
     private readonly expiry = new WeakMap<Bolt, number>();
+    /** Enemies a bolt may still fly through, and the ones it already hit. */
+    private readonly pierceLeft = new WeakMap<Bolt, number>();
+    private readonly struck = new WeakMap<Bolt, Set<object>>();
+    private readonly stats: RunStats;
+    private readonly aim = new Phaser.Math.Vector2();
     private lastFiredAt = Number.NEGATIVE_INFINITY;
 
     constructor (
         scene: Phaser.Scene,
         walls: StageWalls,
-        blockers: Phaser.GameObjects.GameObject[] = []
+        blockers: Phaser.GameObjects.GameObject[],
+        stats: RunStats
     ) {
+        this.stats = stats;
         this.group = scene.physics.add.group({
             defaultKey: 'bolt',
             maxSize: BOLT_POOL_SIZE,
@@ -37,6 +45,7 @@ export class SoulBoltPool {
         for (let i = 0; i < BOLT_POOL_SIZE; i++) {
             const bolt = this.group.create(0, 0, 'bolt') as Bolt;
             bolt.disableBody(true, true);
+            this.struck.set(bolt, new Set());
         }
 
         // A closed gate stops bolts as well. One collider per target, because
@@ -62,23 +71,72 @@ export class SoulBoltPool {
     }
 
     /**
-     * Fires one bolt along `facing` if attack is held and the interval passed.
-     * Returns false when held but throttled or when every bolt is in flight.
+     * Fires one shot along `aim` (a unit vector) if attack is held and the
+     * interval passed: `boltsPerShot` bolts fanned around it. Returns false
+     * when held but throttled or when every bolt is in flight.
      */
-    fire (held: boolean, x: number, y: number, facing: Phaser.Math.Vector2, now: number): boolean {
-        if (!held || now - this.lastFiredAt < BOLT_INTERVAL_MS) {
-            return false;
-        }
-
-        const bolt = this.group.getFirstDead(false) as Bolt | null;
-        if (!bolt) {
+    fire (held: boolean, x: number, y: number, aim: Phaser.Math.Vector2, now: number): boolean {
+        const stats = this.stats;
+        if (!held || now - this.lastFiredAt < stats.boltIntervalMs) {
             return false;
         }
 
         this.lastFiredAt = now;
+        const count = stats.boltsPerShot;
+        const base = Math.atan2(aim.y, aim.x);
+        const spread = Phaser.Math.DegToRad(MULTISHOT_SPREAD_DEG);
+        let fired = false;
+        for (let i = 0; i < count; i++) {
+            const angle = base + (i - (count - 1) / 2) * spread;
+            fired = this.launch(x, y, this.aim.setToPolar(angle, 1), now) || fired;
+        }
+        return fired;
+    }
+
+    /** Damage of one bolt with the current powers. */
+    get damage (): number {
+        return BOLT_DAMAGE + this.stats.bonusDamage;
+    }
+
+    /**
+     * A bolt touched `target`. Returns true when it should hurt it (a bolt hurts
+     * each target once); the bolt is spent unless it can still pierce.
+     */
+    strike (bolt: Bolt, target: object): boolean {
+        const struck = this.struck.get(bolt);
+        if (!bolt.active || !struck || struck.has(target)) {
+            return false;
+        }
+        struck.add(target);
+        const left = this.pierceLeft.get(bolt) ?? 0;
+        if (left <= 0) {
+            this.recycle(bolt);
+        } else {
+            this.pierceLeft.set(bolt, left - 1);
+        }
+        return true;
+    }
+
+    /** Calls back for every bolt in flight (the rune seal checks them). */
+    forEachActive (callback: (bolt: Bolt) => void): void {
+        for (const child of this.group.getChildren()) {
+            if (child.active) {
+                callback(child as Bolt);
+            }
+        }
+    }
+
+    private launch (x: number, y: number, direction: Phaser.Math.Vector2, now: number): boolean {
+        const bolt = this.group.getFirstDead(false) as Bolt | null;
+        if (!bolt) {
+            return false;
+        }
         bolt.enableBody(true, x, y, true, true);
-        bolt.setVelocity(facing.x * BOLT_SPEED, facing.y * BOLT_SPEED);
+        bolt.setScale(this.stats.boltScale);
+        bolt.setVelocity(direction.x * BOLT_SPEED, direction.y * BOLT_SPEED);
         this.expiry.set(bolt, now + BOLT_LIFETIME_MS);
+        this.pierceLeft.set(bolt, this.stats.pierce);
+        this.struck.get(bolt)?.clear();
         return true;
     }
 

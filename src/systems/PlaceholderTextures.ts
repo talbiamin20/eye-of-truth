@@ -107,6 +107,35 @@ export function createPlaceholderTextures (scene: Phaser.Scene): void {
     addTexture(scene, 'heart_empty', 8, 8, (graphics) => {
         drawHeartOutline(graphics);
     });
+
+    createAdventureTextures(scene);
+}
+
+/** Phase 5 stand-ins: coin, spark, orbiting soul, rune, power-card gem. */
+function createAdventureTextures (scene: Phaser.Scene): void {
+    addTexture(scene, 'coin', 6, 6, (g) => {
+        g.fillStyle(0xb8860b, 1).fillCircle(3, 3, 3);
+        g.fillStyle(0xffd75e, 1).fillCircle(3, 3, 2.2);
+        g.fillStyle(0xfff4c2, 1).fillRect(2, 1, 1, 2);
+    });
+    addTexture(scene, 'spark', 4, 4, (g) => {
+        g.fillStyle(0xffffff, 1).fillRect(1, 0, 2, 4).fillRect(0, 1, 4, 2);
+    });
+    addTexture(scene, 'orbit_soul', 8, 8, (g) => {
+        g.fillStyle(0x4fd8e8, 0.5).fillCircle(4, 4, 4);
+        g.fillStyle(0xe8fbff, 1).fillCircle(4, 4, 2);
+    });
+    addTexture(scene, 'rune', 12, 12, (g) => {
+        g.fillStyle(0x2a2238, 1).fillCircle(6, 6, 6);
+        g.lineStyle(1, 0xffffff, 1).strokeCircle(6, 6, 5);
+        g.fillStyle(0xffffff, 1).fillTriangle(6, 2, 9, 8, 3, 8).fillRect(5, 8, 2, 2);
+    });
+    // Big soft dot for the title backdrop's stars and moon glow.
+    addTexture(scene, 'glow', 32, 32, (g) => {
+        for (let r = 16; r > 0; r -= 2) {
+            g.fillStyle(0xffffff, 0.06).fillCircle(16, 16, r);
+        }
+    });
 }
 
 function addTexture (
