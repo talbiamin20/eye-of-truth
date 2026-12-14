@@ -135,6 +135,11 @@ export class StageScene extends Phaser.Scene {
             return;
         }
 
+        if (inputSystem.pausePressed()) {
+            this.openPause();
+            return;
+        }
+
         king.updateMovement();
         // A fallen king waits for E (the stage restarts); nothing else runs.
         if (death?.update()) {
@@ -155,6 +160,16 @@ export class StageScene extends Phaser.Scene {
         );
         bolts.update(this.time.now);
         Debug.setActiveBolts(bolts.countActive());
+    }
+
+    /** Esc: the world and the HUD stop under the pause screen. */
+    private openPause (): void {
+        if (this.death?.update()) {
+            return;
+        }
+        this.scene.pause();
+        this.scene.pause('UI');
+        this.scene.launch('Pause');
     }
 
     /**

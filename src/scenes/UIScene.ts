@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_HEIGHT, GAME_WIDTH, GATE_MESSAGE_MS, KING_HEARTS } from '../config';
+import { GATE_MESSAGE_MS, KING_HEARTS } from '../config';
 import { Debug } from '../systems/Debug';
 import { DialogueBox } from '../systems/DialogueBox';
 import type { DialogueLine } from '../systems/DialogueBox';
@@ -16,7 +16,6 @@ const HEART_X = 16;
 const HEART_Y = 56;
 const KEY_ICON_X = 176;
 const KEY_ICON_Y = 62;
-const DEAD_FONT_SIZE = 64;
 
 /** Debug-only sample conversation: Sir Cassian's five lines (docs/TEXTS.md). */
 const TEST_DIALOGUE: DialogueLine[] = [
@@ -36,7 +35,6 @@ export class UIScene extends Phaser.Scene {
     private keyIcon!: Phaser.GameObjects.Image;
     private heroBar!: HeroHealthBar;
     private hudMessage!: HudMessage;
-    private deadText: Phaser.GameObjects.Text | null = null;
     private dialogue!: DialogueBox;
     private hint!: InteractHint;
     private pointHint!: InteractHint;
@@ -119,7 +117,6 @@ export class UIScene extends Phaser.Scene {
         const onPlayerDied = (): void => {
             // A death mid-fight resets the hero (Task 2.5), so its bar goes too.
             this.heroBar.hide();
-            this.showDead();
         };
 
         const onDialogueRequested = (lines: DialogueLine[]): void => {
@@ -178,7 +175,6 @@ export class UIScene extends Phaser.Scene {
             // input back even if the scene stops mid-conversation.
             this.dialogue.close();
             this.hearts = [];
-            this.deadText = null;
         });
     }
 
@@ -188,24 +184,5 @@ export class UIScene extends Phaser.Scene {
             heart.setTexture(index < current ? 'heart_full' : 'heart_empty');
             heart.setVisible(index < max);
         });
-
-        if (current > 0) {
-            this.deadText?.setVisible(false);
-        }
-    }
-
-    /** Temporary death marker, replaced by the real Death screen later. */
-    private showDead (): void {
-        if (this.deadText) {
-            this.deadText.setVisible(true);
-            return;
-        }
-
-        this.deadText = this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2, 'DEAD', {
-            fontFamily: 'Cairo',
-            fontStyle: 'bold',
-            fontSize: `${DEAD_FONT_SIZE}px`,
-            color: '#ffffff'
-        }).setOrigin(0.5);
     }
 }

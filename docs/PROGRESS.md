@@ -3,7 +3,7 @@
 Last updated: Monday 14 December 2026
 Deadline: Monday 14 December 2026, 23:00 Algeria time (internal target 18:00)
 Current branch: `phase-4-content`
-Current plan: `docs/plans/phase-4.md` (S.1, S.3 done)
+Current plan: `docs/plans/phase-4.md` (S.1, S.3, S.5-S.8 done)
 Phases 0 and 1 in full: `docs/PROGRESS_ARCHIVE.md`.
 
 ## Where we are
@@ -13,6 +13,8 @@ Phase 2 code is done; the 2.9 play-through timing is waiting for the human. Stag
 **S.1 (14 Dec):** stages 1-5 run in order from the five Tiled maps (`?debug&stage=stageN` jumps); after stage 5 a placeholder ending (closed star, E = new game, `GameState` reset). Heroes 2-5 are a TEMP `charge` block in `heroes.ts` and `config.ts` (placeholder sprite, like Fenn, Dorrin, Marla). Debug `G` opens the gate of a keyless stage (stage 4 until S.3).
 
 **S.3 (14 Dec):** stage 4 switch puzzle. The king steps on the floor switches (GAME_DESIGN says "step on"; no E press, so no new text key). Order is `switches.order` in `stage4.json`; positions come from the Tiled objects `switch_<id>`. Wrong order: all three flash red and reset (`switch-wrong`, no message text). Right order opens the gate (`switches-solved`). A keyless gate no longer says "find the key". Debug: `window.game` exists in `?debug`.
+
+**S.5-S.8 (14 Dec):** a normal load opens the Title (Start, Settings, Credits; `?debug&stage=` still jumps in). Settings: language (arrows, no new text key), music and effect volume bars, fullscreen, Back; saved to localStorage (`Settings.ts`). Esc in play opens Pause (Resume, Settings, Quit). Death now opens the Death screen ("You have fallen.", Retry stage, Quit) after `DEATH_SCREEN_DELAY_MS`; "DEAD" is gone. Credits scroll from `src/data/credits.ts`. Menus share `MenuList` (keyboard and mouse) and emit `menu-move` / `menu-select` on the game emitter. One commit for the four screens because they share the menu code.
 
 ## Phase 2 checklist
 
@@ -39,9 +41,9 @@ Phase 1: all eleven tasks done and merged. Phase 0: done, deployed on Vercel.
 
 - **Map bug (stage 1):** the fence at columns 24-25 alternates `walls` rows with `above`-only rows, so the king walks through the fence on rows 2, 4, 6, 8, 12, 14, 16, 18, 20 and can skip the gate. Still present on 13 Dec. Designer fix: every fence row needs a tile in `walls`. The code was not changed for it.
 - **Craftpix licence:** `public/assets/craftpix/` (20 files) is committed and is copied into `dist/` by Vite, so a deploy publishes it. The licence forbids redistribution: remove or gitignore it before the repo or the build goes public, unless the organizers accept a private repo. Stages 3 and 5 load `dungeon/PNG/walls_floor.png`.
-- A normal load still opens `test_room` (stages only via `?debug&stage=stageN`) until the title screen (S.5). A death retry keeps `GameState`; only boot and the ending's new game reset it. Maps 3 and 5 name `craftpix/dungeon/walls_floor.png`; the file is in `craftpix/dungeon/PNG/`, which the stage data uses.
+- A death retry keeps `GameState`; only boot and the ending's new game reset it. Maps 3 and 5 name `craftpix/dungeon/walls_floor.png`; the file is in `craftpix/dungeon/PNG/`, which the stage data uses.
 - Placeholders still drawn in code: gate (no publishable gate art), hearts, bolt, star point, kingdom map. No audio, no title, settings, death or credits screens, no pause menu (`Esc` is read but unused).
-- Death is temporary: "DEAD" + E restarts the stage (`DeathRestart`). "DEAD" in `UIScene` is the only hard-coded visible string, allowed until the real death screen. Debug `H` while dead cancels the wait.
+- Debug `H` during the short wait before the death screen cancels it.
 - `npc_pip` in the map is ignored: Pip has only an unchecked `spritesheet.png` and no lines.
 - `F` (debug) starts the fight directly. A defeated hero stays defeated until the Stage restarts.
 - `StageScene.ts` (224 lines) and `Hero.ts` (202) are a little over the 200-line guide.

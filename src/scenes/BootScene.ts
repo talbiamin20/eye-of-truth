@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
 import { characters, idleSheet, walkSheet } from '../data/characters';
 import { STAGES } from '../data/stages';
+import { Debug } from '../systems/Debug';
 import { GameState } from '../systems/GameState';
+import { Settings } from '../systems/Settings';
 import { tiledMapKey } from '../systems/TiledStageLoader';
 import { createPlaceholderTextures } from '../systems/PlaceholderTextures';
 
@@ -96,6 +98,9 @@ export class BootScene extends Phaser.Scene {
 
         // Booting is a new game: no point is lit yet.
         GameState.reset();
-        this.scene.start('Stage');
+        Settings.load();
+
+        // `?debug&stage=<id>` jumps straight into a stage; otherwise the title.
+        this.scene.start(Debug.stageFromUrl() ? 'Stage' : 'Title');
     }
 }

@@ -9,9 +9,14 @@ import '@fontsource/cairo/arabic-700.css';
 import './style.css';
 import { GAME_HEIGHT, GAME_WIDTH } from './config';
 import { BootScene } from './scenes/BootScene';
+import { CreditsScene } from './scenes/CreditsScene';
+import { DeathScene } from './scenes/DeathScene';
 import { EndingScene } from './scenes/EndingScene';
 import { MapScene } from './scenes/MapScene';
+import { PauseScene } from './scenes/PauseScene';
+import { SettingsScene } from './scenes/SettingsScene';
 import { StageScene } from './scenes/StageScene';
+import { TitleScene } from './scenes/TitleScene';
 import { UIScene } from './scenes/UIScene';
 import { Debug } from './systems/Debug';
 
@@ -34,7 +39,18 @@ const game = new Phaser.Game({
             debug: false
         }
     },
-    scene: [BootScene, StageScene, UIScene, MapScene, EndingScene]
+    scene: [
+        BootScene,
+        TitleScene,
+        StageScene,
+        UIScene,
+        MapScene,
+        EndingScene,
+        PauseScene,
+        DeathScene,
+        SettingsScene,
+        CreditsScene
+    ]
 });
 
 // Debug only: the running game, for checks from the browser console.

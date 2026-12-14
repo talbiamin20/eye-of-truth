@@ -54,6 +54,13 @@ export const CHARGE_TELEGRAPH_BLINK_MS = 120; // on/off length of the telegraph 
 export const CHARGE_SPEED = 150; // world pixels per second during the dash
 export const CHARGE_DURATION_MS = 600; // how long the dash lasts
 
+// --- Death, menus, credits and audio ---
+export const DEATH_SCREEN_DELAY_MS = 900; // the fallen king stays visible this long before the death screen
+export const CREDITS_SCROLL_SPEED = 60; // screen pixels per second
+export const MUSIC_VOLUME = 0.5; // default music volume, 0 to 1 (Settings can change it)
+export const SFX_VOLUME = 0.7; // default sound-effects volume, 0 to 1
+export const VOLUME_STEP = 0.1; // one left/right press in Settings
+
 // --- Point activation and the kingdom map ---
 export const POINT_HOLD_MS = 1200; // hold E on the star point this long to activate it
 export const POINT_STAND_RANGE = 10; // world pixels; how close the king's feet must be to the point's centre

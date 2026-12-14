@@ -1,30 +1,35 @@
 import Phaser from 'phaser';
+import { DEATH_SCREEN_DELAY_MS } from '../config';
 import type { InputSystem } from './InputSystem';
 
 /**
- * Temporary death flow (Task 2.7), until the real Death screen exists. On
- * `player-died` the king's input is locked (the UI shows "DEAD"); a fresh E
- * press then restarts the Stage with the same stage id. The restart rebuilds
- * the whole stage, so hearts, the key, the gate and the hero all start over.
+ * The death flow. On `player-died` the king's input is locked; after
+ * DEATH_SCREEN_DELAY_MS the Stage and its UI pause and the Death screen opens
+ * over them (Retry stage / Quit to title). Retry restarts the Stage with the
+ * same stage id, which rebuilds hearts, the key, the gate and the hero.
  *
- * Healing (debug `H`) cancels the wait, so the debug tools still work.
+ * Healing (debug `H`) before the screen opens cancels it, so the debug tools
+ * still work.
  */
 export class DeathRestart {
     private readonly scene: Phaser.Scene;
     private readonly input: InputSystem;
     private readonly stageId: string;
     private dead = false;
-    private restarting = false;
+    private screenTimer: Phaser.Time.TimerEvent | null = null;
 
     private readonly onPlayerDied = (): void => {
         this.dead = true;
         this.input.enabled = false;
+        this.screenTimer = this.scene.time.delayedCall(DEATH_SCREEN_DELAY_MS, () => this.openScreen());
     };
 
     private readonly onHeartsChanged = (current: number): void => {
         if (this.dead && current > 0) {
             this.dead = false;
             this.input.enabled = true;
+            this.screenTimer?.remove();
+            this.screenTimer = null;
         }
     };
 
@@ -46,15 +51,13 @@ export class DeathRestart {
      * so the scene skips the rest of its frame (no talking, no bolts).
      */
     update (): boolean {
-        if (!this.dead) {
-            return false;
-        }
+        return this.dead;
+    }
 
-        if (!this.restarting && this.input.interactPressed()) {
-            this.restarting = true;
-            this.scene.scene.restart({ stageId: this.stageId });
-        }
-
-        return true;
+    private openScreen (): void {
+        this.screenTimer = null;
+        this.scene.scene.pause();
+        this.scene.scene.pause('UI');
+        this.scene.scene.launch('Death', { stageId: this.stageId });
     }
 }
