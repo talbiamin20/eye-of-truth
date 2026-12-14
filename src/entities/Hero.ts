@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { Settings } from '../systems/Settings';
 import { HERO_CONTACT_DAMAGE, HERO_HIT_FLASH_MS } from '../config';
 import { characters, walkSheet } from '../data/characters';
 import type { CharacterDef, Direction } from '../data/characters';
@@ -56,8 +57,8 @@ export class Hero extends Phaser.Physics.Arcade.Sprite {
         // The real sheet may not be imported yet; the placeholder keeps it playable.
         super(scene, x, y, character ? walkSheet(character.id) : PLACEHOLDER_TEXTURE);
 
-        this.maxHp = data.hp;
-        this.hp = data.hp;
+        this.maxHp = Math.max(1, Math.round(data.hp * Settings.mods.heroHp));
+        this.hp = this.maxHp;
         this.pattern = createPattern(data.pattern, { ...patternContext, hpRatio: () => this.hp / this.maxHp });
         this.king = king;
         this.character = character;

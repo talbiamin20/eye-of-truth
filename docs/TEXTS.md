@@ -270,6 +270,29 @@ Pip the fox does not speak. Show a "!" bubble and let it lead the player toward 
 | key.mouse | Left click | النقر الأيسر |
 | key.arrows | Arrows | الأسهم |
 
+## Phase 6: settings, controls and difficulty
+
+| Key | English | Arabic |
+|---|---|---|
+| ui.difficulty | Difficulty | الصعوبة |
+| diff.easy | Easy | سهل |
+| diff.normal | Normal | عادي |
+| diff.hard | Hard | صعب |
+| ui.controls | Controls | التحكم |
+| ctl.up | Move up | تحرك للأعلى |
+| ctl.down | Move down | تحرك للأسفل |
+| ctl.left | Move left | تحرك لليسار |
+| ctl.right | Move right | تحرك لليمين |
+| ctl.dash | Dash | اندفاع |
+| ctl.attack | Soul bolt | سهم الروح |
+| ctl.interact | Talk / use | تحدث / استخدم |
+| ctl.map | Kingdom map | خريطة المملكة |
+| ctl.reset | Reset to default keys | استعادة الأزرار الافتراضية |
+| ctl.fixed | Left click: sword · Esc: pause · M: mute · Arrows: move | النقر الأيسر: السيف · Esc: إيقاف مؤقت · M: كتم الصوت · الأسهم: الحركة |
+| ctl.hint | Choose a row and press the new key | اختر سطرًا ثم اضغط الزر الجديد |
+| ctl.press | Press a key for "{action}" (Esc cancels) | اضغط زرًا لـ "{action}" (Esc للإلغاء) |
+| ctl.taken | That key is fixed. Try another one | هذا الزر ثابت. جرّب زرًا آخر |
+
 ## Notes for the team
 
 - Have a native Arabic speaker on the team read the Arabic lines once and fix any line that sounds unnatural. Changing a line means changing one cell here, then the JSON.

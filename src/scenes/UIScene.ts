@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { GAME_HEIGHT, GAME_WIDTH, GATE_MESSAGE_MS, KING_HEARTS } from '../config';
+import { GAME_HEIGHT, GAME_WIDTH, GATE_MESSAGE_MS } from '../config';
+import { Settings } from '../systems/Settings';
 import { AdventureHud } from '../systems/AdventureHud';
 import { BottleGraphic } from '../systems/BottleGraphic';
 import { Debug } from '../systems/Debug';
@@ -19,7 +20,7 @@ const HEART_SCALE = 3;
 const HEART_STEP = 30;
 const HEART_X = 16;
 const HEART_Y = 56;
-const KEY_ICON_X = 176;
+
 const KEY_ICON_Y = 62;
 /** The bottle on the king's belt, bottom left (GAME_DESIGN section 4). */
 const BOTTLE_X = 44;
@@ -76,7 +77,7 @@ export class UIScene extends Phaser.Scene {
         }).setOrigin(0, 0);
 
         this.createHearts();
-        this.keyIcon = this.add.image(KEY_ICON_X, KEY_ICON_Y, 'key')
+        this.keyIcon = this.add.image(HEART_X + Settings.mods.hearts * HEART_STEP + 10, KEY_ICON_Y, 'key')
             .setOrigin(0, 0)
             .setScale(HEART_SCALE)
             .setVisible(false);
@@ -108,7 +109,7 @@ export class UIScene extends Phaser.Scene {
 
     /** Full hearts at boot. The Stage announces later changes on its events. */
     private createHearts (): void {
-        for (let i = 0; i < KING_HEARTS; i++) {
+        for (let i = 0; i < Settings.mods.hearts; i++) {
             this.hearts.push(
                 this.add.image(HEART_X + i * HEART_STEP, HEART_Y, 'heart_full')
                     .setOrigin(0, 0)

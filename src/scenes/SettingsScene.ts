@@ -15,12 +15,12 @@ export type SettingsSceneData = {
 // Layout in screen pixels.
 const HEADING_Y = 130;
 const HEADING_SIZE = 60;
-const MENU_Y = 280;
-const MENU_SPACING = 74;
-const MENU_FONT_SIZE = 34;
+const MENU_Y = 226;
+const MENU_SPACING = 62;
+const MENU_FONT_SIZE = 32;
 
 /**
- * Language, music volume, effects volume, fullscreen, Back. Every change applies
+ * Language, difficulty, music volume, effects volume, fullscreen, controls, Back. Every change applies
  * at once and is saved (Settings). Reached from the title and the pause screen.
  */
 export class SettingsScene extends Phaser.Scene {
@@ -40,11 +40,16 @@ export class SettingsScene extends Phaser.Scene {
     create (data: SettingsSceneData): void {
         // Opaque, so it also covers a paused stage.
         drawTitleBackdrop(this, true);
-        drawMenuPanel(this, 350, 820, 560);
+        drawMenuPanel(this, 380, 820, 600);
         addHeading(this, HEADING_Y, I18n.t('ui.settings'), HEADING_SIZE, I18n.isRtl());
 
         this.menu = new MenuList(this, [
             { key: 'ui.language', adjust: () => this.toggleLanguage(), value: { kind: 'arrows' } },
+            {
+                key: 'ui.difficulty',
+                adjust: (d) => Settings.stepDifficulty(d),
+                value: { kind: 'text', get: () => I18n.t(`diff.${Settings.difficulty}`) }
+            },
             { key: 'ui.music', adjust: (d) => Settings.stepMusic(d), value: { kind: 'bar', get: () => Settings.music } },
             { key: 'ui.sfx', adjust: (d) => Settings.stepSfx(d), value: { kind: 'bar', get: () => Settings.sfx } },
             {
@@ -52,6 +57,7 @@ export class SettingsScene extends Phaser.Scene {
                 adjust: () => this.scale.toggleFullscreen(),
                 value: { kind: 'toggle', get: () => this.scale.isFullscreen }
             },
+            { key: 'ui.controls', select: () => this.scene.start('Controls', { returnTo: this.returnTo }) },
             { key: 'ui.back', select: () => this.back() }
         ], {
             x: GAME_WIDTH / 2,

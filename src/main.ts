@@ -9,6 +9,7 @@ import '@fontsource/cairo/arabic-700.css';
 import './style.css';
 import { GAME_HEIGHT, GAME_WIDTH } from './config';
 import { BootScene } from './scenes/BootScene';
+import { ControlsScene } from './scenes/ControlsScene';
 import { CreditsScene } from './scenes/CreditsScene';
 import { DeathScene } from './scenes/DeathScene';
 import { EndingScene } from './scenes/EndingScene';
@@ -49,6 +50,7 @@ const game = new Phaser.Game({
         EndingScene,
         PauseScene,
         PowerChoiceScene,
+        ControlsScene,
         DeathScene,
         SettingsScene,
         CreditsScene

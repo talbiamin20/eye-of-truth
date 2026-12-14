@@ -5,7 +5,9 @@ import { I18n } from './I18n';
 export type MenuValue =
     | { kind: 'bar'; get: () => number }
     | { kind: 'toggle'; get: () => boolean }
-    | { kind: 'arrows' };
+    | { kind: 'arrows' }
+    /** A word after the label (difficulty name, a key name). */
+    | { kind: 'text'; get: () => string };
 
 export type MenuItem = {
     /** I18n key of the label. */
@@ -55,6 +57,8 @@ export class MenuList {
     private readonly options: MenuOptions;
     private readonly texts: Phaser.GameObjects.Text[] = [];
     private readonly values: Phaser.GameObjects.Graphics;
+    /** Text values by row, made the first time they are drawn. */
+    private readonly valueTexts = new Map<number, Phaser.GameObjects.Text>();
     private index: number;
     private enabled = true;
 
@@ -178,6 +182,17 @@ export class MenuList {
         return text;
     }
 
+    private drawTextValue (row: number, value: string, x: number, rowY: number, rtl: boolean): void {
+        let text = this.valueTexts.get(row);
+        if (!text) {
+            text = this.scene.add.text(x, rowY, '', {
+                fontFamily: 'Cairo', fontStyle: 'bold', fontSize: `${this.options.fontSize}px`, color: '#ffe9a8', rtl
+            }).setOrigin(rtl ? 1 : 0, 0.5);
+            this.valueTexts.set(row, text);
+        }
+        text.setText(value).setAlpha(row === this.index ? 1 : 0.75);
+    }
+
     private drawValues (): void {
         const g = this.values.clear();
         const { x, y, spacing } = this.options;
@@ -189,6 +204,10 @@ export class MenuList {
                 return;
             }
             const rowY = y + i * spacing;
+            if (value.kind === 'text') {
+                this.drawTextValue(i, value.get(), rtl ? x - VALUE_GAP : x + VALUE_GAP, rowY, rtl);
+                return;
+            }
             // The value sits on the reading-end side of the centre.
             const startX = rtl ? x - VALUE_GAP - valueWidth(value) : x + VALUE_GAP;
             drawValue(g, value, startX, rowY, rtl);
@@ -197,6 +216,9 @@ export class MenuList {
 }
 
 function valueWidth (value: MenuValue): number {
+    if (value.kind === 'text') {
+        return 0;
+    }
     if (value.kind === 'bar') {
         return BAR_SEGMENTS * (BAR_SEGMENT_W + BAR_SEGMENT_GAP) - BAR_SEGMENT_GAP;
     }
@@ -225,6 +247,9 @@ function drawValue (g: Phaser.GameObjects.Graphics, value: MenuValue, left: numb
         return;
     }
 
+    if (value.kind === 'text') {
+        return;
+    }
     g.fillStyle(VALUE_COLOR, 1);
     g.fillTriangle(left, rowY, left + ARROW_SIZE, rowY - ARROW_SIZE, left + ARROW_SIZE, rowY + ARROW_SIZE);
     const right = left + ARROW_SPAN;

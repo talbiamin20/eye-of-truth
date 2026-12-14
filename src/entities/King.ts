@@ -1,11 +1,12 @@
 import Phaser from 'phaser';
 import {
-    DASH_GHOSTS, DASH_MS, DASH_SPEED, KING_HEARTS, KING_INVULNERABLE_MS, KING_SPEED,
+    DASH_GHOSTS, DASH_MS, DASH_SPEED, KING_INVULNERABLE_MS, KING_SPEED,
     SHIELD_RECHARGE_MS, SHIELD_RECHARGE_STEP_MS
 } from '../config';
 import { characters, walkSheet } from '../data/characters';
 import type { CharacterDef, Direction } from '../data/characters';
 import { Debug } from '../systems/Debug';
+import { Settings } from '../systems/Settings';
 import type { InputSystem } from '../systems/InputSystem';
 import type { RunStats } from '../systems/RunStats';
 
@@ -33,7 +34,9 @@ export class King extends Phaser.Physics.Arcade.Sprite {
 
     private readonly inputSystem: InputSystem;
     private readonly character: CharacterDef;
-    private hearts = KING_HEARTS;
+    /** The difficulty decides the king's hearts (Settings). */
+    private readonly maxHearts = Settings.mods.hearts;
+    private hearts = this.maxHearts;
     private invulnerableUntil = 0;
     private blink: Phaser.Tweens.Tween | null = null;
     /** Powers of the current stage; set by the scene right after creation. */
@@ -75,7 +78,7 @@ export class King extends Phaser.Physics.Arcade.Sprite {
 
         // A running HUD receives this after a Stage restart; at boot the HUD
         // draws its initial full row itself (it starts after the Stage).
-        this.scene.events.emit('hearts-changed', this.hearts, KING_HEARTS);
+        this.scene.events.emit('hearts-changed', this.hearts, this.maxHearts);
     }
 
     /** Called every frame by StageScene: velocity from the current input. */
@@ -120,7 +123,7 @@ export class King extends Phaser.Physics.Arcade.Sprite {
 
     /** Alive and missing at least one heart (a heart potion is worth taking). */
     get wounded (): boolean {
-        return this.hearts > 0 && this.hearts < KING_HEARTS;
+        return this.hearts > 0 && this.hearts < this.maxHearts;
     }
 
     /** Heals up to the maximum (the Royal Snack power). */
@@ -128,8 +131,8 @@ export class King extends Phaser.Physics.Arcade.Sprite {
         if (this.hearts <= 0) {
             return;
         }
-        this.hearts = Math.min(KING_HEARTS, this.hearts + amount);
-        this.scene.events.emit('hearts-changed', this.hearts, KING_HEARTS);
+        this.hearts = Math.min(this.maxHearts, this.hearts + amount);
+        this.scene.events.emit('hearts-changed', this.hearts, this.maxHearts);
     }
 
     private tryDash (now: number): void {
@@ -169,7 +172,7 @@ export class King extends Phaser.Physics.Arcade.Sprite {
         this.startBlink();
         this.scene.events.emit('king-hurt');
 
-        this.scene.events.emit('hearts-changed', this.hearts, KING_HEARTS);
+        this.scene.events.emit('hearts-changed', this.hearts, this.maxHearts);
         if (this.hearts === 0) {
             this.scene.events.emit('player-died');
         }
@@ -192,8 +195,8 @@ export class King extends Phaser.Physics.Arcade.Sprite {
     restoreHearts (): void {
         this.stopBlink();
         this.invulnerableUntil = 0;
-        this.hearts = KING_HEARTS;
-        this.scene.events.emit('hearts-changed', this.hearts, KING_HEARTS);
+        this.hearts = this.maxHearts;
+        this.scene.events.emit('hearts-changed', this.hearts, this.maxHearts);
     }
 
     /** The facing with the larger component wins; ties fall back to vertical. */

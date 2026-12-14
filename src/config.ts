@@ -262,3 +262,16 @@ export const HEAL_PICKUP_RANGE = 9;
 export const DUMMY_HP = 2; // a straw dummy: one sword swing or two bolts
 export const TRAINING_MOVE_PX = 48; // walking this far finishes the first lesson
 export const TRAINING_NEXT_MS = 1100; // the "well done" tick shows this long before the next lesson
+
+// --- Phase 6: difficulty (Settings) ---
+export type DifficultyMods = {
+    hearts: number; // the king's maximum hearts
+    enemyHp: number; // wave enemy hp is multiplied by this (at least 1)
+    enemySpeed: number; // wave enemy speed is multiplied by this
+    heroHp: number; // hero hp is multiplied by this
+};
+export const DIFFICULTIES: Record<'easy' | 'normal' | 'hard', DifficultyMods> = {
+    easy: { hearts: 7, enemyHp: 0.7, enemySpeed: 0.85, heroHp: 0.7 },
+    normal: { hearts: KING_HEARTS, enemyHp: 1, enemySpeed: 1, heroHp: 1 },
+    hard: { hearts: 4, enemyHp: 1.4, enemySpeed: 1.15, heroHp: 1.3 }
+};

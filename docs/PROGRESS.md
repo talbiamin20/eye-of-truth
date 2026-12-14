@@ -3,10 +3,12 @@
 Last updated: Monday 14 December 2026
 Deadline: Monday 14 December 2026, 23:00 Algeria time (internal target 18:00)
 Current branch: `phase-5-adventure` (from `phase-4-content`)
-Current plan: `docs/plans/phase-6-requests.md` (F.1-F.3 done). Before it: `docs/plans/phase-5-adventure.md` (A.1-A.4, A.6, A.7 done). Phase 4 plan `docs/plans/phase-4.md` is complete.
+Current plan: `docs/plans/phase-6-requests.md` (F.1-F.4 done). Before it: `docs/plans/phase-5-adventure.md` (A.1-A.4, A.6, A.7 done). Phase 4 plan `docs/plans/phase-4.md` is complete.
 Phases 0 and 1 in full: `docs/PROGRESS_ARCHIVE.md`.
 
 ## Where we are
+
+**Phase 6 F.4 (14 Dec):** Settings has two new rows. **Difficulty** (Easy / Normal / Hard, saved): king hearts 7 / 5 / 4, wave enemy hp x0.7 / 1 / 1.4, enemy speed x0.85 / 1 / 1.15, hero hp x0.7 / 1 / 1.3 (`DIFFICULTIES` in config.ts); it applies from the next stage start. **Controls** opens `ControlsScene`: every rebindable action (move x4, dash, bolt, talk, kingdom map) with its key; choose a row and press a key, Esc cancels, a used key swaps, fixed keys (left click sword, Esc, M, arrows, Enter) are listed and refused; Reset restores the defaults; saved in localStorage (`Controls`). A running stage picks up a new key at once. `MenuList` got a `text` value kind. 18 new EN/AR keys. Tested in the browser: Hard gives 4 hearts in the stage and HUD, Dash rebound to Q and saved, reset works, no console errors.
 
 **Phase 6 F.3 (14 Dec):** Start on the title now opens the **training ground** (`training.json`, code-drawn room, `GameState.trainingStageId`) before stage 1. A big tutorial box (`TrainingBox`, top centre: lesson count, large instruction, keys drawn as keycaps, progress dots, green "Well done!") runs 7 lessons from `TrainingCoach`: move, dash, shoot 3 straw dummies, sword 3 dummies, talk to Oswin, pause and resume, then E starts stage 1. Enter skips the training. The dummy is a still, harmless enemy (`dummy`, behaviour `still`). Key names in the lessons come from the new `Controls` store (defaults W A S D, Shift, Space, E, Tab), which `InputSystem` now reads. 15 new EN/AR keys (TEXTS.md "Phase 6: training ground"). Bot-tested through every lesson into stage 1, no console errors. `?debug&stage=stage1` still jumps past it.
 

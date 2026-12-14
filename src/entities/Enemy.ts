@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { Settings } from '../systems/Settings';
 import {
     BIG_BODY_SCALE,
     ENEMY_KNOCKBACK_MS,
@@ -40,6 +41,8 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     private flashMs = 0;
     private stuckMs = 0;
     private castMs = 0;
+    /** The difficulty's speed factor, read at spawn. */
+    private speedMult = 1;
     private readonly heading = new Phaser.Math.Vector2();
 
     constructor (scene: Phaser.Scene) {
@@ -62,7 +65,8 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     spawn (def: EnemyDef, x: number, y: number): void {
         const character = characters[def.texture];
         this.def = def;
-        this.hp = def.hp;
+        this.hp = Math.max(1, Math.round(def.hp * Settings.mods.enemyHp));
+        this.speedMult = Settings.mods.enemySpeed;
         this.mode = 'chase';
         this.stateMs = 0;
         this.flashMs = 0;
@@ -160,7 +164,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
 
     private think (tx: number, ty: number, sx: number, sy: number): void {
         const def = this.def as EnemyDef;
-        const speed = def.speed;
+        const speed = def.speed * this.speedMult;
 
         switch (this.mode) {
             case 'cast':

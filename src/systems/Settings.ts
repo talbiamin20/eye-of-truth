@@ -1,15 +1,20 @@
 import Phaser from 'phaser';
-import { MUSIC_VOLUME, SFX_VOLUME, VOLUME_STEP } from '../config';
+import { DIFFICULTIES, MUSIC_VOLUME, SFX_VOLUME, VOLUME_STEP } from '../config';
+import type { DifficultyMods } from '../config';
 import { I18n } from './I18n';
 import type { Language } from './I18n';
 
 /** Where the player's choices are kept between visits. */
 const STORAGE_KEY = 'eye-of-truth-settings';
 
+export type Difficulty = keyof typeof DIFFICULTIES;
+const DIFFICULTY_ORDER: Difficulty[] = ['easy', 'normal', 'hard'];
+
 type SavedSettings = {
     language: Language;
     music: number;
     sfx: number;
+    difficulty: Difficulty;
 };
 
 /**
@@ -22,6 +27,7 @@ class SettingsStore {
 
     music = MUSIC_VOLUME;
     sfx = SFX_VOLUME;
+    difficulty: Difficulty = 'normal';
 
     /** Called once at boot: reads the saved values and applies the language. */
     load (): void {
@@ -32,6 +38,9 @@ class SettingsStore {
 
         this.music = clampVolume(saved.music ?? MUSIC_VOLUME);
         this.sfx = clampVolume(saved.sfx ?? SFX_VOLUME);
+        if (saved.difficulty && DIFFICULTY_ORDER.includes(saved.difficulty)) {
+            this.difficulty = saved.difficulty;
+        }
         if (saved.language === 'en' || saved.language === 'ar') {
             I18n.setLanguage(saved.language);
         }
@@ -53,8 +62,20 @@ class SettingsStore {
         this.save();
     }
 
+    /** Left / right in Settings: Easy, Normal, Hard (no wrap). */
+    stepDifficulty (direction: number): void {
+        const index = Phaser.Math.Clamp(DIFFICULTY_ORDER.indexOf(this.difficulty) + direction, 0, DIFFICULTY_ORDER.length - 1);
+        this.difficulty = DIFFICULTY_ORDER[index];
+        this.save();
+    }
+
+    /** What the chosen difficulty changes (config.ts DIFFICULTIES). */
+    get mods (): DifficultyMods {
+        return DIFFICULTIES[this.difficulty];
+    }
+
     private save (): void {
-        const data: SavedSettings = { language: I18n.getLanguage(), music: this.music, sfx: this.sfx };
+        const data: SavedSettings = { language: I18n.getLanguage(), music: this.music, sfx: this.sfx, difficulty: this.difficulty };
         try {
             window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
         } catch {
