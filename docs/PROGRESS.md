@@ -8,7 +8,7 @@ Phases 0 and 1 in full: `docs/PROGRESS_ARCHIVE.md`.
 
 ## Where we are
 
-Phase 2 code is done; the 2.9 play-through timing is waiting for the human. Stage 1 plays end to end on the designer's Tiled map (`?debug&stage=stage1`): talk to Mira and Oswin, take the key, open the gate, Brannic's dialogue and charge fight, hold E on the star point, kingdom map with point A lit, back to stage 1. Death shows "DEAD" and E restarts the stage. README explains how to play it; CREDITS lists every asset in use and every imported one that is not used yet. The test room is still the default load.
+**The game is complete from title to credits** on `phase-4-content` (not merged, not pushed): title, five stages from the Tiled maps, five heroes with their own attacks, the kingdom map, the ending, credits, settings, pause, death, music and sound, English and Arabic. Remaining work is testing and balance by the human (see Next action). The history of each step is below.
 
 **S.1 (14 Dec):** stages 1-5 run in order from the five Tiled maps (`?debug&stage=stageN` jumps); after stage 5 a placeholder ending (closed star, E = new game, `GameState` reset). Heroes 2-5 are a TEMP `charge` block in `heroes.ts` and `config.ts` (placeholder sprite, like Fenn, Dorrin, Marla). Debug `G` opens the gate of a keyless stage (stage 4 until S.3).
 
@@ -43,9 +43,11 @@ Phase 1: all eleven tasks done and merged. Phase 0: done, deployed on Vercel.
 
 ## Next action
 
-1. Human: time a full play-through of stage 1 (arrive to map screen) and note it here.
-2. Designer: close the fence gaps in `stage1.json` (see first known problem).
-3. Human: review the Phase 2 diff, merge `phase-2-stage1` into `main`, then Phase 3 (`docs/plans/phase-3-heroes.md`).
+1. Human: play the whole game once with a stopwatch (each stage under 4 minutes, GAME_DESIGN target ~120 s) and in Arabic once. Note the times here.
+2. Human: P.6 balance pass (hero HP, rests, projectile speeds are in `config.ts`; Cassian especially).
+3. Human: confirm the `ready2/audio` files are Ninja Adventure (CC0), and decide the Craftpix question (see Known problems) before anything goes public.
+4. Designer: close the fence gaps in the stage 1 map (first known problem).
+5. Human: review the diff, merge `phase-4-content` into `main` (`phase-2-stage1` is already inside it), push, check the Vercel build. Nothing was pushed by the AI.
 
 ## Known problems
 
@@ -60,4 +62,7 @@ Phase 1: all eleven tasks done and merged. Phase 0: done, deployed on Vercel.
 - The JS bundle is 1.6 MB (Vite warns about chunk size; Phaser is most of it). Not a problem for now.
 - `npm run build` sometimes times out in the cleanup of the old `dist/` (`safe-delete`). It passed on 13 Dec; if it hangs, delete `dist/` by hand.
 - Arabic text direction is fixed in the Phaser `Text` constructor, so a language change rebuilds the Text objects. Do not restyle them in place.
-- `main` and `phase-2-stage1` exist locally only. Nothing is pushed yet: the human pushes and checks the Vercel link.
+- `phase-2-stage1` and `phase-4-content` exist locally only (`main` on GitHub is behind). Nothing is pushed: the human pushes and checks the Vercel link.
+- Stage 4 switch order (moon, wave, star) is only discoverable by trying; a wrong try resets with a red flash. Check that it feels fair in play.
+- No lantern icon in the HUD (no art); the light circle itself shows the lantern.
+- First load downloads about 10 MB of audio behind the loading bar.

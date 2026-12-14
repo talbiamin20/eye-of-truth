@@ -21,38 +21,41 @@ npm run preview
 
 The build output is `dist/`. Never commit `node_modules/` or `dist/`.
 
-## Play stage 1
+## Play the game
 
-There is no title screen yet, and a normal load opens the test room. Open stage 1 through
-debug mode:
+A normal load opens the title screen: **Start**, **Settings** (language, music and effect
+volume, fullscreen) and **Credits**. Settings are saved in the browser.
 
-http://localhost:5173/?debug&stage=stage1
+Every stage works the same way: talk to the people you meet (`E`), open the way to the hero,
+listen to the hero, win the fight with the soul bolt, then stand on the star point and hold
+`E`. The kingdom map shows the points lit so far and the bottle filling, then the next
+stage starts.
 
-1. You start on the left side of the map. Mira and Oswin are nearby: walk up to one and
-   press `E` to talk (`E` or `Space` reveals and advances each line).
-2. Find the gold key in the upper middle of the map and walk over it. A key icon appears
-   in the HUD.
-3. Walk to the gate in the fence on the right (middle height). Without the key it stays shut
-   and shows a message; with the key, touching it opens it.
-4. Walk through. Brannic speaks, then the fight starts and his health bar appears at the top.
-   He rests, flashes (the warning), then charges in a straight line: step aside and hit him
-   with the soul bolt (`Space`, hold to keep firing). Twelve hits defeat him. Touching him
-   costs a heart.
-5. A glowing star point appears. Stand on it and hold `E` until it activates.
-6. The kingdom map shows point A lit. It returns to stage 1 after 4 seconds or on `E`.
+| Stage | Place | Way to the hero | Hero and attack |
+|---|---|---|---|
+| 1 | Ashvale Village | Find the key, open the gate (tutorial lines on screen) | Brannic: straight charges |
+| 2 | Whispering Wood | Find the key | Sylwen: aimed arrows |
+| 3 | Hollow Cave | Dark: talk to Dorrin to get the lantern, then find the key | Grum: rings of fire |
+| 4 | Lake Temple | Step on the three floor switches in the right order (wrong order resets them) | Nerith: homing water orbs |
+| 5 | The Castle | Find the key | Sir Cassian: charge, arrows and rings, faster at half health |
 
-If you lose all hearts, "DEAD" shows: press `E` to restart the stage from the beginning.
+After the fifth point: the ending. Hold `E` to drink. Then the credits, then the title.
+
+Losing all hearts opens the death screen: **Retry** restarts the stage, **Quit** goes to the
+title. `Esc` pauses (Resume, Settings, Quit to title). `M` mutes all sound.
 
 ## Debug mode
 
 Add `?debug` to the URL: http://localhost:5173/?debug
 
-This shows an overlay at the top right with the FPS, the number of active bolts and the
-list of debug hotkeys, and draws the Arcade Physics hitboxes.
+This shows an overlay at the top right with the FPS, the number of active bolts and enemy
+shots, the fight state and the list of debug hotkeys, and draws the Arcade Physics hitboxes.
+Without `stage=` or `hero=` it opens the title screen as usual.
 
 | URL parameter | Effect (debug mode only) |
 |---|---|
-| `stage=<id>` | Load that stage: `stage1`, `test_room` (default) or `tiled_test` (loader test map) |
+| `stage=<id>` | Jump to that stage: `stage1` ... `stage5`, `test_room` or `tiled_test` (loader test map) |
+| `hero=<id>` | Put that hero in the test room (`brannic`, `sylwen`, `grum`, `nerith`, `cassian`); `F` starts the fight |
 
 | Key | Effect (debug mode only) |
 |---|---|
@@ -61,6 +64,7 @@ list of debug hotkeys, and draws the Arcade Physics hitboxes.
 | `L` | Switch English / Arabic |
 | `T` | Play the test dialogue (Sir Cassian's five lines) |
 | `F` | Start the hero fight now, skipping the gate and the dialogue |
+| `G` | Open the gate of the stage |
 
 ## Controls
 
@@ -71,7 +75,10 @@ list of debug hotkeys, and draws the Arcade Physics hitboxes.
 | Talk to an NPC | `E` when the hint is shown |
 | Reveal / advance a dialogue line | `E` or `Space` |
 | Activate the star point | Hold `E` while standing on it |
-| Pause | `Esc` (read, but no pause menu yet) |
+| Drink (ending) | Hold `E` |
+| Pause | `Esc` |
+| Mute | `M` |
+| Menus | Arrow keys or `W` `S`, `Enter` / `Space` / `E` to choose, `Esc` back, or the mouse |
 
 ## Project docs
 
