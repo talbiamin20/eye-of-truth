@@ -91,6 +91,13 @@ export class RuneSeal {
     }
 
     private onRuneHit (index: number): void {
+        // A rune already lit green in this try ignores more hits: with extra
+        // bolts per shot (Twin Shot) the second bolt of the same shot lands on
+        // the same rune and must not count as a wrong rune.
+        const step = this.order.indexOf(index);
+        if (step >= 0 && step < this.progress) {
+            return;
+        }
         const rune = this.runes[index];
         if (index === this.order[this.progress]) {
             this.progress += 1;
