@@ -5,7 +5,7 @@ import type { CharacterDef, Direction } from '../data/characters';
 import { getHero } from '../data/heroes';
 import type { StageWalls } from '../systems/StageLoader';
 import { createPattern } from './patterns';
-import type { HeroPattern } from './patterns/HeroPattern';
+import type { HeroPattern, PatternContext } from './patterns/HeroPattern';
 import type { King } from './King';
 
 /** Code-drawn stand-in for a hero whose sheet is not in characters data yet. */
@@ -47,7 +47,8 @@ export class Hero extends Phaser.Physics.Arcade.Sprite {
         y: number,
         heroId: string,
         king: King,
-        walls: StageWalls
+        walls: StageWalls,
+        patternContext: Omit<PatternContext, 'hpRatio'>
     ) {
         const data = getHero(heroId);
         const character = characters[data.texture] ?? null;
@@ -57,7 +58,7 @@ export class Hero extends Phaser.Physics.Arcade.Sprite {
 
         this.maxHp = data.hp;
         this.hp = data.hp;
-        this.pattern = createPattern(data.pattern);
+        this.pattern = createPattern(data.pattern, { ...patternContext, hpRatio: () => this.hp / this.maxHp });
         this.king = king;
         this.character = character;
 
@@ -176,6 +177,7 @@ export class Hero extends Phaser.Physics.Arcade.Sprite {
 
     private defeat (): void {
         this.defeated = true;
+        this.pattern.reset();
         this.setVelocity(0, 0);
         this.setAlpha(1);
         this.clearTint();

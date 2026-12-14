@@ -47,6 +47,8 @@ export type CharacterDef = {
     folder: string;
     frameWidth: number;
     frameHeight: number;
+    /** File of the walk sheet in the folder; a character without one reuses idle.png. */
+    walkFile: string;
     /** 0.5 / 1 puts the sprite's position at its feet, so depth can be `y`. */
     origin: { x: number; y: number };
     /**
@@ -70,12 +72,17 @@ export function idleSheet (id: string): string {
 }
 
 function walkAnimations (id: string): Record<string, CharacterAnimation> {
+    return directionalAnimations(id, 'walk', walkSheet(id));
+}
+
+/** One animation per direction; a direction is a column of the sheet. */
+function directionalAnimations (id: string, name: string, texture: string): Record<string, CharacterAnimation> {
     const animations: Record<string, CharacterAnimation> = {};
 
     DIRECTIONS.forEach((direction, column) => {
-        animations[`walk-${direction}`] = {
-            key: `${id}-walk-${direction}`,
-            texture: walkSheet(id),
+        animations[`${name}-${direction}`] = {
+            key: `${id}-${name}-${direction}`,
+            texture,
             frames: [column, column + WALK_SHEET_COLUMNS, column + 2 * WALK_SHEET_COLUMNS, column + 3 * WALK_SHEET_COLUMNS],
             frameRate: WALK_FRAME_RATE,
             repeat: -1
@@ -121,9 +128,58 @@ function standardCharacter (id: string, folder: string): CharacterDef {
         folder,
         frameWidth: 16,
         frameHeight: 16,
+        walkFile: 'walk.png',
         origin: { ...SMALL_ORIGIN },
         hitbox: { ...SMALL_HITBOX },
         animations: { ...walkAnimations(id), ...idleAnimations(id) }
+    };
+}
+
+/**
+ * Sylwen (NinjaBlue): 32x32 frames in the same column layout. The figure fills
+ * x 8..24 and y 8..24 of a frame (measured on 14 Dec 2026), so the feet are at
+ * three quarters of the height.
+ */
+function sylwenCharacter (): CharacterDef {
+    return {
+        id: 'sylwen',
+        folder: 'sylwen',
+        frameWidth: 32,
+        frameHeight: 32,
+        walkFile: 'walk.png',
+        origin: { x: 0.5, y: 0.75 },
+        hitbox: { w: 10, h: 8, offsetX: 11, offsetY: 16 },
+        animations: { ...walkAnimations('sylwen'), ...idleAnimations('sylwen') }
+    };
+}
+
+/**
+ * Grum (GiantFlam): one 5-frame 50x50 idle strip and no walk sheet, so every
+ * direction plays the same flicker. The flame fills y 3..48 of a frame.
+ */
+function grumCharacter (): CharacterDef {
+    const flicker = (key: string): CharacterAnimation => ({
+        key: `grum-${key}`,
+        texture: walkSheet('grum'),
+        frames: [0, 1, 2, 3, 4],
+        frameRate: WALK_FRAME_RATE,
+        repeat: -1
+    });
+    const animations: Record<string, CharacterAnimation> = { idle: { ...flicker('idle'), texture: idleSheet('grum') } };
+    DIRECTIONS.forEach((direction) => {
+        animations[`walk-${direction}`] = flicker(`walk-${direction}`);
+        animations[`idle-${direction}`] = flicker(`idle-${direction}`);
+    });
+
+    return {
+        id: 'grum',
+        folder: 'grum',
+        frameWidth: 50,
+        frameHeight: 50,
+        walkFile: 'idle.png',
+        origin: { x: 0.5, y: 0.96 },
+        hitbox: { w: 24, h: 12, offsetX: 13, offsetY: 36 },
+        animations
     };
 }
 
@@ -132,5 +188,13 @@ export const characters: Record<string, CharacterDef> = {
     king: standardCharacter('king', 'king'),
     mira: standardCharacter('mira', 'mira'),
     brannic: standardCharacter('brannic', 'brannic'),
-    oswin: standardCharacter('oswin', 'oswin')
+    oswin: standardCharacter('oswin', 'oswin'),
+    fenn: standardCharacter('fenn', 'fenn'),
+    dorrin: standardCharacter('dorrin', 'dorrin'),
+    marla: standardCharacter('marla', 'marla'),
+    nerith: standardCharacter('nerith', 'nerith'),
+    cassian: standardCharacter('cassian', 'cassian'),
+    soul: standardCharacter('soul', 'soul'),
+    sylwen: sylwenCharacter(),
+    grum: grumCharacter()
 };

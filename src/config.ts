@@ -40,12 +40,54 @@ export const SWITCH_WRONG_MS = 600; // a wrong order flashes red this long, then
 export const HERO_CONTACT_DAMAGE = 1; // hearts lost when a hero touches the king
 export const HERO_HIT_FLASH_MS = 100; // how long a hero flashes white after a bolt hits
 export const HERO_BRANNIC_HP = 12; // Brannic, hero 1: twelve bolts to defeat
-// TEMP until heroes-patterns is merged: HP of heroes 2 to 5 (all use the charge pattern for now)
 export const HERO_SYLWEN_HP = 14; // Sylwen, hero 2
 export const HERO_GRUM_HP = 18; // Grum, hero 3
 export const HERO_NERITH_HP = 16; // Nerith, hero 4
 export const HERO_CASSIAN_HP = 22; // Sir Cassian, hero 5
-// END TEMP
+
+// --- Enemy projectiles (arrows, embers, orbs) ---
+export const ENEMY_PROJECTILE_POOL_SIZE = 40; // made once per stage; none are created while playing
+export const ENEMY_PROJECTILE_DAMAGE = 1; // hearts lost per projectile (the king's invulnerability still applies)
+export const TELEGRAPH_BLINK_MS = 120; // on/off length of a hero's wind-up blink
+
+// --- Aimed arrows (Sylwen) ---
+export const ARROW_KEEP_DISTANCE = 70; // closer than this, she backs away from the king
+export const ARROW_MOVE_MS = 1200; // repositioning between volleys
+export const ARROW_TELEGRAPH_MS = 500; // blinking with an aim line before a volley
+export const ARROW_BURST_COUNT = 3; // arrows per volley
+export const ARROW_BURST_GAP_MS = 150; // time between the arrows of one volley
+export const ARROW_SPEED = 140; // world pixels per second
+export const ARROW_LIFETIME_MS = 2500;
+export const ARROW_STRAFE_SPEED = 40; // sideways drift while repositioning
+export const ARROW_RETREAT_SPEED = 55; // backing away when the king is close
+
+// --- Shockwave rings (Grum) ---
+export const SHOCK_WALK_SPEED = 30; // slow walk toward the king between stomps
+export const SHOCK_REST_MS = 1800; // walking time before a stomp
+export const SHOCK_TELEGRAPH_MS = 800; // the growing circle on the ground before a stomp
+export const SHOCK_RING_COUNT = 2; // rings per stomp
+export const SHOCK_RING_GAP_MS = 400; // time between the rings of one stomp
+export const SHOCK_RING_PROJECTILES = 16; // projectiles in one ring; every second ring is turned half a step
+export const SHOCK_RING_SPEED = 90;
+export const SHOCK_RING_LIFETIME_MS = 2500;
+export const SHOCK_TELEGRAPH_RADIUS = 26; // world pixels; size of the warning circle when the stomp lands
+
+// --- Water orbs (Nerith) ---
+export const ORB_ORBIT_DISTANCE = 80; // she circles the king at about this distance
+export const ORB_ORBIT_SPEED = 35; // circling speed, world pixels per second
+export const ORB_INTERVAL_MS = 1500; // time between shots
+export const ORB_TELEGRAPH_MS = 400;
+export const ORB_SPEED = 70;
+export const ORB_TURN_RATE = 90; // degrees per second a homing orb turns toward the king
+export const ORB_LIFETIME_MS = 3000;
+export const ORB_FAN_EVERY = 4; // every fourth shot is a fan instead of a homing orb
+export const ORB_FAN_COUNT = 5;
+export const ORB_FAN_SPREAD_DEG = 60;
+
+// --- Combined pattern (Sir Cassian) ---
+export const CASSIAN_RING_COUNT = 1; // one shockwave ring per loop
+export const CASSIAN_PHASE2_HP_RATIO = 0.5; // at or below this share of hp, the second phase starts
+export const CASSIAN_PHASE2_REST_MULT = 0.7; // every rest time is multiplied by this in the second phase
 
 // --- Charge pattern (Brannic) ---
 export const CHARGE_REST_MS = 900; // standing still before the next charge

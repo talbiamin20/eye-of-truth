@@ -21,8 +21,8 @@ Built with **Phaser (MIT)**.
 
 | Name | Author | License | Link | Files used |
 |---|---|---|---|---|
-| Ninja Adventure Asset Pack | Pixel-Boy | CC0 1.0 | https://pixel-boy.itch.io/ninja-adventure-asset-pack | Characters, 16x16 frames: `public/assets/characters/king/walk.png`, `king/idle.png`, `mira/walk.png`, `mira/idle.png`, `brannic/walk.png`, `brannic/idle.png`, `oswin/walk.png`, `oswin/idle.png` |
-| Ninja Adventure Asset Pack | Pixel-Boy | CC0 1.0 | https://pixel-boy.itch.io/ninja-adventure-asset-pack | `public/assets/items/key.png` (from `Treasure_GoldKey.png`): the key pickup and the HUD key icon |
+| Ninja Adventure Asset Pack | Pixel-Boy | CC0 1.0 | https://pixel-boy.itch.io/ninja-adventure-asset-pack | Characters: `walk.png` and `idle.png` of `public/assets/characters/` king, mira, brannic, oswin, fenn, dorrin, marla, nerith, cassian, soul, sylwen (32x32, from `NinjaBlue`); `grum/idle.png` (50x50, from `GiantFlam`) |
+| Ninja Adventure Asset Pack | Pixel-Boy | CC0 1.0 | https://pixel-boy.itch.io/ninja-adventure-asset-pack | `public/assets/items/key.png` (from `Treasure_GoldKey.png`): the key pickup and the HUD key icon; `public/assets/items/arrow.png` (from `Projectile_Arrow.png`): Sylwen's and Cassian's arrows |
 | Ninja Adventure Asset Pack | Pixel-Boy | CC0 1.0 | https://pixel-boy.itch.io/ninja-adventure-asset-pack | Tilesets, 16x16: `public/assets/tiles/ninja/TilesetFloor.png`, `TilesetFloorDetail.png`, `TilesetNature.png`, `TilesetHouse.png` (stage 1 and 2 maps), `TilesetWater.png` (stage 4 map) |
 | Craftpix free Dungeon pack | Craftpix | Craftpix free license (https://craftpix.net/file-licenses/) | https://craftpix.net | Tileset, 16x16: `public/assets/craftpix/dungeon/PNG/walls_floor.png` (stage 3 and 5 maps). See the licence warning below |
 
@@ -38,8 +38,8 @@ These files are in the repository but no code loads them. They are waiting for P
 
 | Name | Author | License | Link | Files |
 |---|---|---|---|---|
-| Ninja Adventure Asset Pack | Pixel-Boy | CC0 1.0 | https://pixel-boy.itch.io/ninja-adventure-asset-pack | every PNG in `public/assets/characters/<id>/` (sheets such as `walk.png`, `idle.png`, `attack.png`, `dead.png`, `hit.png`, `face.png`; `pip/spritesheet.png` is from the `Hyena` animal and still unchecked) for cassian, dorrin, fenn, grum, grum_minion, lion, marla, nerith, pip, samurai, soul, soul_big, sylwen, villager4; plus `attack.png`, `dead.png`, `face.png` of king, mira, brannic, oswin |
-| Ninja Adventure Asset Pack | Pixel-Boy | CC0 1.0 | https://pixel-boy.itch.io/ninja-adventure-asset-pack | `public/assets/items/arrow.png` (from `Projectile_Arrow.png`), `heart_potion.png` (from `Potion_Heart.png`), `bottle_empty.png` (from `Potion_EmptyPot.png`), `bottle_full.png` (from `Potion_LifePot.png`), `chest.png` (from `Treasure_LittleTreasureChest.png`) |
+| Ninja Adventure Asset Pack | Pixel-Boy | CC0 1.0 | https://pixel-boy.itch.io/ninja-adventure-asset-pack | every PNG in `public/assets/characters/<id>/` (sheets such as `walk.png`, `idle.png`, `attack.png`, `dead.png`, `hit.png`, `face.png`; `pip/spritesheet.png` is from the `Hyena` animal and still unchecked) for grum_minion, lion, pip, samurai, soul_big, villager4; plus the other sheets (`attack.png`, `dead.png`, `face.png`, `hit.png`) of the characters in use |
+| Ninja Adventure Asset Pack | Pixel-Boy | CC0 1.0 | https://pixel-boy.itch.io/ninja-adventure-asset-pack | `public/assets/items/heart_potion.png` (from `Potion_Heart.png`), `bottle_empty.png` (from `Potion_EmptyPot.png`), `bottle_full.png` (from `Potion_LifePot.png`), `chest.png` (from `Treasure_LittleTreasureChest.png`) |
 | Craftpix free packs: Dungeon, Undead, Basic pixel art UI | Craftpix | Craftpix free license (https://craftpix.net/file-licenses/) | https://craftpix.net | `public/assets/craftpix/dungeon/PNG/*` except `walls_floor.png` (in use, above), `craftpix/undead/PNG/*`, `craftpix/ui/PNG/*` (each folder keeps its own `License.txt` / `readme.txt`) |
 
 **Licence warning:** the Craftpix licence does not allow redistribution. If the

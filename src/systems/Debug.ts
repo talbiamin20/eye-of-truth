@@ -1,4 +1,8 @@
 import Phaser from 'phaser';
+import type { StageData } from './StageLoader';
+
+/** Where `?debug&hero=<id>` places a hero in a stage that has none (tiles). */
+const DEBUG_HERO_TILE = { x: 30, y: 16 };
 
 /** How often the overlay refreshes, in ms. Debug presentation, not a balance number. */
 export const DEBUG_OVERLAY_REFRESH_MS = 250;
@@ -28,6 +32,7 @@ class DebugSystem {
     private readonly params = new URLSearchParams(window.location.search);
     private overlay: Phaser.GameObjects.Text | null = null;
     private activeBolts = 0;
+    private activeEnemyShots = 0;
     private fightState = 'idle';
 
     /**
@@ -36,6 +41,25 @@ class DebugSystem {
      */
     stageFromUrl (): string | null {
         return this.active ? this.params.get('stage') : null;
+    }
+
+    /** The `hero` URL parameter (?debug&hero=grum), or null. */
+    heroFromUrl (): string | null {
+        return this.active ? this.params.get('hero') : null;
+    }
+
+    /**
+     * Debug only: `?debug&hero=<id>` puts that hero in the loaded stage (the
+     * test room by default), where `F` starts the fight. A normal load and a
+     * stage without the parameter get their data back unchanged.
+     */
+    withHeroOverride (data: StageData): StageData {
+        const heroId = this.heroFromUrl();
+        if (!heroId) {
+            return data;
+        }
+        const spawn = data.hero ?? DEBUG_HERO_TILE;
+        return { ...data, hero: { x: spawn.x, y: spawn.y, id: heroId } };
     }
 
     /** Called once by UIScene.create. Safe to call again after a restart. */
@@ -125,8 +149,9 @@ class DebugSystem {
     }
 
     /** Tasks call this to show a live number in the overlay (Task 1.6: bolts). */
-    setActiveBolts (count: number): void {
+    setActiveBolts (count: number, enemyShots = 0): void {
         this.activeBolts = count;
+        this.activeEnemyShots = enemyShots;
     }
 
     /** The FightController reports every state change here (Task 2.5). */
@@ -143,7 +168,7 @@ class DebugSystem {
 
         return [
             `FPS: ${fps}`,
-            `Bolts: ${this.activeBolts}`,
+            `Bolts: ${this.activeBolts}  Enemy shots: ${this.activeEnemyShots}`,
             `Fight: ${this.fightState}`,
             `Hotkeys: ${hotkeys}`
         ].join('\n');

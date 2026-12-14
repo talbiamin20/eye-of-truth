@@ -1,11 +1,9 @@
 import {
     HERO_BRANNIC_HP,
-    // TEMP until heroes-patterns is merged
     HERO_CASSIAN_HP,
     HERO_GRUM_HP,
     HERO_NERITH_HP,
     HERO_SYLWEN_HP
-    // END TEMP
 } from '../config';
 import type { DialogueLine } from '../systems/DialogueBox';
 
@@ -43,15 +41,12 @@ export const HEROES: Record<string, HeroDef> = {
         ]
     },
 
-    // ---- TEMP until heroes-patterns is merged ----
-    // Minimal entries so stages 2 to 5 have their hero. All use 'charge' and
-    // the placeholder sprite. Replace this whole block with the real entries.
     sylwen: {
         id: 'sylwen',
         nameKey: 'name.sylwen',
         texture: 'sylwen',
         hp: HERO_SYLWEN_HP,
-        pattern: 'charge',
+        pattern: 'aimed_arrow',
         dialogue: [
             { speaker: 'name.sylwen', text: 'hero2.1' },
             { speaker: 'name.king', text: 'hero2.2' },
@@ -64,7 +59,7 @@ export const HEROES: Record<string, HeroDef> = {
         nameKey: 'name.grum',
         texture: 'grum',
         hp: HERO_GRUM_HP,
-        pattern: 'charge',
+        pattern: 'shockwave',
         dialogue: [
             { speaker: 'name.grum', text: 'hero3.1' },
             { speaker: 'name.king', text: 'hero3.2' },
@@ -76,7 +71,7 @@ export const HEROES: Record<string, HeroDef> = {
         nameKey: 'name.nerith',
         texture: 'nerith',
         hp: HERO_NERITH_HP,
-        pattern: 'charge',
+        pattern: 'water_orb',
         dialogue: [
             { speaker: 'name.nerith', text: 'hero4.1' },
             { speaker: 'name.king', text: 'hero4.2' },
@@ -89,7 +84,7 @@ export const HEROES: Record<string, HeroDef> = {
         nameKey: 'name.cassian',
         texture: 'cassian',
         hp: HERO_CASSIAN_HP,
-        pattern: 'charge',
+        pattern: 'combined',
         dialogue: [
             { speaker: 'name.cassian', text: 'hero5.1' },
             { speaker: 'name.cassian', text: 'hero5.2' },
@@ -98,7 +93,6 @@ export const HEROES: Record<string, HeroDef> = {
             { speaker: 'name.king', text: 'hero5.5' }
         ]
     }
-    // ---- END TEMP ----
 };
 
 /** Throws on an unknown id: a typo in a stage file should be loud. */

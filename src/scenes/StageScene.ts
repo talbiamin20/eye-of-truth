@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { BOLT_DAMAGE, TILE_SIZE, WORLD_ZOOM } from '../config';
 import { DEFAULT_STAGE_ID, getStage } from '../data/stages';
+import { EnemyProjectilePool } from '../entities/EnemyProjectilePool';
 import { Hero } from '../entities/Hero';
 import { King } from '../entities/King';
 import { PointMarker } from '../entities/PointMarker';
@@ -18,6 +19,8 @@ import type { StageData, StageWalls } from '../systems/StageLoader';
 // Camera follow smoothing (the portion of the distance closed each frame at
 // 60 fps in Phaser 4). Presentation tuning, not a balance number.
 const CAMERA_FOLLOW_LERP = 0.1;
+/** Hero warnings are drawn on the floor: above the tiles, below the characters. */
+const TELEGRAPH_DEPTH = 2;
 
 /**
  * The playable world. Builds the current stage from its data file, moves the
@@ -29,6 +32,7 @@ export class StageScene extends Phaser.Scene {
     private king: King | null = null;
     private inputSystem: InputSystem | null = null;
     private bolts: SoulBoltPool | null = null;
+    private enemyShots: EnemyProjectilePool | null = null;
     private interactions: StageInteractions | null = null;
     private hero: Hero | null = null;
     private fight: FightController | null = null;
@@ -93,7 +97,7 @@ export class StageScene extends Phaser.Scene {
         GameState.enterStage(this.stageId);
         const stage = source.tiled ? loadTiledStage(this, source) : loadStage(this, source);
         // Positions from here on come from the map when the stage has one.
-        const data = stage.data;
+        const data = Debug.withHeroOverride(stage.data);
 
         this.physics.world.setBounds(0, 0, stage.widthPx, stage.heightPx);
         this.cameras.main.setBounds(0, 0, stage.widthPx, stage.heightPx);
@@ -118,7 +122,9 @@ export class StageScene extends Phaser.Scene {
         const bolts = new SoulBoltPool(this, stage.walls, interactions.blockers);
         this.bolts = bolts;
 
-        const hero = this.createHero(data, king, stage.walls, bolts);
+        const enemyShots = new EnemyProjectilePool(this, king, stage.walls, interactions.blockers);
+        this.enemyShots = enemyShots;
+        const hero = this.createHero(data, king, stage.walls, bolts, enemyShots);
         this.fight = new FightController(this, hero, data.hero?.id ?? null, heroZoneRect(data));
         this.point = data.point ? new PointMarker(this, data.point) : null;
 
@@ -159,7 +165,8 @@ export class StageScene extends Phaser.Scene {
             this.time.now
         );
         bolts.update(this.time.now);
-        Debug.setActiveBolts(bolts.countActive());
+        this.enemyShots?.update(delta);
+        Debug.setActiveBolts(bolts.countActive(), this.enemyShots?.countActive() ?? 0);
     }
 
     /** Esc: the world and the HUD stop under the pause screen. */
@@ -180,7 +187,8 @@ export class StageScene extends Phaser.Scene {
         data: StageData,
         king: King,
         walls: StageWalls,
-        bolts: SoulBoltPool
+        bolts: SoulBoltPool,
+        enemyShots: EnemyProjectilePool
     ): Hero | null {
         const spawn = data.hero;
         if (!spawn) {
@@ -193,7 +201,8 @@ export class StageScene extends Phaser.Scene {
             spawn.y * TILE_SIZE + TILE_SIZE / 2,
             spawn.id,
             king,
-            walls
+            walls,
+            { projectiles: enemyShots, telegraph: this.add.graphics().setDepth(TELEGRAPH_DEPTH) }
         );
         this.hero = hero;
 
@@ -218,6 +227,7 @@ export class StageScene extends Phaser.Scene {
             this.events.off('point-activated', this.onPointActivated);
             this.interactions = null;
             this.hero = null;
+            this.enemyShots = null;
             this.fight = null;
             this.point = null;
             this.death = null;

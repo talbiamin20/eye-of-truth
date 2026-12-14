@@ -13,6 +13,10 @@ const WALL_FILL = 0x8d8d8d;
 const HEART_COLOR = 0xd94a4a;
 const FLOWER_COLOR = 0xf2d24c;
 const CANOPY_COLOR = 0x2f6b34;
+const ORB_COLOR = 0x7fd4ff;
+const ORB_CORE = 0xe8f8ff;
+const EMBER_COLOR = 0xff7a2e;
+const EMBER_CORE = 0xffe08a;
 
 const HEART_ROWS = [
     '........',
@@ -54,6 +58,16 @@ export function createPlaceholderTextures (scene: Phaser.Scene): void {
 
     addTexture(scene, 'bolt', 6, 6, (graphics) => {
         drawPixelRows(graphics, BOLT_ROWS, BOLT_COLOR);
+    });
+
+    // Hero projectiles (Phase 3): a water orb and a shockwave ember.
+    addTexture(scene, 'enemy_orb', 8, 8, (graphics) => {
+        graphics.fillStyle(ORB_COLOR, 1).fillCircle(4, 4, 4);
+        graphics.fillStyle(ORB_CORE, 1).fillCircle(3, 3, 1.5);
+    });
+    addTexture(scene, 'enemy_ember', 8, 8, (graphics) => {
+        graphics.fillStyle(EMBER_COLOR, 1).fillCircle(4, 4, 4);
+        graphics.fillStyle(EMBER_CORE, 1).fillCircle(4, 4, 2);
     });
 
     addTexture(scene, 'floor', 16, 16, (graphics) => {

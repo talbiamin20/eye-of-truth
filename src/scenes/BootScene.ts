@@ -9,7 +9,8 @@ import { createPlaceholderTextures } from '../systems/PlaceholderTextures';
 
 /** Single images outside the character sheets: texture key and file under public/. */
 const ITEM_IMAGES: Record<string, string> = {
-    key: 'assets/items/key.png'
+    key: 'assets/items/key.png',
+    arrow: 'assets/items/arrow.png'
 };
 
 /**
@@ -38,7 +39,7 @@ export class BootScene extends Phaser.Scene {
             };
             const folder = `assets/characters/${character.folder}`;
 
-            this.load.spritesheet(walkSheet(character.id), `${folder}/walk.png`, frame);
+            this.load.spritesheet(walkSheet(character.id), `${folder}/${character.walkFile}`, frame);
             this.load.spritesheet(idleSheet(character.id), `${folder}/idle.png`, frame);
         }
     }
@@ -100,7 +101,7 @@ export class BootScene extends Phaser.Scene {
         GameState.reset();
         Settings.load();
 
-        // `?debug&stage=<id>` jumps straight into a stage; otherwise the title.
-        this.scene.start(Debug.stageFromUrl() ? 'Stage' : 'Title');
+        // `?debug&stage=<id>` or `&hero=<id>` jumps straight into play; otherwise the title.
+        this.scene.start(Debug.stageFromUrl() || Debug.heroFromUrl() ? 'Stage' : 'Title');
     }
 }
