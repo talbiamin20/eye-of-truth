@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import {
-    ENEMY_SPAWN_MAX_DIST,
-    ENEMY_SPAWN_MIN_DIST,
+    ENEMY_LOST_DIST,
     ENEMY_SPAWN_WARN_MS,
     TILE_SIZE,
     WAVE_BREAK_MS,
@@ -11,9 +10,11 @@ import { getEnemy } from '../data/enemies';
 import type { King } from '../entities/King';
 import { Debug } from './Debug';
 import type { EnemyPool } from './EnemyPool';
+import { SpawnFinder } from './SpawnFinder';
 import type { StageEncounter, StageWall, StageWalls } from './StageLoader';
 
-const SPAWN_TRIES = 16;
+/** For spawns that belong to no encounter (the rune seal's imps). */
+const ANYWHERE: StageWall = { x: 0, y: 0, w: 999, h: 999 };
 
 /**
  * Runs the stage's encounters (stage data `encounters`): waits for the trigger,
@@ -25,7 +26,8 @@ export class WaveDirector {
     private readonly scene: Phaser.Scene;
     private readonly enemies: EnemyPool;
     private readonly king: King;
-    private readonly walls: StageWalls;
+    private readonly spots: SpawnFinder;
+    private rescueMs = 1000;
     private readonly waiting: StageEncounter[];
     private current: StageEncounter | null = null;
     private waveIndex = 0;
@@ -33,12 +35,13 @@ export class WaveDirector {
     private spawnMs = 0;
     private pendingSpawns = 0;
     private breakMs = 0;
+    private ended = false;
 
     constructor (scene: Phaser.Scene, encounters: StageEncounter[], enemies: EnemyPool, king: King, walls: StageWalls) {
         this.scene = scene;
         this.enemies = enemies;
         this.king = king;
-        this.walls = walls;
+        this.spots = new SpawnFinder(walls);
         this.waiting = [...encounters];
 
         for (const encounter of encounters) {
@@ -52,6 +55,7 @@ export class WaveDirector {
         }
         // A dead king ends the encounter; the stage restart builds a new one.
         scene.events.once('player-died', () => { this.current = null; });
+        scene.events.once('hero-defeated', () => this.endAll());
         Debug.addHotkey('N', 'kill enemies', () => enemies.killAll());
     }
 
@@ -61,6 +65,7 @@ export class WaveDirector {
 
     update (delta: number): void {
         this.checkZones();
+        this.rescueLost(delta);
         const encounter = this.current;
         if (!encounter) {
             return;
@@ -89,13 +94,17 @@ export class WaveDirector {
      * Puts one enemy at a free spot near the king inside `area` (tiles), after
      * a short dust warning. Also used by the rune seal's punishment.
      */
-    spawnNear (enemyId: string, area: StageWall): void {
+    spawnNear (enemyId: string, area: StageWall = ANYWHERE): void {
         const def = getEnemy(enemyId);
-        const spot = this.findSpot(area);
+        const found = this.spots.find(this.king.x, this.king.y, area);
+        const spot = { x: found.x, y: found.y };
         this.pendingSpawns += 1;
         this.scene.events.emit('spawn-warning', spot.x, spot.y);
         this.scene.time.delayedCall(ENEMY_SPAWN_WARN_MS, () => {
             this.pendingSpawns -= 1;
+            if (this.ended) {
+                return;
+            }
             const enemy = this.enemies.spawn(def, spot.x, spot.y);
             if (enemy) {
                 this.scene.events.emit('enemy-spawned', spot.x, spot.y, def);
@@ -114,6 +123,15 @@ export class WaveDirector {
         if (hit) {
             this.begin(hit);
         }
+    }
+
+    /** The hero is beaten: no more waves, and whoever is left runs (coins dropped). */
+    private endAll (): void {
+        this.ended = true;
+        this.waiting.length = 0;
+        this.queue = [];
+        this.current = null;
+        this.enemies.killAll();
     }
 
     private begin (encounter: StageEncounter): void {
@@ -154,31 +172,20 @@ export class WaveDirector {
         this.scene.events.emit('encounter-cleared', encounter.id);
     }
 
-    private findSpot (area: StageWall): Phaser.Math.Vector2 {
-        const spot = new Phaser.Math.Vector2();
-        const left = area.x * TILE_SIZE;
-        const top = area.y * TILE_SIZE;
-        for (let i = 0; i < SPAWN_TRIES; i++) {
-            const angle = Math.random() * Math.PI * 2;
-            const dist = Phaser.Math.Between(ENEMY_SPAWN_MIN_DIST, ENEMY_SPAWN_MAX_DIST);
-            spot.set(this.king.x + Math.cos(angle) * dist, this.king.y + Math.sin(angle) * dist);
-            const inside = spot.x > left + 4 && spot.x < left + area.w * TILE_SIZE - 4 &&
-                spot.y > top + 4 && spot.y < top + area.h * TILE_SIZE - 4;
-            if (inside && this.scene.physics.world.bounds.contains(spot.x, spot.y) && this.isFree(spot.x, spot.y)) {
-                return spot;
+    /** Every second: an enemy stuck on a wall or far away is brought back near the king. */
+    private rescueLost (delta: number): void {
+        this.rescueMs -= delta;
+        if (this.rescueMs > 0) {
+            return;
+        }
+        this.rescueMs = 1000;
+        const area = this.current?.area ?? ANYWHERE;
+        this.enemies.forEachAlive((enemy) => {
+            if (enemy.stuck || Phaser.Math.Distance.Between(enemy.x, enemy.y, this.king.x, this.king.y) > ENEMY_LOST_DIST) {
+                const spot = this.spots.find(this.king.x, this.king.y, area);
+                this.scene.events.emit('spawn-warning', spot.x, spot.y);
+                enemy.teleport(spot.x, spot.y);
             }
-        }
-        // Nothing free nearby: the middle of the area.
-        return spot.set(left + (area.w * TILE_SIZE) / 2, top + (area.h * TILE_SIZE) / 2);
-    }
-
-    /** No wall tile at the enemy's feet or just above them. */
-    private isFree (x: number, y: number): boolean {
-        if (!(this.walls instanceof Phaser.Tilemaps.TilemapLayer)) {
-            return true;
-        }
-        const feet = this.walls.getTileAtWorldXY(x, y);
-        const head = this.walls.getTileAtWorldXY(x, y - 8);
-        return !feet?.collides && !head?.collides;
+        });
     }
 }

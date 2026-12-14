@@ -181,6 +181,34 @@ Pip the fox does not speak. Show a "!" bubble and let it lead the player toward 
 | bark.9 | My pitchfork is new! | مذراتي جديدة! |
 | bark.10 | Mom said I could fight the king! | أمي قالت إنني أستطيع قتال الملك! |
 
+## Enemy shouts, stages 2-5
+
+| Key | English | Arabic |
+|---|---|---|
+| bark.11 | The trees told on you! | الأشجار وشت بك! |
+| bark.12 | Boo! ...was that scary? | بوو! ...هل كان ذلك مخيفًا؟ |
+| bark.13 | I traded my fish for this spear! | بادلتُ سمكي بهذا الرمح! |
+| bark.14 | I'm only here for the pension! | أنا هنا من أجل التقاعد فقط! |
+| bark.15 | Halt! ...please? | قف! ...من فضلك؟ |
+| bark.16 | I am large and I am angry! | أنا ضخم وأنا غاضب! |
+
+## Encounters, stages 2-5 (start line, end line, the hero calls for help)
+
+| Key | English | Arabic |
+|---|---|---|
+| enc.wood | Ambush! The elves were hiding in the bushes. Badly. | كمين! الجان كانوا مختبئين بين الشجيرات. بشكل سيئ. |
+| enc.cave | Something moves in the dark... | شيء ما يتحرك في الظلام... |
+| enc.lake | The temple keepers are wet and angry! | حرّاس المعبد مبللون وغاضبون! |
+| enc.castle | Castle guards! All of them. Even the cook. | حرس القلعة! كلهم. حتى الطباخ. |
+| clear.wood | The elves went back to hugging trees. | عاد الجان إلى معانقة الأشجار. |
+| clear.cave | The cave is quiet. Too quiet. | الكهف هادئ. هادئ أكثر من اللازم. |
+| clear.lake | The fishers went fishing. | ذهب الصيادون للصيد. |
+| clear.castle | The guards remembered their lunch break. | تذكّر الحراس استراحة الغداء. |
+| guards.sylwen | Sylwen: Cousins! Now! | سيلوين: يا أبناء العم! الآن! |
+| guards.grum | Grum: Little... flames... help... | غروم: يا لهيبي... الصغير... ساعدني... |
+| guards.nerith | Nerith: Rise, my damp friends! | نيريث: انهضوا يا أصدقائي المبللين! |
+| guards.cassian | Cassian: Guards! For the kingdom! | كاسيان: أيها الحراس! من أجل المملكة! |
+
 ## Notes for the team
 
 - Have a native Arabic speaker on the team read the Arabic lines once and fix any line that sounds unnatural. Changing a line means changing one cell here, then the JSON.

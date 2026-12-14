@@ -3,6 +3,7 @@ import { ENEMY_POOL_SIZE } from '../config';
 import type { EnemyDef } from '../data/enemies';
 import { Enemy } from '../entities/Enemy';
 import type { King } from '../entities/King';
+import { FlowField } from './FlowField';
 import type { StageWalls } from './StageLoader';
 
 /**
@@ -13,9 +14,11 @@ import type { StageWalls } from './StageLoader';
 export class EnemyPool {
     readonly group: Phaser.Physics.Arcade.Group;
     private readonly king: King;
+    private readonly flow: FlowField;
 
     constructor (scene: Phaser.Scene, king: King, walls: StageWalls, blockers: Phaser.GameObjects.GameObject[]) {
         this.king = king;
+        this.flow = new FlowField(walls);
         this.group = scene.physics.add.group({ classType: Enemy, maxSize: ENEMY_POOL_SIZE, runChildUpdate: false });
         for (let i = 0; i < ENEMY_POOL_SIZE; i++) {
             const enemy = new Enemy(scene);
@@ -49,8 +52,12 @@ export class EnemyPool {
 
     update (delta: number): void {
         const { x, y } = this.king;
+        this.flow.update(delta, x, y);
         for (const enemy of this.members()) {
-            enemy.tick(delta, x, y);
+            if (enemy.alive) {
+                const step = this.flow.next(enemy.x, enemy.y, x, y);
+                enemy.tick(delta, x, y, step.x, step.y);
+            }
         }
     }
 
@@ -69,6 +76,14 @@ export class EnemyPool {
             }
         }
         return best;
+    }
+
+    forEachAlive (callback: (enemy: Enemy) => void): void {
+        for (const enemy of this.members()) {
+            if (enemy.alive) {
+                callback(enemy);
+            }
+        }
     }
 
     countAlive (): number {

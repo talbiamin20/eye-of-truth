@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
 import {
+    BIG_BODY_SCALE,
     ENEMY_KNOCKBACK_MS,
     ENEMY_KNOCKBACK_SPEED,
+    ENEMY_STUCK_MS,
     HERO_HIT_FLASH_MS,
     LUNGE_MS,
     LUNGE_RANGE,
@@ -21,6 +23,9 @@ type EnemyState = 'chase' | 'knock' | 'windup' | 'leap' | 'rest';
 const REST_SPEED_SHARE = 0.3;
 const WINDUP_ALPHA = 0.4;
 const MOVING_SPEED_SQ = 1;
+/** Below this speed while chasing, an enemy counts as stuck. */
+const STUCK_SPEED_SQ = 25;
+const STUCK_NEAR_DIST = 32;
 
 /**
  * One wave enemy. Members are made once by the EnemyPool and reused: `spawn`
@@ -33,6 +38,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     private mode: EnemyState = 'chase';
     private stateMs = 0;
     private flashMs = 0;
+    private stuckMs = 0;
     private readonly heading = new Phaser.Math.Vector2();
 
     constructor (scene: Phaser.Scene) {
@@ -47,6 +53,11 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
         return this.active && this.def !== null && this.hp > 0;
     }
 
+    /** Chasing but not moving for a while: pressed into a wall corner. */
+    get stuck (): boolean {
+        return this.stuckMs >= ENEMY_STUCK_MS;
+    }
+
     spawn (def: EnemyDef, x: number, y: number): void {
         const character = characters[def.texture];
         this.def = def;
@@ -54,24 +65,34 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
         this.mode = 'chase';
         this.stateMs = 0;
         this.flashMs = 0;
+        this.stuckMs = 0;
 
         this.enableBody(true, x, y, true, true);
         this.setTexture(walkSheet(def.texture)).setScale(def.scale).setAlpha(1);
         this.restoreTint();
+        // A big enemy's body grows less than its picture, so it still fits a
+        // two-tile corridor. Sizes are in frame pixels; the scale applies after.
         const box = character.hitbox;
-        this.setBodySize(box.w, box.h, false).setOffset(box.offsetX, box.offsetY);
+        const shrink = Math.min(def.scale, BIG_BODY_SCALE) / def.scale;
+        const w = box.w * shrink;
+        const h = box.h * shrink;
+        this.setBodySize(w, h, false).setOffset(box.offsetX + (box.w - w) / 2, box.offsetY + box.h - h);
         this.setDepth(this.y);
     }
 
-    /** Called every frame by the pool. `target` is the king's feet. */
-    tick (delta: number, targetX: number, targetY: number): void {
+    /**
+     * Called every frame by the pool. `target` is the king's feet; `step` is
+     * where to walk next to reach him round the walls (the pool's flow field).
+     */
+    tick (delta: number, targetX: number, targetY: number, stepX: number, stepY: number): void {
         if (!this.alive) {
             return;
         }
 
         this.stateMs += delta;
         this.updateFlash(delta);
-        this.think(targetX, targetY);
+        this.think(targetX, targetY, stepX, stepY);
+        this.checkStuck(delta, targetX, targetY);
         this.animate(targetX, targetY);
         this.setDepth(this.y);
     }
@@ -100,6 +121,13 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
         return false;
     }
 
+    /** Moved without a fight (a lost enemy brought back near the king). */
+    teleport (x: number, y: number): void {
+        (this.body as Phaser.Physics.Arcade.Body).reset(x, y);
+        this.stuckMs = 0;
+        this.enter('chase');
+    }
+
     /** Out of play without a reward (a stage reset). */
     park (): void {
         this.def = null;
@@ -117,7 +145,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
         this.def = null;
     }
 
-    private think (tx: number, ty: number): void {
+    private think (tx: number, ty: number, sx: number, sy: number): void {
         const def = this.def as EnemyDef;
         const speed = def.speed;
 
@@ -143,17 +171,25 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
                 }
                 return;
             case 'rest':
-                this.moveToward(tx, ty, speed * REST_SPEED_SHARE);
+                this.moveToward(sx, sy, speed * REST_SPEED_SHARE);
                 if (this.stateMs >= LUNGE_REST_MS) {
                     this.enter('chase');
                 }
                 return;
             case 'chase':
-                this.moveToward(tx, ty, speed);
+                this.moveToward(sx, sy, speed);
                 if (def.behaviour === 'lunge' && Phaser.Math.Distance.Between(this.x, this.y, tx, ty) < LUNGE_RANGE * def.scale) {
                     this.enter('windup');
                 }
         }
+    }
+
+    /** Crowding round the king does not count; only a still chaser far from him. */
+    private checkStuck (delta: number, tx: number, ty: number): void {
+        const body = this.body as Phaser.Physics.Arcade.Body;
+        const far = Phaser.Math.Distance.Between(this.x, this.y, tx, ty) > STUCK_NEAR_DIST;
+        const blocked = far && this.mode === 'chase' && body.speed * body.speed < STUCK_SPEED_SQ;
+        this.stuckMs = blocked ? this.stuckMs + delta : 0;
     }
 
     private moveToward (tx: number, ty: number, speed: number): void {

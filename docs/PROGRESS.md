@@ -3,12 +3,14 @@
 Last updated: Monday 14 December 2026
 Deadline: Monday 14 December 2026, 23:00 Algeria time (internal target 18:00)
 Current branch: `phase-5-adventure` (from `phase-4-content`)
-Current plan: `docs/plans/phase-5-adventure.md` (A.1-A.4 done). Phase 4 plan `docs/plans/phase-4.md` is complete.
+Current plan: `docs/plans/phase-5-adventure.md` (A.1-A.4 and A.6 done). Phase 4 plan `docs/plans/phase-4.md` is complete.
 Phases 0 and 1 in full: `docs/PROGRESS_ARCHIVE.md`.
 
 ## Where we are
 
 **Phase 5, adventure update (14 Dec, asked for by the human):** stage 1 is now an adventure. Walking into the village square starts 3 waves of angry villagers, flame imps, lions and a big lion (credited Ninja Adventure sheets, no new art). Kills drop coins; coins fill a level bar; every level pauses the game and offers 3 of 10 funny powers (1/2/3, arrows + Enter, or mouse). Bolts auto-aim at the nearest enemy, Shift dashes with i-frames, orbiting souls, sparks, shake, combo and enemy shouts. After the mob Pip steals the key and must be caught; touching the gate with the key starts the rune seal (watch the order, shoot the four runes from the middle; a wrong rune summons 2 imps). Brannic has 30 hp and calls 4 guards 8 s into the fight. Powers reset each stage; the coin total is kept for the run (`GameState.coins`). New title screen: code-drawn night scene, castle, moon, fireflies, the mob chasing the king (and back) along the bottom, panels and a tagline; Settings and Credits share the backdrop. 50 new EN/AR text keys (TEXTS.md, "Adventure update", "Powers", "Enemy shouts"): **a native speaker should read the Arabic once.** Debug: `N` kills all enemies, `P` forces a level-up. Tested by bot in the browser: whole stage 1 from spawn to the point works, no console errors, 60 FPS with the pane visible.
+
+**Phase 5, stages 2-5 (A.6):** every stage now has a themed mob (3 or 4 waves with a big mini-boss) and reinforcements during the hero fight: elves in the wood, wisps and imps in the cave, fishers in the temple, guards in the castle (tinted credited sheets, no new art). Enemies path round walls (`FlowField`), spawn only where they can reach the king (`SpawnFinder`), and a stuck or lost enemy is brought back, so no wave can hang. Beating the hero cancels waiting waves and the rest run off. Hero hp raised (Sylwen 48, Grum 60, Nerith 54, Cassian 72). 18 new EN/AR text keys (TEXTS.md, "Enemy shouts, stages 2-5", "Encounters, stages 2-5"). Bot-tested: each mob and each boss fight with reinforcements starts and ends, no console errors, 60 FPS; bot mob times 20-60 s, boss fights 16-30 s with the king standing still next to the hero.
 
 
 **The game is complete from title to credits** on `phase-4-content` (not merged, not pushed): title, five stages from the Tiled maps, five heroes with their own attacks, the kingdom map, the ending, credits, settings, pause, death, music and sound, English and Arabic. Remaining work is testing and balance by the human (see Next action). The history of each step is below.
@@ -46,7 +48,7 @@ Phase 1: all eleven tasks done and merged. Phase 0: done, deployed on Vercel.
 
 ## Next action
 
-0. Human: play stage 1 once with a stopwatch (cap 4:00; a bot needed ~1:30 for the mob, ~8 s for Pip, ~10 s for the seal, ~50 s for Brannic without powers). Tune in `config.ts` (enemy hp and speed, `LEVEL_COINS_*`, `HERO_BRANNIC_HP`) or the waves in `stage1.json`. Then review and merge `phase-5-adventure`.
+0. Human: play stages 1-5 once with a stopwatch each (cap 4:00 per stage; the bot cannot judge real dodging). Stage 1: (cap 4:00; a bot needed ~1:30 for the mob, ~8 s for Pip, ~10 s for the seal, ~50 s for Brannic without powers). Tune in `config.ts` (enemy hp and speed, `LEVEL_COINS_*`, `HERO_*_HP`) or the waves in the `stageN.json` files. Then review and merge `phase-5-adventure`.
 
 1. Human: play the whole game once with a stopwatch (each stage under 4 minutes, GAME_DESIGN target ~120 s) and in Arabic once. Note the times here.
 2. Human: P.6 balance pass (hero HP, rests, projectile speeds are in `config.ts`; Cassian especially).
@@ -56,7 +58,7 @@ Phase 1: all eleven tasks done and merged. Phase 0: done, deployed on Vercel.
 
 ## Known problems
 
-- Phase 5: stages 2-5 have no waves yet (the systems are data-driven: add `encounters` to a stage file). Pip appears close to the king, so on a very fast mob clear he may land near the gate. The `seal-requested` event repeats while the king pushes the gate (harmless; the seal ignores it once started). `StageScene` (≈275 lines), `StageInteractions` (213), `King` (≈210) and `StageLoader` (≈210) are over the 200-line guide.
+- Phase 5: hero fights may now be too short for a king with strong powers (Grum fell in 3 s to multishot + damage with the king standing next to him) or too long for one who chose speed/magnet powers; only a timed human run can settle the `HERO_*_HP` numbers. `Enemy.ts` is ≈240 lines. Pip appears close to the king, so on a very fast mob clear he may land near the gate. The `seal-requested` event repeats while the king pushes the gate (harmless; the seal ignores it once started). `StageScene` (≈275 lines), `StageInteractions` (213), `King` (≈210) and `StageLoader` (≈210) are over the 200-line guide.
 
 - **Map bug (stage 1):** the fence at columns 24-25 alternates `walls` rows with `above`-only rows, so the king walks through the fence on rows 2, 4, 6, 8, 12, 14, 16, 18, 20 and can skip the gate. Still present on 13 Dec. Designer fix: every fence row needs a tile in `walls`. The code was not changed for it.
 - **Craftpix licence:** `public/assets/craftpix/` (20 files) is committed and is copied into `dist/` by Vite, so a deploy publishes it. The licence forbids redistribution: remove or gitignore it before the repo or the build goes public, unless the organizers accept a private repo. Stages 3 and 5 load `dungeon/PNG/walls_floor.png`.

@@ -35,3 +35,15 @@ Coin faucet: 35 coins (31 from the mob, 4 from the guards). Power sink: level n 
 - **A.3 Stage 1 adventure.** Pip steals the key (`thief` in the stage data), the rune seal on the gate (`seal`), Brannic's guards. Acceptance: the whole stage plays from spawn to the map in under 4 minutes.
 - **A.4 Title screen.** A living backdrop drawn in code (sky, moon, castle, star), the king chased by the mob across the bottom, button panels, tagline, hint line, fade to the stage.
 - **A.5 Wrap-up.** PROGRESS, GAME_DESIGN section 14, debug keys.
+- **A.6 Waves and powers in stages 2-5** (asked for by the human, 14 Dec). Each stage gets a mob of themed enemies on the way and one wave of reinforcements during the hero fight (data: `encounters` in `stage2.json` ... `stage5.json`). New enemy kinds reuse credited sheets with a tint: elves (Fenn's sheet), cave wisps (the soul sheet), temple fishers (Marla's), castle guards (Brannic's), plus a big variant per stage. Enemies follow a flow field round walls (`FlowField`), spawn only on floor the king can reach (`SpawnFinder`), and an enemy stuck or far away is brought back near the king, so a wave always ends. When the hero falls, waiting waves are cancelled and any enemies still around run off (dropping their coins). Hero hp raised for the powered-up king. Acceptance: each stage's mob and boss reinforcements start, end, and the stage still fits in 4 minutes.
+
+### Encounters, stages 2-5
+
+| Stage | Mob trigger | Waves | Hero reinforcements |
+|---|---|---|---|
+| 2 wood | upper path, y 2-12 | 5 elves / 4 elves + 2 lions / 3 elves + big elf | Sylwen, +7 s: 4 elves |
+| 3 cave | corridor x 4-6, y 9-13 | 6 wisps / 4 imps + 3 wisps / 3 imps + big imp | Grum, +7 s: 3 imps + 2 wisps |
+| 4 temple | walkway x 10-22, y 14-20 | 4 fishers / 3 fishers + 3 wisps / 2 fishers + 2 imps + big fisher | Nerith, +7 s: 4 fishers |
+| 5 castle | hall x 7-20, y 17-20 | 4 guards / 3 guards + 4 wisps / 3 guards + 3 imps / 2 guards + big guard | Cassian, +6 s: 3 guards, then 4 wisps |
+
+Hero hp: Sylwen 48, Grum 60, Nerith 54, Cassian 72 (were 14, 18, 16, 22 before powers existed).

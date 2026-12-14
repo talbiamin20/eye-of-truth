@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { SEAL_HIT_RANGE, SEAL_SHOW_STEP_MS, SEAL_WRONG_SPAWNS, TILE_SIZE } from '../config';
 import type { SoulBoltPool } from '../entities/SoulBolt';
-import type { StageSeal, StageWall } from './StageLoader';
+import type { StageSeal } from './StageLoader';
 import type { WaveDirector } from './WaveDirector';
 
 type SealState = 'idle' | 'showing' | 'input' | 'solved';
@@ -11,8 +11,6 @@ const LIT = 0xffe08a;
 const DONE = 0x7dff9a;
 const WRONG = 0xff4a4a;
 const WRONG_PAUSE_MS = 1300;
-/** Where the punishment imps appear: around the king, anywhere on the map. */
-const ANYWHERE: StageWall = { x: 0, y: 0, w: 999, h: 999 };
 
 /**
  * The rune seal on the gate (stage data `seal`). Touching the gate with the key
@@ -112,7 +110,7 @@ export class RuneSeal {
         this.scene.events.emit('switch-wrong');
         this.scene.events.emit('hud-message', 'ui.seal_wrong', 2400);
         for (let i = 0; i < SEAL_WRONG_SPAWNS; i++) {
-            this.waves.spawnNear('flam', ANYWHERE);
+            this.waves.spawnNear('flam');
         }
         this.scene.time.delayedCall(WRONG_PAUSE_MS, () => this.showOrder());
     }

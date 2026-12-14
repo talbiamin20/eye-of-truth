@@ -27,13 +27,108 @@
     }
   ],
   "switches": {
-    "order": ["moon", "wave", "star"],
+    "order": [
+      "moon",
+      "wave",
+      "star"
+    ],
     "positions": [
-      { "id": "moon", "x": 16, "y": 15 },
-      { "id": "wave", "x": 19, "y": 15 },
-      { "id": "star", "x": 22, "y": 15 }
+      {
+        "id": "moon",
+        "x": 16,
+        "y": 15
+      },
+      {
+        "id": "wave",
+        "x": 19,
+        "y": 15
+      },
+      {
+        "id": "star",
+        "x": 22,
+        "y": 15
+      }
     ]
   },
+  "encounters": [
+    {
+      "id": "temple",
+      "zone": {
+        "x": 10,
+        "y": 14,
+        "w": 13,
+        "h": 7
+      },
+      "area": {
+        "x": 2,
+        "y": 10,
+        "w": 21,
+        "h": 11
+      },
+      "startText": "enc.lake",
+      "clearText": "clear.lake",
+      "waves": [
+        {
+          "spawns": [
+            {
+              "enemy": "fisher",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "spawns": [
+            {
+              "enemy": "fisher",
+              "count": 3
+            },
+            {
+              "enemy": "wisp",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "spawns": [
+            {
+              "enemy": "fisher",
+              "count": 2
+            },
+            {
+              "enemy": "flam",
+              "count": 2
+            },
+            {
+              "enemy": "big_fisher",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damp",
+      "on": "fight-started",
+      "delayMs": 7000,
+      "area": {
+        "x": 26,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "startText": "guards.nerith",
+      "waves": [
+        {
+          "spawns": [
+            {
+              "enemy": "fisher",
+              "count": 4
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "hero": {
     "id": "nerith",
     "x": 35,

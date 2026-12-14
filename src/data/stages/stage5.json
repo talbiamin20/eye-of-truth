@@ -14,6 +14,101 @@
     }
   },
   "npcs": [],
+  "encounters": [
+    {
+      "id": "castle",
+      "zone": {
+        "x": 7,
+        "y": 17,
+        "w": 14,
+        "h": 4
+      },
+      "area": {
+        "x": 1,
+        "y": 2,
+        "w": 23,
+        "h": 20
+      },
+      "startText": "enc.castle",
+      "clearText": "clear.castle",
+      "waves": [
+        {
+          "spawns": [
+            {
+              "enemy": "guard",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "spawns": [
+            {
+              "enemy": "guard",
+              "count": 3
+            },
+            {
+              "enemy": "wisp",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "spawns": [
+            {
+              "enemy": "guard",
+              "count": 3
+            },
+            {
+              "enemy": "flam",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "spawns": [
+            {
+              "enemy": "guard",
+              "count": 2
+            },
+            {
+              "enemy": "big_guard",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "last_guard",
+      "on": "fight-started",
+      "delayMs": 6000,
+      "area": {
+        "x": 26,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "startText": "guards.cassian",
+      "waves": [
+        {
+          "spawns": [
+            {
+              "enemy": "guard",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "spawns": [
+            {
+              "enemy": "wisp",
+              "count": 4
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "hero": {
     "id": "cassian",
     "x": 35,

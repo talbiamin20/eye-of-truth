@@ -28,6 +28,85 @@
       ]
     }
   ],
+  "encounters": [
+    {
+      "id": "cave",
+      "zone": {
+        "x": 4,
+        "y": 9,
+        "w": 3,
+        "h": 5
+      },
+      "area": {
+        "x": 2,
+        "y": 3,
+        "w": 21,
+        "h": 18
+      },
+      "startText": "enc.cave",
+      "clearText": "clear.cave",
+      "waves": [
+        {
+          "spawns": [
+            {
+              "enemy": "wisp",
+              "count": 6
+            }
+          ]
+        },
+        {
+          "spawns": [
+            {
+              "enemy": "flam",
+              "count": 4
+            },
+            {
+              "enemy": "wisp",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "spawns": [
+            {
+              "enemy": "flam",
+              "count": 3
+            },
+            {
+              "enemy": "big_flam",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "embers",
+      "on": "fight-started",
+      "delayMs": 7000,
+      "area": {
+        "x": 26,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "startText": "guards.grum",
+      "waves": [
+        {
+          "spawns": [
+            {
+              "enemy": "flam",
+              "count": 3
+            },
+            {
+              "enemy": "wisp",
+              "count": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "hero": {
     "id": "grum",
     "x": 35,

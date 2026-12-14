@@ -49,10 +49,10 @@ export const SWITCH_WRONG_MS = 600; // a wrong order flashes red this long, then
 export const HERO_CONTACT_DAMAGE = 1; // hearts lost when a hero touches the king
 export const HERO_HIT_FLASH_MS = 100; // how long a hero flashes white after a bolt hits
 export const HERO_BRANNIC_HP = 30; // Brannic, hero 1: the king has powers by now (phase 5)
-export const HERO_SYLWEN_HP = 14; // Sylwen, hero 2
-export const HERO_GRUM_HP = 18; // Grum, hero 3
-export const HERO_NERITH_HP = 16; // Nerith, hero 4
-export const HERO_CASSIAN_HP = 22; // Sir Cassian, hero 5
+export const HERO_SYLWEN_HP = 48; // Sylwen, hero 2 (phase 5: the king has powers)
+export const HERO_GRUM_HP = 60; // Grum, hero 3
+export const HERO_NERITH_HP = 54; // Nerith, hero 4
+export const HERO_CASSIAN_HP = 72; // Sir Cassian, hero 5
 
 // --- Enemy projectiles (arrows, embers, orbs) ---
 export const ENEMY_PROJECTILE_POOL_SIZE = 40; // made once per stage; none are created while playing
@@ -143,6 +143,9 @@ export const ENEMY_KNOCKBACK_SPEED = 110; // pushed back this fast when a bolt h
 export const ENEMY_KNOCKBACK_MS = 110;
 export const ENEMY_SPAWN_MIN_DIST = 70; // world pixels from the king
 export const ENEMY_SPAWN_MAX_DIST = 140;
+export const ENEMY_LOST_DIST = 230; // an enemy farther than this from the king is brought back (stuck behind walls)
+export const ENEMY_STUCK_MS = 1500; // chasing without moving this long = stuck, brought back
+export const BIG_BODY_SCALE = 1.4; // a big enemy's body grows at most this much (fits 2-tile corridors)
 export const ENEMY_SPAWN_WARN_MS = 450; // a dust puff marks the spot before the enemy appears
 export const LUNGE_RANGE = 55; // a lunging enemy this close winds up a jump
 export const LUNGE_TELEGRAPH_MS = 450;
@@ -157,6 +160,20 @@ export const LION_HP = 4;
 export const LION_SPEED = 36;
 export const BIG_LION_HP = 30;
 export const BIG_LION_SPEED = 26;
+export const ELF_HP = 2; // stage 2 (Fenn's angry cousins)
+export const ELF_SPEED = 40;
+export const BIG_ELF_HP = 26;
+export const WISP_HP = 1; // stage 3 cave wisps, fast and fragile
+export const WISP_SPEED = 52;
+export const BIG_FLAM_HP = 30;
+export const BIG_FLAM_SPEED = 28;
+export const FISHER_HP = 3; // stage 4 temple fishers
+export const FISHER_SPEED = 34;
+export const BIG_FISHER_HP = 32;
+export const GUARD_HP = 4; // stage 5 castle guards
+export const GUARD_SPEED = 33;
+export const BIG_GUARD_HP = 38;
+export const BIG_SPEED = 26; // every big variant except the lion
 
 // --- Phase 5: waves ---
 export const WAVE_SPAWN_GAP_MS = 320; // one enemy of a wave appears every this many ms

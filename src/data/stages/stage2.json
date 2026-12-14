@@ -26,6 +26,81 @@
       ]
     }
   ],
+  "encounters": [
+    {
+      "id": "wood",
+      "zone": {
+        "x": 0,
+        "y": 2,
+        "w": 24,
+        "h": 11
+      },
+      "area": {
+        "x": 1,
+        "y": 2,
+        "w": 23,
+        "h": 20
+      },
+      "startText": "enc.wood",
+      "clearText": "clear.wood",
+      "waves": [
+        {
+          "spawns": [
+            {
+              "enemy": "elf",
+              "count": 5
+            }
+          ]
+        },
+        {
+          "spawns": [
+            {
+              "enemy": "elf",
+              "count": 4
+            },
+            {
+              "enemy": "lion",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "spawns": [
+            {
+              "enemy": "elf",
+              "count": 3
+            },
+            {
+              "enemy": "big_elf",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cousins",
+      "on": "fight-started",
+      "delayMs": 7000,
+      "area": {
+        "x": 26,
+        "y": 2,
+        "w": 13,
+        "h": 20
+      },
+      "startText": "guards.sylwen",
+      "waves": [
+        {
+          "spawns": [
+            {
+              "enemy": "elf",
+              "count": 4
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "hero": {
     "id": "sylwen",
     "x": 35,
