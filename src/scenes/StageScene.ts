@@ -137,6 +137,7 @@ export class StageScene extends Phaser.Scene {
 
         const enemyShots = new EnemyProjectilePool(this, king, stage.walls, interactions.blockers);
         this.enemyShots = enemyShots;
+        adventure.setShots(enemyShots);
         const hero = this.createHero(data, king, stage.walls, bolts, enemyShots);
         adventure.setHero(hero);
         this.fight = new FightController(this, hero, data.hero?.id ?? null, heroZoneRect(data));

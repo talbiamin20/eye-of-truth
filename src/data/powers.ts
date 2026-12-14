@@ -5,6 +5,7 @@ import {
     POWER_SIZE_MULT,
     POWER_SPEED_MULT
 } from '../config';
+import type { PowerIcon } from '../systems/PowerIcons';
 import type { RunStats } from '../systems/RunStats';
 
 /**
@@ -18,6 +19,8 @@ export type PowerDef = {
     descKey: string;
     /** Card colour; drawn in code. */
     color: number;
+    /** The picture on the card, drawn in code. */
+    icon: PowerIcon;
     /** How many times it can be picked in one stage. */
     max: number;
     apply: (stats: RunStats) => void;
@@ -27,25 +30,25 @@ export type PowerDef = {
 const DASH_COOLDOWN_MULT = 0.65;
 
 export const POWERS: PowerDef[] = [
-    { id: 'multishot', nameKey: 'power.multishot.name', descKey: 'power.multishot.desc', color: 0xf2c14e, max: 3,
+    { id: 'multishot', icon: 'bolts', nameKey: 'power.multishot.name', descKey: 'power.multishot.desc', color: 0xf2c14e, max: 3,
         apply: (s) => { s.boltsPerShot += 1; } },
-    { id: 'rapid', nameKey: 'power.rapid.name', descKey: 'power.rapid.desc', color: 0x8b5a2b, max: 4,
+    { id: 'rapid', icon: 'cup', nameKey: 'power.rapid.name', descKey: 'power.rapid.desc', color: 0xc8874a, max: 4,
         apply: (s) => { s.boltIntervalMs *= POWER_FIRE_RATE_MULT; } },
-    { id: 'damage', nameKey: 'power.damage.name', descKey: 'power.damage.desc', color: 0xd94a4a, max: 3,
+    { id: 'damage', icon: 'crown', nameKey: 'power.damage.name', descKey: 'power.damage.desc', color: 0xd94a4a, max: 3,
         apply: (s) => { s.bonusDamage += 1; } },
-    { id: 'speed', nameKey: 'power.speed.name', descKey: 'power.speed.desc', color: 0x9b6bd6, max: 3,
+    { id: 'speed', icon: 'slipper', nameKey: 'power.speed.name', descKey: 'power.speed.desc', color: 0x9b6bd6, max: 3,
         apply: (s) => { s.speedMult *= POWER_SPEED_MULT; } },
-    { id: 'pierce', nameKey: 'power.pierce.name', descKey: 'power.pierce.desc', color: 0x4fd8e8, max: 3,
+    { id: 'pierce', icon: 'spear', nameKey: 'power.pierce.name', descKey: 'power.pierce.desc', color: 0x4fd8e8, max: 3,
         apply: (s) => { s.pierce += 1; } },
-    { id: 'heal', nameKey: 'power.heal.name', descKey: 'power.heal.desc', color: 0xf07fa0, max: 99,
+    { id: 'heal', icon: 'heart', nameKey: 'power.heal.name', descKey: 'power.heal.desc', color: 0xf07fa0, max: 99,
         apply: () => undefined },
-    { id: 'orbit', nameKey: 'power.orbit.name', descKey: 'power.orbit.desc', color: 0xbfe8ff, max: 4,
+    { id: 'orbit', icon: 'orbit', nameKey: 'power.orbit.name', descKey: 'power.orbit.desc', color: 0xbfe8ff, max: 4,
         apply: (s) => { s.orbiters += 1; } },
-    { id: 'magnet', nameKey: 'power.magnet.name', descKey: 'power.magnet.desc', color: 0xffd700, max: 1,
+    { id: 'magnet', icon: 'magnet', nameKey: 'power.magnet.name', descKey: 'power.magnet.desc', color: 0xffd700, max: 1,
         apply: (s) => { s.magnetRange *= POWER_MAGNET_MULT; } },
-    { id: 'size', nameKey: 'power.size.name', descKey: 'power.size.desc', color: 0x66c27a, max: 2,
+    { id: 'size', icon: 'orb', nameKey: 'power.size.name', descKey: 'power.size.desc', color: 0x66c27a, max: 2,
         apply: (s) => { s.boltScale *= POWER_SIZE_MULT; } },
-    { id: 'dash', nameKey: 'power.dash.name', descKey: 'power.dash.desc', color: 0x7a8cff, max: 1,
+    { id: 'dash', icon: 'dash', nameKey: 'power.dash.name', descKey: 'power.dash.desc', color: 0x7a8cff, max: 1,
         apply: (s) => { s.dashCooldownMs *= DASH_COOLDOWN_MULT; } }
 ];
 

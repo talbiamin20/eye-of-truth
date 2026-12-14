@@ -1,14 +1,16 @@
 import Phaser from 'phaser';
-import { AUTO_AIM_RANGE, POWER_HEAL_HEARTS } from '../config';
+import { AIM_ASSIST_DEG, AUTO_AIM_RANGE, POWER_HEAL_HEARTS } from '../config';
 import type { EnemyDef } from '../data/enemies';
 import { applyPower, rollPowers } from '../data/powers';
 import type { Hero } from '../entities/Hero';
 import type { King } from '../entities/King';
+import type { PatternProjectiles } from '../entities/patterns/HeroPattern';
 import type { SoulBoltPool } from '../entities/SoulBolt';
 import { CoinPool } from './CoinPool';
 import { CombatFx } from './CombatFx';
 import { Debug } from './Debug';
 import { EnemyPool } from './EnemyPool';
+import { EnemySpecials } from './EnemySpecials';
 import { Orbiters } from './Orbiters';
 import { RunStats } from './RunStats';
 import type { StageData, StageWalls } from './StageLoader';
@@ -19,7 +21,7 @@ const CHOICES = 3;
 
 /**
  * The phase 5 layer of a stage: wave enemies, coins, the level bar, powers,
- * orbiting souls, auto-aim and the fight's feel. StageScene makes one per
+ * orbiting souls, aim help and the fight's feel. StageScene makes one per
  * stage load and calls `update` every frame; everything else is events.
  */
 export class Adventure {
@@ -29,6 +31,7 @@ export class Adventure {
     readonly fx: CombatFx;
     private readonly coins: CoinPool;
     private readonly orbiters: Orbiters;
+    private readonly specials: EnemySpecials;
     private readonly scene: Phaser.Scene;
     private readonly king: King;
     private hero: Hero | null = null;
@@ -42,6 +45,7 @@ export class Adventure {
         this.coins = new CoinPool(scene);
         this.waves = new WaveDirector(scene, data.encounters ?? [], this.enemies, king, walls);
         this.orbiters = new Orbiters(scene);
+        this.specials = new EnemySpecials(scene, this.enemies, this.waves, king);
         this.fx = new CombatFx(scene);
 
         const on = (event: string, handler: (...args: never[]) => void): void => {
@@ -73,35 +77,48 @@ export class Adventure {
         this.hero = hero;
     }
 
+    /** The enemy projectile pool is made after this object; mini-boss volleys use it. */
+    setShots (shots: PatternProjectiles): void {
+        this.specials.setShots(shots);
+    }
+
     /**
-     * Where the next shot goes: the nearest enemy (or the fighting hero) in
-     * range, else the king's facing. Writes into `out` (a unit vector).
+     * Where the next shot goes: the way the king faces. Only a small aim help:
+     * an enemy (or the fighting hero) inside a narrow cone in front of him
+     * pulls the shot onto it, so the player always decides the direction.
+     * Writes into `out` (a unit vector).
      */
     aim (out: Phaser.Math.Vector2): Phaser.Math.Vector2 {
         const { x, y } = this.king;
-        const target = this.enemies.nearest(x, y, AUTO_AIM_RANGE);
-        let tx = target?.x;
-        let ty = target ? target.y - 6 : undefined;
+        const facing = this.king.facing;
+        const minCos = Math.cos(Phaser.Math.DegToRad(AIM_ASSIST_DEG));
+        let best = this.enemies.bestInCone(x, y, facing, AUTO_AIM_RANGE, minCos);
+        let tx = best?.x;
+        let ty = best ? best.y - 6 : undefined;
         const hero = this.hero;
         if (hero?.isFighting) {
             const heroDist = Phaser.Math.Distance.Between(x, y, hero.x, hero.y);
-            const enemyDist = target ? Phaser.Math.Distance.Between(x, y, target.x, target.y) : Infinity;
-            if (heroDist < AUTO_AIM_RANGE && heroDist < enemyDist) {
+            const enemyDist = best ? Phaser.Math.Distance.Between(x, y, best.x, best.y) : Infinity;
+            const dx = (hero.x - x) / (heroDist || 1);
+            const dy = (hero.y - 6 - y) / (heroDist || 1);
+            if (heroDist < AUTO_AIM_RANGE && heroDist < enemyDist && dx * facing.x + dy * facing.y >= minCos) {
                 tx = hero.x;
                 ty = hero.y - 6;
+                best = null;
             }
         }
         if (tx === undefined || ty === undefined) {
-            return out.copy(this.king.facing);
+            return out.copy(facing);
         }
         out.set(tx - x, ty - y);
-        return out.lengthSq() > 0 ? out.normalize() : out.copy(this.king.facing);
+        return out.lengthSq() > 0 ? out.normalize() : out.copy(facing);
     }
 
     /** `canPick`: no dialogue open and the king is alive. */
     update (delta: number, now: number, canPick: boolean): void {
         this.enemies.update(delta);
         this.waves.update(delta);
+        this.specials.update(delta);
         this.coins.update(delta, this.king.x, this.king.y, this.stats, now);
         this.orbiters.update(delta, this.king.x, this.king.y, now, this.stats, this.enemies, this.hero);
 
@@ -119,7 +136,8 @@ export class Adventure {
         }
         this.scene.scene.pause();
         this.scene.scene.pause('UI');
-        this.scene.scene.launch('PowerChoice', { options, level: this.coins.level });
+        const picked = options.map((id) => this.stats.timesPicked(id));
+        this.scene.scene.launch('PowerChoice', { options, picked, level: this.coins.level });
     }
 
     private choose (id: string): void {

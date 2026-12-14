@@ -17,7 +17,7 @@ import type { Direction } from '../data/characters';
 import type { EnemyDef } from '../data/enemies';
 import { blinkAlpha } from './patterns/HeroPattern';
 
-type EnemyState = 'chase' | 'knock' | 'windup' | 'leap' | 'rest';
+type EnemyState = 'chase' | 'knock' | 'windup' | 'leap' | 'rest' | 'cast';
 
 /** A resting lunger keeps creeping at this share of its speed. */
 const REST_SPEED_SHARE = 0.3;
@@ -39,6 +39,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     private stateMs = 0;
     private flashMs = 0;
     private stuckMs = 0;
+    private castMs = 0;
     private readonly heading = new Phaser.Math.Vector2();
 
     constructor (scene: Phaser.Scene) {
@@ -121,6 +122,18 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
         return false;
     }
 
+    /** Free to start a special attack (not mid-leap or already casting). */
+    get ready (): boolean {
+        return this.alive && (this.mode === 'chase' || this.mode === 'rest');
+    }
+
+    /** Stands still for `ms` while a special attack is wound up. */
+    cast (ms: number): void {
+        this.castMs = ms;
+        this.setVelocity(0, 0);
+        this.enter('cast');
+    }
+
     /** Moved without a fight (a lost enemy brought back near the king). */
     teleport (x: number, y: number): void {
         (this.body as Phaser.Physics.Arcade.Body).reset(x, y);
@@ -150,6 +163,12 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
         const speed = def.speed;
 
         switch (this.mode) {
+            case 'cast':
+                this.setVelocity(0, 0);
+                if (this.stateMs >= this.castMs) {
+                    this.enter('chase');
+                }
+                return;
             case 'knock':
                 if (this.stateMs >= ENEMY_KNOCKBACK_MS) {
                     this.enter('chase');

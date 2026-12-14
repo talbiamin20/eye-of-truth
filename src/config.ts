@@ -131,7 +131,8 @@ export const ENDING_LINE_PAUSE_MS = 2500; // silence before and between the last
 export const ENDING_FADE_MS = 2000; // fade to the credits
 
 // --- Phase 5: auto-aim and dash ---
-export const AUTO_AIM_RANGE = 120; // world pixels; bolts aim at the nearest enemy closer than this
+export const AUTO_AIM_RANGE = 120; // world pixels; the aim help only looks this far
+export const AIM_ASSIST_DEG = 20; // a shot bends onto an enemy only inside this half-angle of the king's facing
 export const DASH_SPEED = 230; // world pixels per second while dashing
 export const DASH_MS = 160; // dash length
 export const DASH_COOLDOWN_MS = 900; // time between dashes
@@ -174,6 +175,18 @@ export const GUARD_HP = 4; // stage 5 castle guards
 export const GUARD_SPEED = 33;
 export const BIG_GUARD_HP = 38;
 export const BIG_SPEED = 26; // every big variant except the lion
+export const SPECIAL_FIRST_MS = 2200; // a mini-boss's first special attack comes this long after it appears
+export const SPECIAL_EVERY_MS = 4200; // then one special every this often
+export const STOMP_CAST_MS = 850; // red circle grows on the floor, then the shockwave
+export const STOMP_RADIUS = 36; // world pixels
+export const VOLLEY_CAST_MS = 650;
+export const VOLLEY_COUNT = 10; // embers in the ring
+export const VOLLEY_SPEED = 70;
+export const VOLLEY_LIFETIME_MS = 1900;
+export const SUMMON_CAST_MS = 700;
+export const SUMMON_COUNT = 2;
+export const BRANNIC_RAGE_HP_RATIO = 0.5; // below this share of hp Brannic gets angry: faster, and he stomps
+export const BRANNIC_RAGE_REST_MULT = 0.6;
 
 // --- Phase 5: waves ---
 export const WAVE_SPAWN_GAP_MS = 320; // one enemy of a wave appears every this many ms

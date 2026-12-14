@@ -34,7 +34,7 @@ export const HEROES: Record<string, HeroDef> = {
         nameKey: 'name.brannic',
         texture: 'brannic',
         hp: HERO_BRANNIC_HP,
-        pattern: 'charge',
+        pattern: 'charge_rage',
         dialogue: [
             { speaker: 'name.brannic', text: 'hero1.1' },
             { speaker: 'name.king', text: 'hero1.2' }

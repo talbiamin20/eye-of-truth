@@ -56,6 +56,14 @@ export class CombatFx {
         on('enemy-spawned', (x: number, y: number, def: EnemyDef) => this.maybeBark(x, y, def));
         on('king-hurt', () => scene.cameras.main.shake(SHAKE_HIT_MS, SHAKE_HIT_INTENSITY));
         on('hero-defeated', () => scene.cameras.main.shake(SHAKE_BIG_MS, SHAKE_BIG_INTENSITY));
+        on('hero-enraged', (x: number, y: number) => {
+            this.burst.explode(30, x, y - 10);
+            scene.cameras.main.shake(SHAKE_BIG_MS, SHAKE_BIG_INTENSITY);
+        });
+        on('big-stomp', (x: number, y: number) => {
+            this.dust.explode(24, x, y);
+            scene.cameras.main.shake(SHAKE_HIT_MS, SHAKE_HIT_INTENSITY);
+        });
     }
 
     /** A small spark where a bolt hits something that does not die. */

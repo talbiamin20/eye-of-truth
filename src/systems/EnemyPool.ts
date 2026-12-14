@@ -78,6 +78,29 @@ export class EnemyPool {
         return best;
     }
 
+    /**
+     * The closest living enemy within `range` whose direction from (x, y) is
+     * inside the cone round `dir` (a unit vector; `minCos` = cos of the half angle).
+     */
+    bestInCone (x: number, y: number, dir: Phaser.Math.Vector2, range: number, minCos: number): Enemy | null {
+        let best: Enemy | null = null;
+        let bestSq = range * range;
+        for (const enemy of this.members()) {
+            if (!enemy.alive) {
+                continue;
+            }
+            const dx = enemy.x - x;
+            const dy = enemy.y - 6 - y;
+            const dSq = dx * dx + dy * dy;
+            const d = Math.sqrt(dSq) || 1;
+            if (dSq < bestSq && (dx * dir.x + dy * dir.y) / d >= minCos) {
+                best = enemy;
+                bestSq = dSq;
+            }
+        }
+        return best;
+    }
+
     forEachAlive (callback: (enemy: Enemy) => void): void {
         for (const enemy of this.members()) {
             if (enemy.alive) {

@@ -95,19 +95,23 @@ export class WaveDirector {
      * a short dust warning. Also used by the rune seal's punishment.
      */
     spawnNear (enemyId: string, area: StageWall = ANYWHERE): void {
-        const def = getEnemy(enemyId);
         const found = this.spots.find(this.king.x, this.king.y, area);
-        const spot = { x: found.x, y: found.y };
+        this.spawnAt(enemyId, found.x, found.y);
+    }
+
+    /** A warning puff at (x, y), then the enemy appears there (a mini-boss's summon too). */
+    spawnAt (enemyId: string, x: number, y: number): void {
+        const def = getEnemy(enemyId);
         this.pendingSpawns += 1;
-        this.scene.events.emit('spawn-warning', spot.x, spot.y);
+        this.scene.events.emit('spawn-warning', x, y);
         this.scene.time.delayedCall(ENEMY_SPAWN_WARN_MS, () => {
             this.pendingSpawns -= 1;
             if (this.ended) {
                 return;
             }
-            const enemy = this.enemies.spawn(def, spot.x, spot.y);
+            const enemy = this.enemies.spawn(def, x, y);
             if (enemy) {
-                this.scene.events.emit('enemy-spawned', spot.x, spot.y, def);
+                this.scene.events.emit('enemy-spawned', x, y, def);
             }
         });
     }
@@ -170,6 +174,8 @@ export class WaveDirector {
             this.scene.events.emit('hud-message', encounter.clearText, WAVE_BREAK_MS + 800);
         }
         this.scene.events.emit('encounter-cleared', encounter.id);
+        // Also by name, so stage data can wait for one encounter (`encounter-cleared:mob`).
+        this.scene.events.emit(`encounter-cleared:${encounter.id}`);
     }
 
     /** Every second: an enemy stuck on a wall or far away is brought back near the king. */

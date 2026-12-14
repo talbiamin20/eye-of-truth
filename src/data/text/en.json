@@ -63,7 +63,7 @@
   "ui.tagline": "A king. A star. A very bad idea.",
   "ui.menu_hint": "Arrows to choose  ·  Enter to confirm",
   "tut.dash": "Dash: Shift (you can't be hit while dashing)",
-  "tut.aim": "Bolts aim at the nearest enemy by themselves",
+  "tut.aim": "Bolts fly where you face. Aim close and they find the target",
   "ui.wave": "Wave {n} / {total}",
   "ui.wave_clear": "Wave cleared!",
   "ui.mob_clear": "The mob ran home for dinner.",
@@ -124,5 +124,11 @@
   "guards.sylwen": "Sylwen: Cousins! Now!",
   "guards.grum": "Grum: Little... flames... help...",
   "guards.nerith": "Nerith: Rise, my damp friends!",
-  "guards.cassian": "Cassian: Guards! For the kingdom!"
+  "guards.cassian": "Cassian: Guards! For the kingdom!",
+  "bark.stomp": "STOMP TIME!",
+  "bark.volley": "Catch, Your Majesty!",
+  "bark.summon": "Kids! Help daddy!",
+  "rage.brannic": "Brannic is FURIOUS! Watch his stomp!",
+  "enc.ambush": "Bandits on the road! They want your crown. And your lunch.",
+  "clear.ambush": "The bandits ran off. Keep going, the village is near!"
 }

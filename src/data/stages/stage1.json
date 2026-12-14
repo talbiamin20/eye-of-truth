@@ -29,20 +29,20 @@
     }
   ],
   "size": {
-    "wide": 40,
+    "wide": 72,
     "high": 24
   },
   "walls": [],
   "spawns": {
     "king": {
-      "x": 4,
+      "x": 3,
       "y": 10
     }
   },
   "npcs": [
     {
       "id": "mira",
-      "x": 7,
+      "x": 39,
       "y": 13,
       "dialogue": [
         {
@@ -57,7 +57,7 @@
     },
     {
       "id": "oswin",
-      "x": 11,
+      "x": 43,
       "y": 7,
       "dialogue": [
         {
@@ -69,15 +69,54 @@
   ],
   "encounters": [
     {
+      "id": "ambush",
+      "zone": {
+        "x": 16,
+        "y": 2,
+        "w": 2,
+        "h": 20
+      },
+      "area": {
+        "x": 2,
+        "y": 2,
+        "w": 30,
+        "h": 20
+      },
+      "startText": "enc.ambush",
+      "clearText": "clear.ambush",
+      "waves": [
+        {
+          "spawns": [
+            {
+              "enemy": "villager",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "spawns": [
+            {
+              "enemy": "villager",
+              "count": 3
+            },
+            {
+              "enemy": "flam",
+              "count": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "mob",
       "zone": {
-        "x": 12,
+        "x": 44,
         "y": 2,
         "w": 12,
         "h": 20
       },
       "area": {
-        "x": 1,
+        "x": 33,
         "y": 2,
         "w": 23,
         "h": 20
@@ -88,7 +127,7 @@
           "spawns": [
             {
               "enemy": "villager",
-              "count": 6
+              "count": 5
             }
           ]
         },
@@ -127,7 +166,7 @@
       "on": "fight-started",
       "delayMs": 8000,
       "area": {
-        "x": 26,
+        "x": 58,
         "y": 2,
         "w": 13,
         "h": 20
@@ -147,11 +186,11 @@
   ],
   "thief": {
     "id": "pip",
-    "x": 20,
+    "x": 52,
     "y": 5,
-    "appearsOn": "encounter-cleared",
+    "appearsOn": "encounter-cleared:mob",
     "area": {
-      "x": 1,
+      "x": 33,
       "y": 2,
       "w": 23,
       "h": 20
@@ -160,19 +199,19 @@
   "seal": {
     "runes": [
       {
-        "x": 19,
+        "x": 51,
         "y": 8
       },
       {
-        "x": 22,
+        "x": 54,
         "y": 11
       },
       {
-        "x": 19,
+        "x": 51,
         "y": 14
       },
       {
-        "x": 16,
+        "x": 48,
         "y": 11
       }
     ],
@@ -180,7 +219,7 @@
   },
   "hero": {
     "id": "brannic",
-    "x": 35,
+    "x": 67,
     "y": 11
   },
   "tiled": {

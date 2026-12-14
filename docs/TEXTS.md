@@ -126,7 +126,7 @@ Pip the fox does not speak. Show a "!" bubble and let it lead the player toward 
 | ui.tagline | A king. A star. A very bad idea. | ملك. نجمة. وفكرة سيئة جدًا. |
 | ui.menu_hint | Arrows to choose  ·  Enter to confirm | الأسهم للاختيار  ·  Enter للتأكيد |
 | tut.dash | Dash: Shift (you can't be hit while dashing) | اندفاع: Shift (لا يصيبك شيء أثناء الاندفاع) |
-| tut.aim | Bolts aim at the nearest enemy by themselves | السهام تتجه وحدها نحو أقرب عدو |
+| tut.aim | Bolts fly where you face. Aim close and they find the target | تنطلق الطلقات حيث تنظر. صوّب قريبًا وستجد هدفها |
 | ui.wave | Wave {n} / {total} | الموجة {n} / {total} |
 | ui.wave_clear | Wave cleared! | صُدّت الموجة! |
 | ui.mob_clear | The mob ran home for dinner. | عاد الغاضبون إلى بيوتهم لتناول العشاء. |
@@ -200,6 +200,8 @@ Pip the fox does not speak. Show a "!" bubble and let it lead the player toward 
 | enc.cave | Something moves in the dark... | شيء ما يتحرك في الظلام... |
 | enc.lake | The temple keepers are wet and angry! | حرّاس المعبد مبللون وغاضبون! |
 | enc.castle | Castle guards! All of them. Even the cook. | حرس القلعة! كلهم. حتى الطباخ. |
+| enc.ambush | Bandits on the road! They want your crown. And your lunch. | قطّاع طرق! يريدون تاجك. وغداءك أيضًا. |
+| clear.ambush | The bandits ran off. Keep going, the village is near! | هرب قطّاع الطرق. تابع، القرية قريبة! |
 | clear.wood | The elves went back to hugging trees. | عاد الجان إلى معانقة الأشجار. |
 | clear.cave | The cave is quiet. Too quiet. | الكهف هادئ. هادئ أكثر من اللازم. |
 | clear.lake | The fishers went fishing. | ذهب الصيادون للصيد. |
@@ -208,6 +210,15 @@ Pip the fox does not speak. Show a "!" bubble and let it lead the player toward 
 | guards.grum | Grum: Little... flames... help... | غروم: يا لهيبي... الصغير... ساعدني... |
 | guards.nerith | Nerith: Rise, my damp friends! | نيريث: انهضوا يا أصدقائي المبللين! |
 | guards.cassian | Cassian: Guards! For the kingdom! | كاسيان: أيها الحراس! من أجل المملكة! |
+
+## Mini-boss and boss special attacks (phase 5)
+
+| Key | English | Arabic |
+|---|---|---|
+| bark.stomp | STOMP TIME! | وقت الدوس! |
+| bark.volley | Catch, Your Majesty! | التقطها يا جلالة الملك! |
+| bark.summon | Kids! Help daddy! | يا أولاد! ساعدوا أباكم! |
+| rage.brannic | Brannic is FURIOUS! Watch his stomp! | برانيك غاضب جدًا! احذر من دوسته! |
 
 ## Notes for the team
 

@@ -47,3 +47,6 @@ Coin faucet: 35 coins (31 from the mob, 4 from the guards). Power sink: level n 
 | 5 castle | hall x 7-20, y 17-20 | 4 guards / 3 guards + 4 wisps / 3 guards + 3 imps / 2 guards + big guard | Cassian, +6 s: 3 guards, then 4 wisps |
 
 Hero hp: Sylwen 48, Grum 60, Nerith 54, Cassian 72 (were 14, 18, 16, 22 before powers existed).
+
+- **A.7 Playtest feedback (14 Dec).** Aim along the facing with a 20° aim help; new power card art; mini-boss specials (stomp, ember ring, summon) and Brannic's rage phase below half health; stage 1 map widened from 40 to 72 tiles with a winding road and a bandit ambush (zone x 16-17, 2 waves: 4 villagers / 3 villagers + 2 imps). Acceptance: shooting goes where the king faces; cards show icon, frame and pips; each mini-boss uses its specials with a warning first; Brannic announces his rage at half health; stage 1 plays from the road to the map with no errors.
+
