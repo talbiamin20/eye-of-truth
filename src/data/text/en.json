@@ -190,5 +190,11 @@
   "kmap.title": "The Kingdom",
   "kmap.here": "You are here",
   "kmap.close": "{map} or Esc: close the map",
-  "train.map": "Press {map} to open the kingdom map, then {map} again to close it"
+  "train.map": "Press {map} to open the kingdom map, then {map} again to close it",
+  "npc.oswin.cave": "Psst. The old farmhouse on the road has a cave under it. Treasure, they say.",
+  "wave.cave": "Secret: The Farmhouse Cave",
+  "enc.cave_side": "Ghosts in the cellar! The farmer never mentioned this.",
+  "clear.cave_side": "The cave is quiet. Open the chest!",
+  "side.chest_locked": "Locked tight. Clear the cave first.",
+  "side.chest_open": "Treasure! Gold and a free power."
 }

@@ -307,6 +307,17 @@ Pip the fox does not speak. Show a "!" bubble and let it lead the player toward 
 | kmap.close | {map} or Esc: close the map | {map} أو Esc: أغلق الخريطة |
 | train.map | Press {map} to open the kingdom map, then {map} again to close it | اضغط {map} لفتح خريطة المملكة، ثم {map} مرة أخرى لإغلاقها |
 
+## Phase 6: side quest, the farmhouse cave
+
+| Key | English | Arabic |
+|---|---|---|
+| npc.oswin.cave | Psst. The old farmhouse on the road has a cave under it. Treasure, they say. | همم. للمزرعة القديمة على الطريق كهفٌ تحتها. يقولون إن فيه كنزًا. |
+| wave.cave | Secret: The Farmhouse Cave | سرّ: كهف المزرعة |
+| enc.cave_side | Ghosts in the cellar! The farmer never mentioned this. | أشباح في القبو! لم يذكر المزارع هذا قط. |
+| clear.cave_side | The cave is quiet. Open the chest! | الكهف هادئ. افتح الصندوق! |
+| side.chest_locked | Locked tight. Clear the cave first. | مقفل بإحكام. نظّف الكهف أولًا. |
+| side.chest_open | Treasure! Gold and a free power. | كنز! ذهب وقوة مجانية. |
+
 ## Notes for the team
 
 - Have a native Arabic speaker on the team read the Arabic lines once and fix any line that sounds unnatural. Changing a line means changing one cell here, then the JSON.

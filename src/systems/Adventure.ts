@@ -66,6 +66,7 @@ export class Adventure {
         };
         on('enemy-killed', (x: number, y: number, def: EnemyDef) => this.coins.drop(x, y, def.coins));
         on('encounter-cleared', () => this.coins.pullAll());
+        on('chest-opened', (x: number, y: number, coins: number) => this.coins.drop(x, y, coins));
         on('wave-cleared', () => this.coins.pullAll());
         on('level-up', () => { this.pendingPicks += 1; });
         on('power-chosen', (id: string) => this.choose(id));

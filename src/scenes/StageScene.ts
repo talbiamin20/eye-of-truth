@@ -16,6 +16,7 @@ import { GameState } from '../systems/GameState';
 import { InputSystem } from '../systems/InputSystem';
 import { StageInteractions } from '../systems/StageInteractions';
 import { StagePuzzles } from '../systems/StagePuzzles';
+import { SideRooms } from '../systems/SideRooms';
 import { TrainingCoach } from '../systems/TrainingCoach';
 import { TutorialPrompts } from '../systems/TutorialPrompts';
 import { loadStage } from '../systems/StageLoader';
@@ -49,6 +50,7 @@ export class StageScene extends Phaser.Scene {
     private adventure: Adventure | null = null;
     private puzzles: StagePuzzles | null = null;
     private coach: TrainingCoach | null = null;
+    private sideRooms: SideRooms | null = null;
     private readonly aimVector = new Phaser.Math.Vector2();
     private dialogueOpen = false;
     /** Read by the UI's minimap when it starts (phase 6). */
@@ -159,6 +161,7 @@ export class StageScene extends Phaser.Scene {
 
         GameAudio.bindStage(this, data.music ?? null);
         new TutorialPrompts(this, data.prompts ?? []);
+        this.sideRooms = data.doors ? new SideRooms(this, king, data) : null;
         this.coach = data.training ? new TrainingCoach(this, king, inputSystem, data.training.next) : null;
         this.scene.launch('UI');
     }
@@ -196,6 +199,7 @@ export class StageScene extends Phaser.Scene {
         point?.update(king.x, king.y, inputSystem.interactHeld(), delta);
         this.adventure?.update(delta, this.time.now, !this.dialogueOpen);
         this.puzzles?.update(delta);
+        this.sideRooms?.update();
         const aim = this.adventure ? this.adventure.aim(this.aimVector) : king.facing;
         const fired = bolts.fire(inputSystem.attackHeld(), king.x, king.y - 4, aim, this.time.now);
         if (fired) {
@@ -276,6 +280,7 @@ export class StageScene extends Phaser.Scene {
             this.adventure = null;
             this.puzzles = null;
             this.coach = null;
+            this.sideRooms = null;
         });
     }
 }

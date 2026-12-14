@@ -3,10 +3,12 @@
 Last updated: Monday 14 December 2026
 Deadline: Monday 14 December 2026, 23:00 Algeria time (internal target 18:00)
 Current branch: `phase-5-adventure` (from `phase-4-content`)
-Current plan: `docs/plans/phase-6-requests.md` (F.1-F.5 done). Before it: `docs/plans/phase-5-adventure.md` (A.1-A.4, A.6, A.7 done). Phase 4 plan `docs/plans/phase-4.md` is complete.
+Current plan: `docs/plans/phase-6-requests.md` (F.1-F.6 done: the whole list). Before it: `docs/plans/phase-5-adventure.md` (A.1-A.4, A.6, A.7 done). Phase 4 plan `docs/plans/phase-4.md` is complete.
 Phases 0 and 1 in full: `docs/PROGRESS_ARCHIVE.md`.
 
 ## Where we are
+
+**Phase 6 F.6 (14 Dec):** side quest in stage 1. The farmhouse on the farm road (door at tile 28,6) leads to a cave room added under the map (rows 24-39, cols 58-85: grey boulders, dirt floor, crystals, all existing Ninja Adventure tiles; the map is now 128x40). Walking up the path into the door fades into the cave (`SideRooms`: `doors`, `rooms`, `chest` in the stage data); the camera stays inside the room the king is in. The cave holds 2 waves (6 wisps / 4 wisps + 3 imps, banner "Secret: The Farmhouse Cave"), a potion, and a chest (`chest.png`, credited) that stays locked until the cave is clear, then gives 12 coins and a free power pick. The hole on the left leads back to the farmhouse. Oswin now hints at the cave (second line). 6 new EN/AR keys. Bot-tested: in, fight, chest, out; no console errors. The minimap shows the cave below the road.
 
 **Phase 6 F.5 (14 Dec):** a **minimap** in the bottom-right corner of every stage (`Minimap`, UI scene): walls drawn once from the wall layer, then dots for the king (gold), enemies (red), people (green), the hero (purple) and the closed gate (orange), 10 times a second; hidden while a dialogue is open. The **kingdom map** (`KingdomMapScene`) opens with the map key (Tab by default) during play and pauses the stage: a code-drawn island with the five places, each with a small code-drawn picture and its name (Ashvale Village, Whispering Wood, Hollow Cave, Lake Temple, The Castle), the journey road, gold ticks on finished places, the star lines lit so far, and a pulsing "You are here". Tab or Esc closes it. The map between stages draws the same kingdom (`KingdomArt`) with rings round the places. The training ground got its map lesson (8 lessons now). 9 new EN/AR keys. Tested in the browser: open, close, reopen; stage map after a point; no console errors.
 
@@ -62,6 +64,8 @@ Phase 1: all eleven tasks done and merged. Phase 0: done, deployed on Vercel.
 
 ## Next action
 
+**Phase 6 (all six parts of the human's list done, not merged, not pushed):** play from the title once: training (8 lessons), the long stage 1 with the cave, then stage 2 with Hard and Easy once each. Things only a human can judge: balance of the new powers (Thunder and Blade Whirl clear small waves alone), sword damage (2, `SWORD_DAMAGE`), the size of the waves (stage 1 is now much longer than 4 minutes, as decided), and the Arabic of the 77 new keys. Then merge `phase-5-adventure` into `main`.
+
 0. Human: play stages 1-5 once with a stopwatch each (stage 1 is now longer: road ~20 s + ambush ~25 s more; if it passes 4:00, drop the ambush's second wave in `stage1.json`) (cap 4:00 per stage; the bot cannot judge real dodging). Stage 1: (cap 4:00; a bot needed ~1:30 for the mob, ~8 s for Pip, ~10 s for the seal, ~50 s for Brannic without powers). Tune in `config.ts` (enemy hp and speed, `LEVEL_COINS_*`, `HERO_*_HP`) or the waves in the `stageN.json` files. Then review and merge `phase-5-adventure`.
 
 1. Human: play the whole game once with a stopwatch (each stage under 4 minutes, GAME_DESIGN target ~120 s) and in Arabic once. Note the times here.
@@ -71,6 +75,8 @@ Phase 1: all eleven tasks done and merged. Phase 0: done, deployed on Vercel.
 5. Human: review the diff, merge `phase-4-content` into `main` (`phase-2-stage1` is already inside it), push, check the Vercel build. Nothing was pushed by the AI.
 
 ## Known problems
+
+- Phase 6: the farm road, the old fields and the market square reuse the designer's tiles, so they look alike; the cave is made of existing tiles by script. The designer may want to rework them in Tiled (keep the object names and the cave rows 24-39). `StageScene` (≈310 lines), `UIScene` (≈225), `King` (≈235) and `Adventure` (≈175) grew further over the 200-line guide. Difficulty applies from the next stage start, not in the middle of a stage. The training room is a code-drawn placeholder (grey walls, green floor). Rebinding is keyboard only; the sword stays on the left mouse button.
 
 - Phase 5: hero fights may now be too short for a king with strong powers (Grum fell in 3 s to multishot + damage with the king standing next to him) or too long for one who chose speed/magnet powers; only a timed human run can settle the `HERO_*_HP` numbers. `Enemy.ts` is ≈240 lines. Pip appears close to the king, so on a very fast mob clear he may land near the gate. The `seal-requested` event repeats while the king pushes the gate (harmless; the seal ignores it once started). `StageScene` (≈275 lines), `StageInteractions` (213), `King` (≈210) and `StageLoader` (≈210) are over the 200-line guide.
 

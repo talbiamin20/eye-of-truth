@@ -48,6 +48,7 @@ export class BootScene extends Phaser.Scene {
 
         this.preloadTiledStages();
         // Pip's run: the Hyena sheet, two 14x13 frames (phase 5 thief).
+        this.load.spritesheet('chest', 'assets/items/chest.png', { frameWidth: 16, frameHeight: 16 });
         this.load.spritesheet(THIEF_TEXTURE, 'assets/characters/pip/spritesheet.png', { frameWidth: 14, frameHeight: 13 });
 
         for (const character of Object.values(characters)) {

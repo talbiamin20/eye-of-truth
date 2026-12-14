@@ -45,7 +45,7 @@
   ],
   "size": {
     "wide": 128,
-    "high": 24
+    "high": 40
   },
   "walls": [],
   "spawns": {
@@ -78,6 +78,10 @@
         {
           "speaker": "name.oswin",
           "text": "npc.oswin.1"
+        },
+        {
+          "speaker": "name.oswin",
+          "text": "npc.oswin.cave"
         }
       ]
     }
@@ -103,6 +107,46 @@
           "spawns": [
             {
               "enemy": "villager",
+              "count": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cave",
+      "zone": {
+        "x": 65,
+        "y": 26,
+        "w": 2,
+        "h": 12
+      },
+      "area": {
+        "x": 60,
+        "y": 26,
+        "w": 24,
+        "h": 12
+      },
+      "banner": "wave.cave",
+      "startText": "enc.cave_side",
+      "clearText": "clear.cave_side",
+      "waves": [
+        {
+          "spawns": [
+            {
+              "enemy": "wisp",
+              "count": 6
+            }
+          ]
+        },
+        {
+          "spawns": [
+            {
+              "enemy": "wisp",
+              "count": 4
+            },
+            {
+              "enemy": "flam",
               "count": 3
             }
           ]
@@ -379,6 +423,56 @@
     {
       "x": 95,
       "y": 14
+    },
+    {
+      "x": 72,
+      "y": 31
     }
-  ]
+  ],
+  "doors": [
+    {
+      "zone": {
+        "x": 28,
+        "y": 7,
+        "w": 2,
+        "h": 1
+      },
+      "to": {
+        "x": 62,
+        "y": 30
+      }
+    },
+    {
+      "zone": {
+        "x": 60,
+        "y": 30,
+        "w": 1,
+        "h": 1
+      },
+      "to": {
+        "x": 28,
+        "y": 9
+      }
+    }
+  ],
+  "rooms": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 128,
+      "h": 24
+    },
+    {
+      "x": 58,
+      "y": 24,
+      "w": 28,
+      "h": 16
+    }
+  ],
+  "chest": {
+    "x": 81,
+    "y": 31,
+    "after": "encounter-cleared:cave",
+    "coins": 12
+  }
 }

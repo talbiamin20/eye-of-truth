@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { TILE_SIZE } from '../config';
 import { Npc } from '../entities/Npc';
+import type { StageSideRooms } from './SideRooms';
 
 /** A point in tile coordinates. */
 export type TilePoint = {
@@ -103,7 +104,7 @@ export type StageTiled = {
 };
 
 /** The shape of every stage data file (test rooms now, real stages in Phase 2). */
-export type StageData = {
+export type StageData = StageSideRooms & {
     id: string;
     mode: string;
     size: { wide: number; high: number };

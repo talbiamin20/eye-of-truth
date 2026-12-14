@@ -277,3 +277,7 @@ export const DIFFICULTIES: Record<'easy' | 'normal' | 'hard', DifficultyMods> = 
 };
 export const KINGDOM_MAP_PULSE_MS = 600; // "you are here" ring on the Tab kingdom map
 export const MINIMAP_REFRESH_MS = 100; // the minimap's dots move this often
+
+// --- Phase 6: side rooms (stage 1 cave) ---
+export const DOOR_FADE_MS = 220; // fade out and in when the king goes through a door
+export const CHEST_OPEN_RANGE = 14; // world pixels: walking this close opens the chest
