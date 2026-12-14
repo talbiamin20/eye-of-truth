@@ -26,6 +26,14 @@ export type StageNpc = TilePoint & {
     dialogue: StageDialogueLine[];
 };
 
+/** A floor-switch puzzle: where each switch is, and the order that opens the gate. */
+export type StageSwitches = {
+    /** Switch ids in the order the king must step on them. */
+    order: string[];
+    /** Every switch; a Tiled map can move it with an object `switch_<id>`. */
+    positions: Array<TilePoint & { id: string }>;
+};
+
 /** One tileset embedded in a Tiled map. */
 export type StageTileset = {
     /** The tileset's name inside Tiled (not a file name). */
@@ -64,6 +72,8 @@ export type StageData = {
     hero?: TilePoint & { id: string };
     /** The point of the star this stage activates. */
     point?: TilePoint;
+    /** A switch puzzle that opens the gate instead of a key (stage 4). */
+    switches?: StageSwitches;
     /**
      * Drawn in Tiled: the map gives the floor, walls and positions, and the
      * `walls` list above is ignored. See TiledStageLoader.

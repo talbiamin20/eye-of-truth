@@ -7,6 +7,7 @@ import type { Npc } from '../entities/Npc';
 import { Debug } from './Debug';
 import type { InputSystem } from './InputSystem';
 import type { StageData } from './StageLoader';
+import { SwitchPuzzle } from './SwitchPuzzle';
 
 /**
  * What the king can do to a stage besides walking and shooting: talk to an NPC,
@@ -30,6 +31,7 @@ export class StageInteractions {
     private readonly npcs: Npc[];
     private readonly key: Key | null;
     private readonly gate: Gate | null;
+    private readonly puzzle: SwitchPuzzle | null;
 
     private hasKey = false;
     private hintTarget: Npc | null = null;
@@ -37,6 +39,11 @@ export class StageInteractions {
     /** Fired by the Key; the gate must not hear it directly any more. */
     private readonly onKeyCollected = (): void => {
         this.hasKey = true;
+    };
+
+    /** A stage with a switch puzzle opens its gate when the puzzle is solved. */
+    private readonly onSwitchesSolved = (): void => {
+        this.gate?.open();
     };
 
     constructor (
@@ -60,12 +67,14 @@ export class StageInteractions {
             : null;
 
         this.gate = data.gate ? new Gate(scene, data.gate) : null;
+        this.puzzle = data.switches ? new SwitchPuzzle(scene, data.switches) : null;
         if (this.gate) {
             this.blockers.push(this.gate);
             scene.physics.add.collider(king, this.gate, () => this.onGateTouched());
         }
 
         scene.events.on('key-collected', this.onKeyCollected);
+        scene.events.on('switches-solved', this.onSwitchesSolved);
         scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.release());
 
         // Registered on every stage so the callback never points at an old one.
@@ -75,6 +84,7 @@ export class StageInteractions {
     /** Called every frame by StageScene, after the king has moved. */
     update (dialogueOpen: boolean): void {
         this.key?.update(this.king.x, this.king.y);
+        this.puzzle?.update(this.king.x, this.king.y);
         this.updateInteraction(dialogueOpen);
     }
 
@@ -93,12 +103,15 @@ export class StageInteractions {
             return;
         }
 
-        gate.onBlocked();
+        // "Find the key" would be wrong on a stage that has no key.
+        if (this.key) {
+            gate.onBlocked();
+        }
     }
 
     /**
-     * Debug only: a stage with a gate and no key (stage 4 until its switch
-     * puzzle, Task S.3) has no other way to open it. Stages with a key ignore it.
+     * Debug only: opens the gate of a stage without a key (the switch stage)
+     * without solving the puzzle. Stages with a key ignore it.
      */
     private debugOpenGate (): void {
         if (this.gate && !this.key) {
@@ -152,6 +165,7 @@ export class StageInteractions {
     /** The scene's emitter outlives this object, so drop the listener. */
     private release (): void {
         this.scene.events.off('key-collected', this.onKeyCollected);
+        this.scene.events.off('switches-solved', this.onSwitchesSolved);
         this.hintTarget = null;
         this.hasKey = false;
     }

@@ -13,8 +13,9 @@ import { EndingScene } from './scenes/EndingScene';
 import { MapScene } from './scenes/MapScene';
 import { StageScene } from './scenes/StageScene';
 import { UIScene } from './scenes/UIScene';
+import { Debug } from './systems/Debug';
 
-new Phaser.Game({
+const game = new Phaser.Game({
     type: Phaser.AUTO,
     render: {
         smoothPixelArt: true
@@ -35,3 +36,8 @@ new Phaser.Game({
     },
     scene: [BootScene, StageScene, UIScene, MapScene, EndingScene]
 });
+
+// Debug only: the running game, for checks from the browser console.
+if (Debug.active) {
+    (window as unknown as { game: Phaser.Game }).game = game;
+}

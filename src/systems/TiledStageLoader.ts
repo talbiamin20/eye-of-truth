@@ -133,6 +133,10 @@ function resolveData (
         heroZone: rect('hero_zone') ?? data.heroZone,
         hero: data.hero && heroSpawn ? { ...data.hero, ...heroSpawn } : data.hero,
         point: point('point_marker') ?? data.point,
+        switches: data.switches && {
+            order: data.switches.order,
+            positions: data.switches.positions.map((entry) => ({ ...entry, ...point(`switch_${entry.id}`) }))
+        },
         npcs: data.npcs.map((npc) => ({ ...npc, ...point(`npc_${npc.id}`) }))
     };
 }

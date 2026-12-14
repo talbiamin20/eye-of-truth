@@ -25,6 +25,14 @@
       ]
     }
   ],
+  "switches": {
+    "order": ["moon", "wave", "star"],
+    "positions": [
+      { "id": "moon", "x": 16, "y": 15 },
+      { "id": "wave", "x": 19, "y": 15 },
+      { "id": "star", "x": 22, "y": 15 }
+    ]
+  },
   "hero": {
     "id": "nerith",
     "x": 35,

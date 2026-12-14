@@ -32,6 +32,10 @@ export const INTERACT_RANGE = 20; // world pixels; how close the king must be to
 export const KEY_PICKUP_RANGE = 14; // world pixels; how close the king must walk to take the key
 export const GATE_MESSAGE_MS = 1500; // how long "the gate is locked" stays on screen
 
+// --- Switch puzzle (stage 4) ---
+export const SWITCH_STEP_RANGE = 7; // world pixels; the king's feet this close to a switch press it
+export const SWITCH_WRONG_MS = 600; // a wrong order flashes red this long, then the switches reset
+
 // --- Heroes ---
 export const HERO_CONTACT_DAMAGE = 1; // hearts lost when a hero touches the king
 export const HERO_HIT_FLASH_MS = 100; // how long a hero flashes white after a bolt hits

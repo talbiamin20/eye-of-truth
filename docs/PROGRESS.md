@@ -3,7 +3,7 @@
 Last updated: Monday 14 December 2026
 Deadline: Monday 14 December 2026, 23:00 Algeria time (internal target 18:00)
 Current branch: `phase-4-content`
-Current plan: `docs/plans/phase-4.md` (S.1 done; next S.2 lantern)
+Current plan: `docs/plans/phase-4.md` (S.1, S.3 done)
 Phases 0 and 1 in full: `docs/PROGRESS_ARCHIVE.md`.
 
 ## Where we are
@@ -11,6 +11,8 @@ Phases 0 and 1 in full: `docs/PROGRESS_ARCHIVE.md`.
 Phase 2 code is done; the 2.9 play-through timing is waiting for the human. Stage 1 plays end to end on the designer's Tiled map (`?debug&stage=stage1`): talk to Mira and Oswin, take the key, open the gate, Brannic's dialogue and charge fight, hold E on the star point, kingdom map with point A lit, back to stage 1. Death shows "DEAD" and E restarts the stage. README explains how to play it; CREDITS lists every asset in use and every imported one that is not used yet. The test room is still the default load.
 
 **S.1 (14 Dec):** stages 1-5 run in order from the five Tiled maps (`?debug&stage=stageN` jumps); after stage 5 a placeholder ending (closed star, E = new game, `GameState` reset). Heroes 2-5 are a TEMP `charge` block in `heroes.ts` and `config.ts` (placeholder sprite, like Fenn, Dorrin, Marla). Debug `G` opens the gate of a keyless stage (stage 4 until S.3).
+
+**S.3 (14 Dec):** stage 4 switch puzzle. The king steps on the floor switches (GAME_DESIGN says "step on"; no E press, so no new text key). Order is `switches.order` in `stage4.json`; positions come from the Tiled objects `switch_<id>`. Wrong order: all three flash red and reset (`switch-wrong`, no message text). Right order opens the gate (`switches-solved`). A keyless gate no longer says "find the key". Debug: `window.game` exists in `?debug`.
 
 ## Phase 2 checklist
 
