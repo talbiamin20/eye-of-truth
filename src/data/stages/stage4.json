@@ -1,5 +1,6 @@
 {
   "id": "stage4",
+  "music": "music_temple",
   "mode": "open",
   "size": {
     "wide": 40,

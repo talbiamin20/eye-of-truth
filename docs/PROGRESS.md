@@ -3,7 +3,7 @@
 Last updated: Monday 14 December 2026
 Deadline: Monday 14 December 2026, 23:00 Algeria time (internal target 18:00)
 Current branch: `phase-4-content`
-Current plan: `docs/plans/phase-4.md` (S.1-S.3, S.5-S.9 done; Phase 3 hero patterns P.1-P.5 done on this branch)
+Current plan: `docs/plans/phase-4.md` (S.1-S.9 done; Phase 3 hero patterns P.1-P.5 done on this branch)
 Phases 0 and 1 in full: `docs/PROGRESS_ARCHIVE.md`.
 
 ## Where we are
@@ -21,6 +21,8 @@ Phase 2 code is done; the 2.9 play-through timing is waiting for the human. Stag
 **S.9 (14 Dec):** real ending. The fifth point flashes the map white. Ending: white flash, the souls (character sprites, pale additive glow; 9 people met plus 14 nameless souls, Mira last) stream into a code-drawn bottle; cut to a code-drawn throne room; hold E (`ENDING_HOLD_MS`) to drink, letting go drains the bar; the bottle empties and the king turns pale; "You are immortal." / "Forever is a long time to be alone." typed; fade to Credits, then Title. GameState resets. The HUD now shows the bottle (bottom left), and the map bottle fills by 20%. No `bottle_0..5.png` exist, so the bottle is drawn in code.
 
 **S.2 (14 Dec):** stage 3 is `dark: true`. `Darkness` covers the world except a soft circle around the king: `LANTERN_RADIUS_DIM` until Dorrin's chat ends (`gives: "lantern"` in the stage data, event `item-given`), then it widens to `LANTERN_RADIUS`. Used the plan's fallback (overlay with a soft hole) instead of Phaser lights: one image and four rectangles, no per-frame cost, works on tile layers without setup. No lantern HUD icon (no art).
+
+**S.4 (14 Dec):** `AudioSystem` (`GameAudio`): 8 music tracks and 15 effects from Ninja Adventure (CC0), list in `docs/AUDIO.md`. Each stage names its `music`; boss music during fights; menu, key, gate, hit, death, switch, lantern, map and ending sounds. Volumes from Settings, applied at once. `M` mutes. Boot shows a loading bar (about 10 MB, mostly music). Human: confirm the `ready2/audio` files are the Ninja Adventure ones.
 
 ## Phase 2 checklist
 
@@ -48,7 +50,7 @@ Phase 1: all eleven tasks done and merged. Phase 0: done, deployed on Vercel.
 - **Map bug (stage 1):** the fence at columns 24-25 alternates `walls` rows with `above`-only rows, so the king walks through the fence on rows 2, 4, 6, 8, 12, 14, 16, 18, 20 and can skip the gate. Still present on 13 Dec. Designer fix: every fence row needs a tile in `walls`. The code was not changed for it.
 - **Craftpix licence:** `public/assets/craftpix/` (20 files) is committed and is copied into `dist/` by Vite, so a deploy publishes it. The licence forbids redistribution: remove or gitignore it before the repo or the build goes public, unless the organizers accept a private repo. Stages 3 and 5 load `dungeon/PNG/walls_floor.png`.
 - A death retry keeps `GameState`; only boot and the ending's new game reset it. Maps 3 and 5 name `craftpix/dungeon/walls_floor.png`; the file is in `craftpix/dungeon/PNG/`, which the stage data uses.
-- Placeholders still drawn in code: gate (no publishable gate art), hearts, bolt, star point, kingdom map, enemy orbs and embers, switches. No audio, no title, settings, death or credits screens, no pause menu (`Esc` is read but unused).
+- Placeholders still drawn in code: gate (no publishable gate art), hearts, bolt, star point, kingdom map, enemy orbs and embers, switches. 
 - Debug `H` during the short wait before the death screen cancels it.
 - `npc_pip` in the map is ignored: Pip has only an unchecked `spritesheet.png` and no lines.
 - `F` (debug) starts the fight directly. A defeated hero stays defeated until the Stage restarts.

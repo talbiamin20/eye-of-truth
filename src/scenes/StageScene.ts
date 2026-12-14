@@ -6,6 +6,7 @@ import { Hero } from '../entities/Hero';
 import { King } from '../entities/King';
 import { PointMarker } from '../entities/PointMarker';
 import { SoulBoltPool } from '../entities/SoulBolt';
+import { GameAudio } from '../systems/AudioSystem';
 import { Darkness } from '../systems/Darkness';
 import { DeathRestart } from '../systems/DeathRestart';
 import { Debug } from '../systems/Debug';
@@ -135,6 +136,7 @@ export class StageScene extends Phaser.Scene {
         // camera origin avoids jitter for a pixel-art world at integer zoom.
         this.cameras.main.startFollow(king, true, CAMERA_FOLLOW_LERP, CAMERA_FOLLOW_LERP);
 
+        GameAudio.bindStage(this, data.music ?? null);
         this.scene.launch('UI');
     }
 
@@ -161,13 +163,16 @@ export class StageScene extends Phaser.Scene {
         interactions.update(this.dialogueOpen);
         hero?.update(delta);
         point?.update(king.x, king.y, inputSystem.interactHeld(), delta);
-        bolts.fire(
+        const fired = bolts.fire(
             inputSystem.attackHeld(),
             king.x,
             king.y,
             king.facing,
             this.time.now
         );
+        if (fired) {
+            this.events.emit('bolt-fired');
+        }
         bolts.update(this.time.now);
         this.enemyShots?.update(delta);
         Debug.setActiveBolts(bolts.countActive(), this.enemyShots?.countActive() ?? 0);

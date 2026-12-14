@@ -1,5 +1,6 @@
 {
   "id": "stage2",
+  "music": "music_wood",
   "mode": "open",
   "size": {
     "wide": 40,

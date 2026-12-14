@@ -1,7 +1,7 @@
 # Credits
 
 Every external asset (art, audio, font) must be listed here: name, author, license, link, files used.
-Last checked against the code: 14 December 2026 (Task S.1, stage progression).
+Last checked against the code: 14 December 2026 (Task S.4, audio).
 
 Built with **Phaser (MIT)**.
 
@@ -26,11 +26,17 @@ Built with **Phaser (MIT)**.
 | Ninja Adventure Asset Pack | Pixel-Boy | CC0 1.0 | https://pixel-boy.itch.io/ninja-adventure-asset-pack | Tilesets, 16x16: `public/assets/tiles/ninja/TilesetFloor.png`, `TilesetFloorDetail.png`, `TilesetNature.png`, `TilesetHouse.png` (stage 1 and 2 maps), `TilesetWater.png` (stage 4 map) |
 | Craftpix free Dungeon pack | Craftpix | Craftpix free license (https://craftpix.net/file-licenses/) | https://craftpix.net | Tileset, 16x16: `public/assets/craftpix/dungeon/PNG/walls_floor.png` (stage 3 and 5 maps). See the licence warning below |
 
+## Audio in use
+
+| Name | Author | License | Link | Files used |
+|---|---|---|---|---|
+| Ninja Adventure Asset Pack | Pixel-Boy | CC0 1.0 | https://pixel-boy.itch.io/ninja-adventure-asset-pack | 8 music tracks in `public/assets/audio/music/` and 15 sound effects in `public/assets/audio/sfx/`, renamed; the pack file of each is listed in `docs/AUDIO.md` |
+
 The five stage maps (`public/assets/levels/stage1.json` to `stage5.json`) were drawn in Tiled by the team's designer.
 
 Drawn in code, not external assets (`src/systems/PlaceholderTextures.ts`): the hearts, the soul bolt,
 the gate, the star point, the kingdom map screen, the test-room tiles and the `tiled_test` tiles.
-These are placeholders, not final art. There is no audio yet.
+These are placeholders, not final art. Also drawn in code: the switches, the hero projectiles (orbs, embers), the bottle, the cave darkness, the menus' star and the ending's throne room.
 
 ## Imported, not used by the game yet
 

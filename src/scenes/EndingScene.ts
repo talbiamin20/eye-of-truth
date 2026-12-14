@@ -140,6 +140,7 @@ export class EndingScene extends Phaser.Scene {
         this.bar?.destroy();
         this.bottle?.setVisible(false);
         this.game.events.emit('music-request', null);
+        this.game.events.emit('sfx-request', 'sfx_drink');
 
         this.time.delayedCall(ENDING_LINE_PAUSE_MS, () => {
             this.typeLine('end.immortal', WORD_Y[0], () => {

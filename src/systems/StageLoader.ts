@@ -74,6 +74,8 @@ export type StageData = {
     hero?: TilePoint & { id: string };
     /** The point of the star this stage activates. */
     point?: TilePoint;
+    /** Logical music name played in this stage (AudioSystem, docs/AUDIO.md). */
+    music?: string;
     /** An interior lit only by the king's light (stage 3, see Darkness). */
     dark?: boolean;
     /** A switch puzzle that opens the gate instead of a key (stage 4). */

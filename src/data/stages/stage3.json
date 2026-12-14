@@ -1,5 +1,6 @@
 {
   "id": "stage3",
+  "music": "music_cave",
   "mode": "interior",
   "dark": true,
   "size": {

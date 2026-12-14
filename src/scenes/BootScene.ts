@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { characters, idleSheet, walkSheet } from '../data/characters';
 import { STAGES } from '../data/stages';
+import { AUDIO_FILES, GameAudio } from '../systems/AudioSystem';
 import { Debug } from '../systems/Debug';
 import { GameState } from '../systems/GameState';
 import { Settings } from '../systems/Settings';
@@ -12,6 +13,11 @@ const ITEM_IMAGES: Record<string, string> = {
     key: 'assets/items/key.png',
     arrow: 'assets/items/arrow.png'
 };
+
+// The loading bar, in screen pixels.
+const LOAD_BAR_W = 400;
+const LOAD_BAR_H = 6;
+const LOAD_BAR_COLOR = 0xffe9a8;
 
 /**
  * Loads the character sheets, generates the placeholder textures, waits until
@@ -26,6 +32,11 @@ export class BootScene extends Phaser.Scene {
 
     /** Only the characters with an entry in characters data are downloaded. */
     preload (): void {
+        this.showProgress();
+        for (const [key, file] of Object.entries(AUDIO_FILES)) {
+            this.load.audio(key, file);
+        }
+
         for (const [key, file] of Object.entries(ITEM_IMAGES)) {
             this.load.image(key, file);
         }
@@ -42,6 +53,15 @@ export class BootScene extends Phaser.Scene {
             this.load.spritesheet(walkSheet(character.id), `${folder}/${character.walkFile}`, frame);
             this.load.spritesheet(idleSheet(character.id), `${folder}/idle.png`, frame);
         }
+    }
+
+    /** A thin code-drawn bar while the files (mostly music) download. */
+    private showProgress (): void {
+        const { width, height } = this.scale;
+        const bar = this.add.rectangle(width / 2 - LOAD_BAR_W / 2, height / 2, 0, LOAD_BAR_H, LOAD_BAR_COLOR).setOrigin(0, 0.5);
+        this.load.on(Phaser.Loader.Events.PROGRESS, (value: number) => {
+            bar.width = LOAD_BAR_W * value;
+        });
     }
 
     /** Every stage drawn in Tiled: its map and the tileset images it names. */
@@ -100,6 +120,7 @@ export class BootScene extends Phaser.Scene {
         // Booting is a new game: no point is lit yet.
         GameState.reset();
         Settings.load();
+        GameAudio.init(this.game);
 
         // `?debug&stage=<id>` or `&hero=<id>` jumps straight into play; otherwise the title.
         this.scene.start(Debug.stageFromUrl() || Debug.heroFromUrl() ? 'Stage' : 'Title');

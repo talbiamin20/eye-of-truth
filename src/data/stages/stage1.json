@@ -1,5 +1,6 @@
 {
   "id": "stage1",
+  "music": "music_village",
   "mode": "open",
   "size": {
     "wide": 40,

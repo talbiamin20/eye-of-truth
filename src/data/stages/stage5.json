@@ -1,5 +1,6 @@
 {
   "id": "stage5",
+  "music": "music_castle",
   "mode": "interior",
   "size": {
     "wide": 40,
