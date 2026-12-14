@@ -137,6 +137,8 @@ export type StageData = {
     thief?: StageThief;
     /** Runes that must be shot in order before the gate opens. */
     seal?: StageSeal;
+    /** The training ground (phase 6): lessons run, then this stage starts. */
+    training?: { next: string };
     /** Heart potions lying on the road (phase 6): one heart each. */
     heals?: TilePoint[];
     /**

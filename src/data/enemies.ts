@@ -7,6 +7,7 @@ import {
     BIG_LION_HP,
     BIG_LION_SPEED,
     BIG_SPEED,
+    DUMMY_HP,
     ELF_HP,
     ELF_SPEED,
     FISHER_HP,
@@ -23,8 +24,8 @@ import {
     WISP_SPEED
 } from '../config';
 
-/** How an enemy moves: straight at the king, or walks then leaps at him. */
-export type EnemyBehaviour = 'chase' | 'lunge';
+/** How an enemy moves: straight at the king, walks then leaps, or stands (training dummy). */
+export type EnemyBehaviour = 'chase' | 'lunge' | 'still';
 
 /** A mini-boss's special attacks, used in turn (EnemySpecials). */
 export type EnemySpecial = 'stomp' | 'volley' | 'summon';
@@ -94,7 +95,9 @@ const LIST: EnemyDef[] = [
     big('big_fisher', 'marla', BIG_FISHER_HP, BIG_SPEED, ['bark.16', 'bark.13'], 0x7fc8e8, ['stomp', 'volley']),
     // Stage 5: the castle.
     enemy('guard', 'brannic', GUARD_HP, GUARD_SPEED, 2, 'lunge', ['bark.14', 'bark.15'], { tint: 0xb8bed8 }),
-    big('big_guard', 'brannic', BIG_GUARD_HP, BIG_SPEED, ['bark.16', 'bark.15'], 0x8a90b8, ['stomp', 'summon'], 'guard')
+    big('big_guard', 'brannic', BIG_GUARD_HP, BIG_SPEED, ['bark.16', 'bark.15'], 0x8a90b8, ['stomp', 'summon'], 'guard'),
+    // Training ground (phase 6): a straw villager that stands still and never hurts.
+    enemy('dummy', 'villager4', DUMMY_HP, 0, 0, 'still', [], { damage: 0, tint: 0xd8c27a })
 ];
 
 export const ENEMIES: Record<string, EnemyDef> = Object.fromEntries(LIST.map((def) => [def.id, def]));

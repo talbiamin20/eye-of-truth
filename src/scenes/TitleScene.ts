@@ -123,6 +123,6 @@ export class TitleScene extends Phaser.Scene {
 
     private startGame (): void {
         GameState.reset();
-        this.scene.start('Stage', { stageId: GameState.firstStageId });
+        this.scene.start('Stage', { stageId: GameState.trainingStageId });
     }
 }

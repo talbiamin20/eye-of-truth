@@ -248,6 +248,28 @@ Pip the fox does not speak. Show a "!" bubble and let it lead the player toward 
 | clear.area1 | The farmers went back to their turnips. Keep walking! | عاد المزارعون إلى لفتهم. تابع المشي! |
 | clear.area2 | The fields are quiet. The market is ahead! | الحقول هادئة. السوق أمامك! |
 
+## Phase 6: training ground
+
+`{up}`, `{dash}`, `{attack}`, `{interact}`... are replaced by the player's own keys (Settings, Controls).
+
+| Key | English | Arabic |
+|---|---|---|
+| train.title | TRAINING GROUND | ساحة التدريب |
+| train.lesson | Lesson {n} / {total} | الدرس {n} / {total} |
+| train.skip | Enter: skip training | Enter: تخطَّ التدريب |
+| train.good | Well done! | أحسنت! |
+| train.move | Walk around with {up} {left} {down} {right} or the arrow keys | تجوّل باستخدام {up} {left} {down} {right} أو الأسهم |
+| train.dash | Dash with {dash}. Nothing can hit you while you dash | اندفع بالزر {dash}. لا شيء يصيبك أثناء الاندفاع |
+| train.shoot | Shoot soul bolts with {attack}. Break the 3 straw dummies | أطلق سهام الروح بالزر {attack}. حطّم دمى القش الثلاث |
+| train.sword | Left click swings your sword toward the mouse. Break 3 more | النقر الأيسر يلوّح بسيفك نحو الفأرة. حطّم ثلاثًا أخرى |
+| train.talk | Walk to Oswin and press {interact} to talk | امشِ إلى أوزوين واضغط {interact} للتحدث |
+| train.pause | Press Esc to pause, then choose Resume | اضغط Esc للإيقاف المؤقت، ثم اختر متابعة |
+| train.done | Training complete! Press {interact} to begin the journey | انتهى التدريب! اضغط {interact} لتبدأ الرحلة |
+| train.oswin.1 | Practice on the straw, Majesty. Not on my roses. | تدرّب على القش يا مولاي. لا على ورودي. |
+| train.oswin.2 | No promises, Oswin. | لا أعدك بشيء يا أوزوين. |
+| key.mouse | Left click | النقر الأيسر |
+| key.arrows | Arrows | الأسهم |
+
 ## Notes for the team
 
 - Have a native Arabic speaker on the team read the Arabic lines once and fix any line that sounds unnatural. Changing a line means changing one cell here, then the JSON.

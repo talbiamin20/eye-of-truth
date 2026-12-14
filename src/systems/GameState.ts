@@ -16,6 +16,9 @@ class GameStateStore {
     /** Coins collected in this run (phase 5). A retry keeps them, like the points. */
     coins = 0;
 
+    /** Start on the title goes here first: the training ground (phase 6). */
+    readonly trainingStageId = 'training';
+
     /** The stage a new game starts on. */
     get firstStageId (): string {
         return this.stageOrder[0];

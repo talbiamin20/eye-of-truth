@@ -8,6 +8,7 @@ import { DialogueBox } from '../systems/DialogueBox';
 import type { DialogueLine } from '../systems/DialogueBox';
 import { HudMessage } from '../systems/HudMessage';
 import { HeroHealthBar } from '../systems/HeroHealthBar';
+import { TrainingBox } from '../systems/TrainingBox';
 import { I18n } from '../systems/I18n';
 import { InteractHint } from '../systems/InteractHint';
 import { drawStarHud } from '../systems/StarHud';
@@ -50,6 +51,7 @@ export class UIScene extends Phaser.Scene {
     private hint!: InteractHint;
     private pointHint!: InteractHint;
     private adventureHud!: AdventureHud;
+    private trainingBox!: TrainingBox;
 
     private readonly onLanguageChanged = (): void => {
         this.title.setText(I18n.t('ui.title'));
@@ -58,6 +60,7 @@ export class UIScene extends Phaser.Scene {
         this.pointHint.refreshLanguage();
         this.hudMessage.refreshLanguage();
         this.adventureHud.refreshLanguage();
+        this.trainingBox.refreshLanguage();
     };
 
     constructor () {
@@ -87,6 +90,7 @@ export class UIScene extends Phaser.Scene {
         this.hint = new InteractHint(this, this.scene.get<Phaser.Scene>('Stage'));
         this.pointHint = new InteractHint(this, this.scene.get<Phaser.Scene>('Stage'), 'tut.point_hold');
         this.adventureHud = new AdventureHud(this, this.scene.get<Phaser.Scene>('Stage'));
+        this.trainingBox = new TrainingBox(this, this.scene.get<Phaser.Scene>('Stage'));
         this.listenToStage();
         I18n.events.on('language-changed', this.onLanguageChanged);
         Debug.addHotkey('L', 'language', () => I18n.toggle());

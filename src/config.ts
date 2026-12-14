@@ -257,3 +257,8 @@ export const SHIELD_RECHARGE_MS = 6000; // the bubble comes back this long after
 export const SHIELD_RECHARGE_STEP_MS = 2000; // every extra pick makes the wait this much shorter
 export const HEAL_PICKUP_HEARTS = 1; // a heart potion on the road
 export const HEAL_PICKUP_RANGE = 9;
+
+// --- Phase 6: training ground ---
+export const DUMMY_HP = 2; // a straw dummy: one sword swing or two bolts
+export const TRAINING_MOVE_PX = 48; // walking this far finishes the first lesson
+export const TRAINING_NEXT_MS = 1100; // the "well done" tick shows this long before the next lesson

@@ -148,5 +148,20 @@
   "enc.area2": "More of them! And they brought their pets.",
   "enc.area3": "The whole market came to say hello. Angrily.",
   "clear.area1": "The farmers went back to their turnips. Keep walking!",
-  "clear.area2": "The fields are quiet. The market is ahead!"
+  "clear.area2": "The fields are quiet. The market is ahead!",
+  "train.title": "TRAINING GROUND",
+  "train.lesson": "Lesson {n} / {total}",
+  "train.skip": "Enter: skip training",
+  "train.good": "Well done!",
+  "train.move": "Walk around with {up} {left} {down} {right} or the arrow keys",
+  "train.dash": "Dash with {dash}. Nothing can hit you while you dash",
+  "train.shoot": "Shoot soul bolts with {attack}. Break the 3 straw dummies",
+  "train.sword": "Left click swings your sword toward the mouse. Break 3 more",
+  "train.talk": "Walk to Oswin and press {interact} to talk",
+  "train.pause": "Press Esc to pause, then choose Resume",
+  "train.done": "Training complete! Press {interact} to begin the journey",
+  "train.oswin.1": "Practice on the straw, Majesty. Not on my roses.",
+  "train.oswin.2": "No promises, Oswin.",
+  "key.mouse": "Left click",
+  "key.arrows": "Arrows"
 }

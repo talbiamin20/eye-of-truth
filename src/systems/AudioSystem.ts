@@ -52,7 +52,8 @@ const STAGE_SOUNDS: Record<string, string> = {
     'thunder-struck': 'sfx_hero_down',
     'blades-whirled': 'sfx_switch',
     'shield-broke': 'sfx_wrong',
-    'heal-picked': 'sfx_lantern'
+    'heal-picked': 'sfx_lantern',
+    'training-lesson-done': 'sfx_star'
 };
 
 /** The same sound never starts twice closer than this (many coins in one frame). */

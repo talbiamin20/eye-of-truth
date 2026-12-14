@@ -1,0 +1,117 @@
+{
+  "id": "training",
+  "mode": "open",
+  "music": "music_village",
+  "size": {
+    "wide": 26,
+    "high": 15
+  },
+  "walls": [
+    {
+      "x": 0,
+      "y": 0,
+      "w": 26,
+      "h": 1
+    },
+    {
+      "x": 0,
+      "y": 14,
+      "w": 26,
+      "h": 1
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 15
+    },
+    {
+      "x": 25,
+      "y": 0,
+      "w": 1,
+      "h": 15
+    },
+    {
+      "x": 8,
+      "y": 3,
+      "w": 2,
+      "h": 2
+    },
+    {
+      "x": 8,
+      "y": 10,
+      "w": 2,
+      "h": 2
+    }
+  ],
+  "spawns": {
+    "king": {
+      "x": 4,
+      "y": 7
+    }
+  },
+  "npcs": [
+    {
+      "id": "oswin",
+      "x": 21,
+      "y": 3,
+      "dialogue": [
+        {
+          "speaker": "name.oswin",
+          "text": "train.oswin.1"
+        },
+        {
+          "speaker": "name.king",
+          "text": "train.oswin.2"
+        }
+      ]
+    }
+  ],
+  "training": {
+    "next": "stage1"
+  },
+  "encounters": [
+    {
+      "id": "dummies1",
+      "on": "training-dummies1",
+      "area": {
+        "x": 11,
+        "y": 3,
+        "w": 12,
+        "h": 9
+      },
+      "quiet": true,
+      "waves": [
+        {
+          "spawns": [
+            {
+              "enemy": "dummy",
+              "count": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dummies2",
+      "on": "training-dummies2",
+      "area": {
+        "x": 11,
+        "y": 3,
+        "w": 12,
+        "h": 9
+      },
+      "quiet": true,
+      "waves": [
+        {
+          "spawns": [
+            {
+              "enemy": "dummy",
+              "count": 3
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

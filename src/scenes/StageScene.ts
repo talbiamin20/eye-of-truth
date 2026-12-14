@@ -16,6 +16,7 @@ import { GameState } from '../systems/GameState';
 import { InputSystem } from '../systems/InputSystem';
 import { StageInteractions } from '../systems/StageInteractions';
 import { StagePuzzles } from '../systems/StagePuzzles';
+import { TrainingCoach } from '../systems/TrainingCoach';
 import { TutorialPrompts } from '../systems/TutorialPrompts';
 import { loadStage } from '../systems/StageLoader';
 import { loadTiledStage } from '../systems/TiledStageLoader';
@@ -46,6 +47,7 @@ export class StageScene extends Phaser.Scene {
     private darkness: Darkness | null = null;
     private adventure: Adventure | null = null;
     private puzzles: StagePuzzles | null = null;
+    private coach: TrainingCoach | null = null;
     private readonly aimVector = new Phaser.Math.Vector2();
     private dialogueOpen = false;
 
@@ -150,6 +152,7 @@ export class StageScene extends Phaser.Scene {
 
         GameAudio.bindStage(this, data.music ?? null);
         new TutorialPrompts(this, data.prompts ?? []);
+        this.coach = data.training ? new TrainingCoach(this, king, inputSystem, data.training.next) : null;
         this.scene.launch('UI');
     }
 
@@ -173,6 +176,8 @@ export class StageScene extends Phaser.Scene {
         // Before the interactions, so the frame the king steps into the zone
         // already locks input for the hero's conversation.
         fight?.update(king.x, king.y);
+        // Before the interactions: the last lesson reads E first.
+        this.coach?.update();
         interactions.update(this.dialogueOpen);
         hero?.update(delta);
         point?.update(king.x, king.y, inputSystem.interactHeld(), delta);
@@ -257,6 +262,7 @@ export class StageScene extends Phaser.Scene {
             this.darkness = null;
             this.adventure = null;
             this.puzzles = null;
+            this.coach = null;
         });
     }
 }

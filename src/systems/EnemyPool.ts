@@ -37,7 +37,7 @@ export class EnemyPool {
         // (AGENTS.md trap 1), so ask the group which side is the enemy.
         scene.physics.add.overlap(king, this.group, (a, b) => {
             const enemy = this.enemyFrom(a, b);
-            if (enemy?.alive && enemy.def) {
+            if (enemy?.alive && enemy.def && enemy.def.damage > 0) {
                 king.takeDamage(enemy.def.damage);
             }
         });

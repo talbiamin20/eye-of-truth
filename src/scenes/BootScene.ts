@@ -7,6 +7,7 @@ import { GameState } from '../systems/GameState';
 import { Settings } from '../systems/Settings';
 import { tiledMapKey } from '../systems/TiledStageLoader';
 import { createPlaceholderTextures } from '../systems/PlaceholderTextures';
+import { Controls } from '../systems/Controls';
 import { THIEF_ANIMATION, THIEF_TEXTURE } from '../entities/Thief';
 import { TITLE_BG_FILE, TITLE_BG_TEXTURE } from '../systems/TitleBackdrop';
 
@@ -129,6 +130,7 @@ export class BootScene extends Phaser.Scene {
         // Booting is a new game: no point is lit yet.
         GameState.reset();
         Settings.load();
+        Controls.load();
         GameAudio.init(this.game);
 
         // `?debug&stage=<id>` or `&hero=<id>` jumps straight into play; otherwise the title.

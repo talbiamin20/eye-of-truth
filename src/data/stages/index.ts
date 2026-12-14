@@ -5,6 +5,7 @@ import stage3Json from './stage3.json?raw';
 import stage4Json from './stage4.json?raw';
 import stage5Json from './stage5.json?raw';
 import testRoomJson from './test_room.json?raw';
+import trainingJson from './training.json?raw';
 import tiledTestJson from './tiled_test.json?raw';
 
 /** Where a normal load starts until the title screen exists. */
@@ -15,6 +16,7 @@ const parse = (json: string): StageData => JSON.parse(json) as StageData;
 
 const ALL_STAGES: StageData[] = [
     parse(testRoomJson),
+    parse(trainingJson),
     parse(stage1Json),
     parse(stage2Json),
     parse(stage3Json),

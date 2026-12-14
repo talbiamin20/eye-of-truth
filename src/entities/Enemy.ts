@@ -207,7 +207,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     private checkStuck (delta: number, tx: number, ty: number): void {
         const body = this.body as Phaser.Physics.Arcade.Body;
         const far = Phaser.Math.Distance.Between(this.x, this.y, tx, ty) > STUCK_NEAR_DIST;
-        const blocked = far && this.mode === 'chase' && body.speed * body.speed < STUCK_SPEED_SQ;
+        const blocked = far && this.mode === 'chase' && this.def?.behaviour !== 'still' && body.speed * body.speed < STUCK_SPEED_SQ;
         this.stuckMs = blocked ? this.stuckMs + delta : 0;
     }
 
