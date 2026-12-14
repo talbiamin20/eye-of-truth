@@ -54,8 +54,16 @@ export class WaveDirector {
             }
         }
         // A dead king ends the encounter; the stage restart builds a new one.
-        scene.events.once('player-died', () => { this.current = null; });
-        scene.events.once('hero-defeated', () => this.endAll());
+        // The scene's emitter outlives this object (restart, training -> stage 1),
+        // so both listeners go at shutdown: an old one would end a dead pool.
+        const onPlayerDied = (): void => { this.current = null; };
+        const onHeroDefeated = (): void => this.endAll();
+        scene.events.once('player-died', onPlayerDied);
+        scene.events.once('hero-defeated', onHeroDefeated);
+        scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+            scene.events.off('player-died', onPlayerDied);
+            scene.events.off('hero-defeated', onHeroDefeated);
+        });
         Debug.addHotkey('N', 'kill enemies', () => enemies.killAll());
     }
 

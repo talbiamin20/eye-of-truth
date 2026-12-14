@@ -49,9 +49,10 @@ export class SideRooms {
             // Frame 0 is the closed chest, frame 1 the open one (BootScene).
             this.chest = scene.add.image(c.x * TILE_SIZE + TILE_SIZE / 2, c.y * TILE_SIZE + TILE_SIZE, 'chest', 0)
                 .setOrigin(0.5, 1).setDepth(c.y * TILE_SIZE + TILE_SIZE);
-            scene.events.once(c.after, () => {
-                this.chestReady = true;
-            });
+            // The scene's emitter outlives this object: drop the listener at shutdown.
+            const unlock = (): void => { this.chestReady = true; };
+            scene.events.once(c.after, unlock);
+            scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(c.after, unlock));
         }
     }
 

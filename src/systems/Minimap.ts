@@ -26,6 +26,8 @@ const MARGIN = 16;
 const FRAME = 4;
 const FLOOR = 0x3c5a34;
 const WALL = 0x1a2416;
+/** The baked frame, floor and walls (one texture per stage start). */
+const BASE_TEXTURE = 'minimap-base';
 
 /**
  * A small map of the whole stage in the bottom-right corner: floor and walls
@@ -35,7 +37,7 @@ const WALL = 0x1a2416;
 export class Minimap {
     private readonly source: MinimapSource;
     private readonly dots: Phaser.GameObjects.Graphics;
-    private readonly base: Phaser.GameObjects.Graphics;
+    private readonly base: Phaser.GameObjects.Image;
     private readonly scale: number;
     private readonly left: number;
     private readonly top: number;
@@ -49,12 +51,20 @@ export class Minimap {
         this.left = GAME_WIDTH - MARGIN - w;
         this.top = GAME_HEIGHT - MARGIN - h;
 
-        const base = scene.add.graphics();
-        this.base = base;
-        base.fillStyle(0x000000, 0.55).fillRoundedRect(this.left - FRAME * 2, this.top - FRAME * 2, w + FRAME * 4, h + FRAME * 4, 8);
-        base.lineStyle(2, 0xffd75e, 0.9).strokeRoundedRect(this.left - FRAME * 2, this.top - FRAME * 2, w + FRAME * 4, h + FRAME * 4, 8);
-        base.fillStyle(FLOOR, 0.95).fillRect(this.left, this.top, w, h);
-        this.drawWalls(base);
+        // Frame, floor and walls never change: they are drawn once and baked into
+        // a texture, so the UI does not redraw hundreds of wall runs every frame.
+        const pad = FRAME * 2;
+        const g = scene.add.graphics();
+        g.fillStyle(0x000000, 0.55).fillRoundedRect(1, 1, w + FRAME * 4 - 2, h + FRAME * 4 - 2, 8);
+        g.lineStyle(2, 0xffd75e, 0.9).strokeRoundedRect(1, 1, w + FRAME * 4 - 2, h + FRAME * 4 - 2, 8);
+        g.fillStyle(FLOOR, 0.95).fillRect(pad, pad, w, h);
+        this.drawWalls(g, pad, pad);
+        if (scene.textures.exists(BASE_TEXTURE)) {
+            scene.textures.remove(BASE_TEXTURE);
+        }
+        g.generateTexture(BASE_TEXTURE, w + FRAME * 4, h + FRAME * 4);
+        g.destroy();
+        this.base = scene.add.image(this.left - pad, this.top - pad, BASE_TEXTURE).setOrigin(0);
         this.dots = scene.add.graphics();
     }
 
@@ -99,8 +109,8 @@ export class Minimap {
         return this.top + (worldY / TILE_SIZE) * this.scale;
     }
 
-    /** Wall tiles of a Tiled stage, or the wall bodies of a code-drawn one, in runs per row. */
-    private drawWalls (g: Phaser.GameObjects.Graphics): void {
+    /** Wall tiles of a Tiled stage, or the wall bodies of a code-drawn one, in runs per row, from (ox, oy). */
+    private drawWalls (g: Phaser.GameObjects.Graphics, ox: number, oy: number): void {
         g.fillStyle(WALL, 1);
         const walls = this.source.walls;
         if (walls instanceof Phaser.Tilemaps.TilemapLayer) {
@@ -111,7 +121,7 @@ export class Minimap {
                     if (solid && run < 0) {
                         run = tx;
                     } else if (!solid && run >= 0) {
-                        g.fillRect(this.left + run * this.scale, this.top + ty * this.scale, (tx - run) * this.scale, this.scale);
+                        g.fillRect(ox + run * this.scale, oy + ty * this.scale, (tx - run) * this.scale, this.scale);
                         run = -1;
                     }
                 }
@@ -121,7 +131,8 @@ export class Minimap {
         for (const child of walls.getChildren()) {
             const body = (child as Phaser.GameObjects.Rectangle).body as Phaser.Physics.Arcade.StaticBody | null;
             if (body) {
-                g.fillRect(this.x(body.x), this.y(body.y), (body.width / TILE_SIZE) * this.scale, (body.height / TILE_SIZE) * this.scale);
+                g.fillRect(ox + (body.x / TILE_SIZE) * this.scale, oy + (body.y / TILE_SIZE) * this.scale,
+                    (body.width / TILE_SIZE) * this.scale, (body.height / TILE_SIZE) * this.scale);
             }
         }
     }
