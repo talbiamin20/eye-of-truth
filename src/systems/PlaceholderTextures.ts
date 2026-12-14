@@ -131,9 +131,9 @@ function createAdventureTextures (scene: Phaser.Scene): void {
         g.fillStyle(0xffffff, 1).fillTriangle(6, 2, 9, 8, 3, 8).fillRect(5, 8, 2, 2);
     });
     // Big soft dot for the title backdrop's stars and moon glow.
-    addTexture(scene, 'glow', 32, 32, (g) => {
-        for (let r = 16; r > 0; r -= 2) {
-            g.fillStyle(0xffffff, 0.06).fillCircle(16, 16, r);
+    addTexture(scene, 'glow', 128, 128, (g) => {
+        for (let r = 64; r > 0; r -= 1) {
+            g.fillStyle(0xffffff, 0.012).fillCircle(64, 64, r);
         }
     });
 }

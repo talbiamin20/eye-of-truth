@@ -60,3 +60,12 @@ export function addHeading (
         rtl
     }).setOrigin(0.5);
 }
+
+/** A dark rounded panel so menu text stays readable over the night backdrop. */
+export function drawMenuPanel (scene: Phaser.Scene, centerY: number, width: number, height: number): void {
+    const left = GAME_WIDTH / 2 - width / 2;
+    const top = centerY - height / 2;
+    scene.add.graphics()
+        .fillStyle(0x0b0820, 0.78).fillRoundedRect(left, top, width, height, 22)
+        .lineStyle(2, 0xffd75e, 0.5).strokeRoundedRect(left, top, width, height, 22);
+}

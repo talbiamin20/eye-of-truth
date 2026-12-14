@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import { CREDITS_SCROLL_SPEED, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { CREDITS } from '../data/credits';
 import { I18n } from '../systems/I18n';
-import { drawStarBackdrop } from '../systems/MenuBackdrop';
+import { drawMenuPanel } from '../systems/MenuBackdrop';
+import { drawTitleBackdrop } from '../systems/TitleBackdrop';
 
 // Layout in screen pixels.
 const HEADING_SIZE = 56;
@@ -32,7 +33,8 @@ export class CreditsScene extends Phaser.Scene {
 
     create (): void {
         this.leaving = false;
-        drawStarBackdrop(this);
+        drawTitleBackdrop(this, false);
+        drawMenuPanel(this, GAME_HEIGHT / 2, 980, GAME_HEIGHT + 60);
         this.buildColumn();
 
         this.input.keyboard?.on('keydown', (event: KeyboardEvent) => {

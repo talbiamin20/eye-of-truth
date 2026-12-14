@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH } from '../config';
 import { I18n } from '../systems/I18n';
-import { addHeading, drawStarBackdrop } from '../systems/MenuBackdrop';
+import { addHeading, drawMenuPanel } from '../systems/MenuBackdrop';
+import { drawTitleBackdrop } from '../systems/TitleBackdrop';
 import { MenuList } from '../systems/MenuList';
 import { Settings } from '../systems/Settings';
 
@@ -38,7 +39,8 @@ export class SettingsScene extends Phaser.Scene {
 
     create (data: SettingsSceneData): void {
         // Opaque, so it also covers a paused stage.
-        drawStarBackdrop(this);
+        drawTitleBackdrop(this, false);
+        drawMenuPanel(this, 350, 820, 560);
         addHeading(this, HEADING_Y, I18n.t('ui.settings'), HEADING_SIZE, I18n.isRtl());
 
         this.menu = new MenuList(this, [
