@@ -14,6 +14,7 @@ import { FightController } from '../systems/FightController';
 import { GameState } from '../systems/GameState';
 import { InputSystem } from '../systems/InputSystem';
 import { StageInteractions } from '../systems/StageInteractions';
+import { TutorialPrompts } from '../systems/TutorialPrompts';
 import { loadStage } from '../systems/StageLoader';
 import { loadTiledStage } from '../systems/TiledStageLoader';
 import type { StageData, StageWalls } from '../systems/StageLoader';
@@ -137,6 +138,7 @@ export class StageScene extends Phaser.Scene {
         this.cameras.main.startFollow(king, true, CAMERA_FOLLOW_LERP, CAMERA_FOLLOW_LERP);
 
         GameAudio.bindStage(this, data.music ?? null);
+        new TutorialPrompts(this, data.prompts ?? []);
         this.scene.launch('UI');
     }
 

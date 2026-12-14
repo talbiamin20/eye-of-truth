@@ -32,6 +32,10 @@ export const INTERACT_RANGE = 20; // world pixels; how close the king must be to
 export const KEY_PICKUP_RANGE = 14; // world pixels; how close the king must walk to take the key
 export const GATE_MESSAGE_MS = 1500; // how long "the gate is locked" stays on screen
 
+// --- Tutorial prompts (stage 1) ---
+export const TUTORIAL_PROMPT_MS = 3500; // how long a tutorial line stays, unless the stage data says otherwise
+export const TUTORIAL_START_DELAY_MS = 600; // the first line waits for the HUD to start
+
 // --- Lantern (stage 3) ---
 export const LANTERN_RADIUS = 90; // world pixels of light around the king once Dorrin gave the lantern
 export const LANTERN_RADIUS_DIM = 30; // the light before the lantern

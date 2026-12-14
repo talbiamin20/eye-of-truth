@@ -28,6 +28,16 @@ export type StageNpc = TilePoint & {
     gives?: string;
 };
 
+/** A tutorial line: when a stage event happens (or `start`), show a text key. */
+export type StagePrompt = {
+    /** A Stage event name, or `start` for the beginning of the stage. */
+    on: string;
+    /** I18n key of the line. */
+    text: string;
+    delayMs?: number;
+    durationMs?: number;
+};
+
 /** A floor-switch puzzle: where each switch is, and the order that opens the gate. */
 export type StageSwitches = {
     /** Switch ids in the order the king must step on them. */
@@ -74,6 +84,8 @@ export type StageData = {
     hero?: TilePoint & { id: string };
     /** The point of the star this stage activates. */
     point?: TilePoint;
+    /** Tutorial lines (stage 1). */
+    prompts?: StagePrompt[];
     /** Logical music name played in this stage (AudioSystem, docs/AUDIO.md). */
     music?: string;
     /** An interior lit only by the king's light (stage 3, see Darkness). */

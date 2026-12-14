@@ -3,7 +3,7 @@
 Last updated: Monday 14 December 2026
 Deadline: Monday 14 December 2026, 23:00 Algeria time (internal target 18:00)
 Current branch: `phase-4-content`
-Current plan: `docs/plans/phase-4.md` (S.1-S.9 done; Phase 3 hero patterns P.1-P.5 done on this branch)
+Current plan: `docs/plans/phase-4.md` (S.1-S.10 done; Phase 3 hero patterns P.1-P.5 done on this branch)
 Phases 0 and 1 in full: `docs/PROGRESS_ARCHIVE.md`.
 
 ## Where we are
@@ -23,6 +23,8 @@ Phase 2 code is done; the 2.9 play-through timing is waiting for the human. Stag
 **S.2 (14 Dec):** stage 3 is `dark: true`. `Darkness` covers the world except a soft circle around the king: `LANTERN_RADIUS_DIM` until Dorrin's chat ends (`gives: "lantern"` in the stage data, event `item-given`), then it widens to `LANTERN_RADIUS`. Used the plan's fallback (overlay with a soft hole) instead of Phaser lights: one image and four rectangles, no per-frame cost, works on tile layers without setup. No lantern HUD icon (no art).
 
 **S.4 (14 Dec):** `AudioSystem` (`GameAudio`): 8 music tracks and 15 effects from Ninja Adventure (CC0), list in `docs/AUDIO.md`. Each stage names its `music`; boss music during fights; menu, key, gate, hit, death, switch, lantern, map and ending sounds. Volumes from Settings, applied at once. `M` mutes. Boot shows a loading bar (about 10 MB, mostly music). Human: confirm the `ready2/audio` files are the Ninja Adventure ones.
+
+**S.10 (14 Dec):** stage 1 tutorial lines come from `prompts` in `stage1.json` (`TutorialPrompts`): move and key at the start, the gate hint after the key, the attack hint when the fight starts; each shows once per stage load through `hud-message`. A small star (points lit so far) sits in the HUD top right (`StarHud`). Pause (Esc) and mute (M) came with S.5-S.8 and S.4. The tutorial lines are a MUST in GAME_DESIGN; their text keys already existed.
 
 ## Phase 2 checklist
 
@@ -54,7 +56,7 @@ Phase 1: all eleven tasks done and merged. Phase 0: done, deployed on Vercel.
 - Debug `H` during the short wait before the death screen cancels it.
 - `npc_pip` in the map is ignored: Pip has only an unchecked `spritesheet.png` and no lines.
 - `F` (debug) starts the fight directly. A defeated hero stays defeated until the Stage restarts.
-- `StageScene.ts` (224 lines) and `Hero.ts` (202) are a little over the 200-line guide.
+- `StageScene.ts` (263 lines), `UIScene.ts` (205) and `Hero.ts` (204) are over the 200-line guide. Splitting StageScene is a safe later cleanup.
 - The JS bundle is 1.6 MB (Vite warns about chunk size; Phaser is most of it). Not a problem for now.
 - `npm run build` sometimes times out in the cleanup of the old `dist/` (`safe-delete`). It passed on 13 Dec; if it hangs, delete `dist/` by hand.
 - Arabic text direction is fixed in the Phaser `Text` constructor, so a language change rebuilds the Text objects. Do not restyle them in place.

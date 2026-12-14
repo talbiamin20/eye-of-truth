@@ -2,6 +2,12 @@
   "id": "stage1",
   "music": "music_village",
   "mode": "open",
+  "prompts": [
+    { "on": "start", "text": "tut.move" },
+    { "on": "start", "text": "tut.key", "delayMs": 4000 },
+    { "on": "key-collected", "text": "tut.gate", "delayMs": 1600 },
+    { "on": "fight-started", "text": "tut.attack" }
+  ],
   "size": {
     "wide": 40,
     "high": 24

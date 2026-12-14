@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_HEIGHT, GATE_MESSAGE_MS, KING_HEARTS } from '../config';
+import { GAME_HEIGHT, GAME_WIDTH, GATE_MESSAGE_MS, KING_HEARTS } from '../config';
 import { BottleGraphic } from '../systems/BottleGraphic';
 import { Debug } from '../systems/Debug';
 import { GameState } from '../systems/GameState';
@@ -9,6 +9,7 @@ import { HudMessage } from '../systems/HudMessage';
 import { HeroHealthBar } from '../systems/HeroHealthBar';
 import { I18n } from '../systems/I18n';
 import { InteractHint } from '../systems/InteractHint';
+import { drawStarHud } from '../systems/StarHud';
 import type { HintTarget } from '../systems/InteractHint';
 
 // HUD presentation tuning (not balance numbers, so they stay in this scene).
@@ -22,6 +23,9 @@ const KEY_ICON_Y = 62;
 const BOTTLE_X = 44;
 const BOTTLE_MARGIN = 20;
 const BOTTLE_UNIT = 4;
+/** The mini star, top right. */
+const STAR_MARGIN = 16;
+const DEBUG_STAR_TOP = 120;
 
 /** Debug-only sample conversation: Sir Cassian's five lines (docs/TEXTS.md). */
 const TEST_DIALOGUE: DialogueLine[] = [
@@ -73,6 +77,8 @@ export class UIScene extends Phaser.Scene {
         this.heroBar = new HeroHealthBar(this);
         new BottleGraphic(this, BOTTLE_X, GAME_HEIGHT - BOTTLE_MARGIN, BOTTLE_UNIT)
             .setFill(GameState.activatedPoints.length / GameState.stageOrder.length);
+        // In debug the overlay sits top right, so the star moves below it.
+        drawStarHud(this, GAME_WIDTH - STAR_MARGIN, Debug.active ? DEBUG_STAR_TOP : STAR_MARGIN, GameState.activatedPoints);
         this.hudMessage = new HudMessage(this);
         this.createDialogue();
         this.hint = new InteractHint(this, this.scene.get<Phaser.Scene>('Stage'));
@@ -153,6 +159,7 @@ export class UIScene extends Phaser.Scene {
         // The star point appeared: the prompt stays until the map takes over.
         const onPointShown = (): void => this.hudMessage.show('tut.point');
         const onPointHint = (target: HintTarget): void => this.pointHint.setTarget(target);
+        const onHudMessage = (key: string, durationMs: number): void => this.hudMessage.show(key, durationMs);
 
         stage.events.on('hearts-changed', onHeartsChanged);
         stage.events.on('player-died', onPlayerDied);
@@ -165,6 +172,7 @@ export class UIScene extends Phaser.Scene {
         stage.events.on('hero-defeated', onHeroDefeated);
         stage.events.on('point-shown', onPointShown);
         stage.events.on('point-hint-changed', onPointHint);
+        stage.events.on('hud-message', onHudMessage);
 
         this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
             stage.events.off('hearts-changed', onHeartsChanged);
@@ -178,6 +186,7 @@ export class UIScene extends Phaser.Scene {
             stage.events.off('hero-defeated', onHeroDefeated);
             stage.events.off('point-shown', onPointShown);
             stage.events.off('point-hint-changed', onPointHint);
+            stage.events.off('hud-message', onHudMessage);
             I18n.events.off('language-changed', this.onLanguageChanged);
             // A dialogue cannot survive this scene, and the Stage must get its
             // input back even if the scene stops mid-conversation.
