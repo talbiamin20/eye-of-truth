@@ -10,13 +10,15 @@ import { createPlaceholderTextures } from '../systems/PlaceholderTextures';
 import { Controls } from '../systems/Controls';
 import { THIEF_ANIMATION, THIEF_TEXTURE } from '../entities/Thief';
 import { TITLE_BG_FILE, TITLE_BG_TEXTURE } from '../systems/TitleBackdrop';
+import { KINGDOM_PICTURE_KEY } from '../systems/KingdomArt';
 
 /** Single images outside the character sheets: texture key and file under public/. */
 const ITEM_IMAGES: Record<string, string> = {
     key: 'assets/items/key.png',
     arrow: 'assets/items/arrow.png',
     heart_potion: 'assets/items/heart_potion.png',
-    [TITLE_BG_TEXTURE]: TITLE_BG_FILE
+    [TITLE_BG_TEXTURE]: TITLE_BG_FILE,
+    [KINGDOM_PICTURE_KEY]: 'assets/map/kingdom_map.jpg'
 };
 
 // The loading bar, in screen pixels.

@@ -33,6 +33,7 @@ Allowed for backgrounds and menus by the human's decision of 14 December 2026 (A
 | Name | Made by | Tool | Files used |
 |---|---|---|---|
 | Throne room at night (title screen background) | The Eye of Truth team | Google Gemini (AI image generation) | `public/assets/ui/title_bg.jpg` (resized to 1280x720). Title, tagline and buttons are drawn by the game over it, not part of the picture. Also shown dimmed behind Settings and Credits |
+| Kingdom world map (Tab map and the map between stages) | The Eye of Truth team | Google Gemini (AI image generation) | `public/assets/map/kingdom_map.jpg` (resized to 1280x720). The words in the original picture (title, subtitle, ribbon, compass letters) were painted out; the title and place names are drawn by the game over it |
 
 ## Audio in use
 

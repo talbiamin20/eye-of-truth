@@ -1,19 +1,19 @@
 import Phaser from 'phaser';
 import { MAP_BOTTLE_FILL_MS, MAP_FLASH_MS, MAP_PULSE_MS, MAP_SHOW_MS } from '../config';
-import { KINGDOM_MAP, MAP_VERTICES, STAGE_VERTEX, STAR_ORDER, litVertices, starLines } from '../data/kingdomMap';
+import { MAP_VERTICES, STAGE_VERTEX, STAR_ORDER, litVertices, starLines } from '../data/kingdomMap';
 import type { VertexId } from '../data/kingdomMap';
 import { BottleGraphic } from '../systems/BottleGraphic';
 import { GameState } from '../systems/GameState';
-import { drawKingdom } from '../systems/KingdomArt';
+import { drawKingdom, vertexPosition } from '../systems/KingdomArt';
 
-// Code-drawn placeholder look until the team's kingdom map art exists.
-// Sizes are in map pixels; everything is multiplied by KINGDOM_MAP.scale.
+// The kingdom picture is drawn underneath; the lit lines and rings go on top
+// of the picture's own faint star. Sizes in screen pixels.
 const BACKGROUND_COLOR = '#0d0b14';
 const LINE_COLOR = 0xffe9a8;
-const LINE_WIDTH = 1;
+const LINE_WIDTH = 4;
 const POINT_LIT_COLOR = 0xffe9a8;
 const POINT_DIM_COLOR = 0x4a4560;
-const POINT_RADIUS = 4;
+const POINT_RADIUS = 28;
 const PULSE_SCALE = 1.8;
 /** The bottle in the corner of the map, in screen pixels. */
 const BOTTLE = { x: 80, y: 680, unit: 6 };
@@ -75,11 +75,11 @@ export class MapScene extends Phaser.Scene {
 
     private drawLines (lit: ReadonlySet<VertexId>): void {
         const graphics = this.add.graphics();
-        graphics.lineStyle(LINE_WIDTH * KINGDOM_MAP.scale, LINE_COLOR, 1);
+        graphics.lineStyle(LINE_WIDTH, LINE_COLOR, 1);
 
         for (const [from, to] of starLines(lit)) {
-            const a = toScreen(from);
-            const b = toScreen(to);
+            const a = vertexPosition(from);
+            const b = vertexPosition(to);
             graphics.lineBetween(a.x, a.y, b.x, b.y);
         }
     }
@@ -89,10 +89,9 @@ export class MapScene extends Phaser.Scene {
         const newVertex = STAGE_VERTEX[this.stageId];
 
         for (const vertex of Object.keys(MAP_VERTICES) as VertexId[]) {
-            const position = toScreen(vertex);
+            const position = vertexPosition(vertex);
             const color = lit.has(vertex) ? POINT_LIT_COLOR : POINT_DIM_COLOR;
-            // A ring round the place's picture (phase 6: the kingdom is drawn underneath).
-            const point = this.add.circle(position.x, position.y, POINT_RADIUS * KINGDOM_MAP.scale * 2, color)
+            const point = this.add.circle(position.x, position.y, POINT_RADIUS, color)
                 .setFillStyle().setStrokeStyle(5, color, 1);
 
             if (vertex === newVertex) {
@@ -135,10 +134,4 @@ export class MapScene extends Phaser.Scene {
 
         this.scene.start('Stage', { stageId: this.nextStageId });
     }
-}
-
-/** A vertex in screen pixels. */
-function toScreen (vertex: VertexId): { x: number; y: number } {
-    const point = MAP_VERTICES[vertex];
-    return { x: point.x * KINGDOM_MAP.scale, y: point.y * KINGDOM_MAP.scale };
 }
