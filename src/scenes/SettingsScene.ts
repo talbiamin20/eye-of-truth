@@ -39,7 +39,7 @@ export class SettingsScene extends Phaser.Scene {
 
     create (data: SettingsSceneData): void {
         // Opaque, so it also covers a paused stage.
-        drawTitleBackdrop(this, false);
+        drawTitleBackdrop(this, true);
         drawMenuPanel(this, 350, 820, 560);
         addHeading(this, HEADING_Y, I18n.t('ui.settings'), HEADING_SIZE, I18n.isRtl());
 

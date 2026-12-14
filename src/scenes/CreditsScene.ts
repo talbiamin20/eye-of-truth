@@ -33,7 +33,7 @@ export class CreditsScene extends Phaser.Scene {
 
     create (): void {
         this.leaving = false;
-        drawTitleBackdrop(this, false);
+        drawTitleBackdrop(this, true);
         drawMenuPanel(this, GAME_HEIGHT / 2, 980, GAME_HEIGHT + 60);
         this.buildColumn();
 

@@ -1,26 +1,28 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH } from '../config';
 import { GameState } from '../systems/GameState';
 import { I18n } from '../systems/I18n';
 import { MenuList } from '../systems/MenuList';
 import { drawTitleBackdrop } from '../systems/TitleBackdrop';
 
-// Layout in screen pixels.
-const TITLE_Y = 170;
-const TITLE_SIZE = 112;
-const TAGLINE_Y = 262;
-const MENU_Y = 370;
-const MENU_SPACING = 74;
-const MENU_FONT_SIZE = 36;
-const PANEL_W = 340;
-const PANEL_H = 58;
-const HINT_Y = 600;
+// Layout in screen pixels: everything sits in the right column, on the
+// stone wall of the throne-room picture.
+const COLUMN_X = 1060;
+const COLUMN_W = 400;
+const TITLE_Y = 150;
+const TITLE_SIZE = 92;
+const TAGLINE_Y = 300;
+const MENU_Y = 400;
+const MENU_SPACING = 72;
+const MENU_FONT_SIZE = 32;
+const PANEL_W = 300;
+const PANEL_H = 56;
+const HINT_Y = 680;
 const FADE_MS = 450;
 const GOLD = 0xffd75e;
 
 /**
- * The first screen: a living night scene drawn in code, the game title, a
- * funny tagline and Start, Settings, Credits on lit panels. Start begins a new
+ * The first screen: the throne-room picture with a few living touches, the
+ * game title, a funny tagline and Start, Settings, Credits on lit panels. Start begins a new
  * run on the first stage (GameState is reset) after a short fade.
  */
 export class TitleScene extends Phaser.Scene {
@@ -44,15 +46,15 @@ export class TitleScene extends Phaser.Scene {
             { key: 'ui.settings', select: () => this.leave(() => this.scene.start('Settings', { returnTo: 'Title' })) },
             { key: 'ui.credits', select: () => this.leave(() => this.scene.start('Credits')) }
         ], {
-            x: GAME_WIDTH / 2,
+            x: COLUMN_X,
             y: MENU_Y,
             spacing: MENU_SPACING,
             fontSize: MENU_FONT_SIZE,
             startIndex: data?.index
         });
 
-        this.add.text(GAME_WIDTH / 2, HINT_Y, I18n.t('ui.menu_hint'), {
-            fontFamily: 'Cairo', fontSize: '20px', color: '#a79fc4', rtl: I18n.isRtl()
+        this.add.text(COLUMN_X, HINT_Y, I18n.t('ui.menu_hint'), {
+            fontFamily: 'Cairo', fontSize: '20px', color: '#c9bfe6', rtl: I18n.isRtl(), stroke: '#05030c', strokeThickness: 4
         }).setOrigin(0.5).setAlpha(0.85);
         this.cameras.main.fadeIn(FADE_MS);
     }
@@ -64,15 +66,18 @@ export class TitleScene extends Phaser.Scene {
 
     private addTitle (): void {
         const rtl = I18n.isRtl();
-        const glow = this.add.image(GAME_WIDTH / 2, TITLE_Y, 'glow').setScale(5.5, 1.5).setTint(0xffb347)
+        const glow = this.add.image(COLUMN_X, TITLE_Y, 'glow').setScale(3.4, 2.2).setTint(0xffb347)
             .setAlpha(0.35).setBlendMode(Phaser.BlendModes.ADD);
-        const title = this.add.text(GAME_WIDTH / 2, TITLE_Y, I18n.t('ui.title'), {
+        // Wraps to two lines ("Eye of / Truth") to fit the column. Arabic glyphs are taller, so less overlap.
+        const title = this.add.text(COLUMN_X, TITLE_Y, I18n.t('ui.title'), {
             fontFamily: 'Cairo', fontStyle: 'bold', fontSize: `${TITLE_SIZE}px`, color: '#ffe08a', rtl,
+            align: 'center', lineSpacing: rtl ? -6 : -30, wordWrap: { width: COLUMN_W, useAdvancedWrap: true },
             stroke: '#3a1d00', strokeThickness: 12,
             shadow: { offsetX: 0, offsetY: 8, color: '#000000', blur: 12, fill: true, stroke: true }
         }).setOrigin(0.5);
-        const tagline = this.add.text(GAME_WIDTH / 2, TAGLINE_Y, I18n.t('ui.tagline'), {
-            fontFamily: 'Cairo', fontSize: '28px', color: '#d8c9ff', rtl, stroke: '#0b0820', strokeThickness: 6
+        const tagline = this.add.text(COLUMN_X, TAGLINE_Y, I18n.t('ui.tagline'), {
+            fontFamily: 'Cairo', fontSize: '24px', color: '#efe3c2', rtl, stroke: '#05030c', strokeThickness: 6,
+            align: 'center', wordWrap: { width: COLUMN_W + 40, useAdvancedWrap: true }
         }).setOrigin(0.5);
 
         this.tweens.add({ targets: [title, glow], y: TITLE_Y - 8, duration: 2200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
@@ -92,7 +97,7 @@ export class TitleScene extends Phaser.Scene {
         for (let i = 0; i < 3; i++) {
             const y = MENU_Y + i * MENU_SPACING;
             const on = i === index;
-            const left = GAME_WIDTH / 2 - PANEL_W / 2;
+            const left = COLUMN_X - PANEL_W / 2;
             g.fillStyle(on ? 0x3a2414 : 0x140f22, on ? 0.92 : 0.7).fillRoundedRect(left, y - PANEL_H / 2, PANEL_W, PANEL_H, 14);
             g.lineStyle(on ? 3 : 2, on ? GOLD : 0x4a4060, 1).strokeRoundedRect(left, y - PANEL_H / 2, PANEL_W, PANEL_H, 14);
             if (on) {

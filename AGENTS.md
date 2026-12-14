@@ -103,3 +103,4 @@ CREDITS.md
 4. **Title.** The game is **Eye of Truth** (Arabic: **عين الحقيقة**). The docs have been updated.
 5. **Git workflow.** Commit the docs on `main` first (`chore: add project docs`), then create `phase-0-setup` and start Task 0.1. After a phase is tested, merge its branch into `main`.
 6. **Map/data locations.** `src/data/stages/` holds test rooms and, from Phase 2, the stage data files (who is in each stage). Real Tiled maps live in `public/assets/levels/`.
+7. **AI images (decided by the human, 14 Dec 2026).** AI-generated background and menu pictures are allowed. AI-generated characters (sprites, portraits used in play) stay forbidden. The title picture `public/assets/ui/title_bg.jpg` (made with Google Gemini) shows a painted king on his throne; the human chose to use it whole. Every AI picture is listed in `CREDITS.md` with the tool that made it. Visible text is never baked into a picture: it stays in code through `I18n.t()`.

@@ -8,11 +8,13 @@ import { Settings } from '../systems/Settings';
 import { tiledMapKey } from '../systems/TiledStageLoader';
 import { createPlaceholderTextures } from '../systems/PlaceholderTextures';
 import { THIEF_ANIMATION, THIEF_TEXTURE } from '../entities/Thief';
+import { TITLE_BG_FILE, TITLE_BG_TEXTURE } from '../systems/TitleBackdrop';
 
 /** Single images outside the character sheets: texture key and file under public/. */
 const ITEM_IMAGES: Record<string, string> = {
     key: 'assets/items/key.png',
-    arrow: 'assets/items/arrow.png'
+    arrow: 'assets/items/arrow.png',
+    [TITLE_BG_TEXTURE]: TITLE_BG_FILE
 };
 
 // The loading bar, in screen pixels.

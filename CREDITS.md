@@ -26,6 +26,14 @@ Built with **Phaser (MIT)**.
 | Ninja Adventure Asset Pack | Pixel-Boy | CC0 1.0 | https://pixel-boy.itch.io/ninja-adventure-asset-pack | Tilesets, 16x16: `public/assets/tiles/ninja/TilesetFloor.png`, `TilesetFloorDetail.png`, `TilesetNature.png`, `TilesetHouse.png` (stage 1 and 2 maps), `TilesetWater.png` (stage 4 map) |
 | Craftpix free Dungeon pack | Craftpix | Craftpix free license (https://craftpix.net/file-licenses/) | https://craftpix.net | Tileset, 16x16: `public/assets/craftpix/dungeon/PNG/walls_floor.png` (stage 3 and 5 maps). See the licence warning below |
 
+## AI-generated pictures
+
+Allowed for backgrounds and menus by the human's decision of 14 December 2026 (AGENTS.md, clarification 7). No AI-generated character sprites are used in play.
+
+| Name | Made by | Tool | Files used |
+|---|---|---|---|
+| Throne room at night (title screen background) | The Eye of Truth team | Google Gemini (AI image generation) | `public/assets/ui/title_bg.jpg` (resized to 1280x720). Title, tagline and buttons are drawn by the game over it, not part of the picture. Also shown dimmed behind Settings and Credits |
+
 ## Audio in use
 
 | Name | Author | License | Link | Files used |
